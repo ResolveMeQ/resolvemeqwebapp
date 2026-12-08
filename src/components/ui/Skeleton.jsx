@@ -114,36 +114,10 @@ export function DashboardPageSkeleton() {
         </div>
       </Card>
 
-      <header>
-        <Skeleton className="h-8 w-44 mb-2" />
-        <Skeleton className="h-4 w-72 max-w-full" />
-      </header>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-3 min-w-0 flex-1">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-9 w-14" />
-              </div>
-              <Skeleton className="h-9 w-9 rounded-lg shrink-0" />
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      <AIRecommendationsPanelSkeleton />
-
-      <Card className="p-6 border-l-4 border-l-amber-500/40 dark:border-l-amber-600/40">
-        <div className="flex items-center justify-between mb-4">
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="h-8 w-16 rounded-lg" />
-        </div>
-        <Skeleton className="h-3 w-full max-w-md mb-4" />
-        <div className="space-y-3">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <Skeleton key={i} className="h-[4.5rem] w-full rounded-lg" />
+      <Card className="p-6">
+        <div className="space-y-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full" />
           ))}
         </div>
       </Card>
