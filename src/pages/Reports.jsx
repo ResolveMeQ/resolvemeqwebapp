@@ -242,7 +242,9 @@ const Reports = ({ activeTeamId }) => {
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">AI closed</div>
                   <div className="text-xs text-gray-500 mt-2">
-                    Confirmed: {report.ai_closed_and_confirmed ?? 0} (Phase 2)
+                    Explicit confirm: {report.ai_closed_and_confirmed ?? 0}
+                    {' · '}
+                    Silence close: {report.ai_closed_auto_confirmed_by_silence ?? 0}
                   </div>
                 </div>
               </Card>
