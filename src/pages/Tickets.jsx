@@ -43,6 +43,7 @@ const STATUS_OPTIONS = [
   { value: 'open', label: 'Open' },
   { value: 'in_progress', label: 'In progress' },
   { value: 'pending_clarification', label: 'Needs info' },
+  { value: 'pending_verification', label: 'Awaiting confirmation' },
   { value: 'escalated', label: 'Escalated' },
   { value: 'resolved', label: 'Resolved' },
 ];
@@ -654,6 +655,7 @@ const Tickets = ({ activeTeamId }) => {
     if (s === 'in-progress' || s === 'in_progress') return <Badge variant="info">In Progress</Badge>;
     if (s === 'new' || s === 'open') return <Badge variant="warning">Open</Badge>;
     if (s === 'pending_clarification') return <Badge variant="warning">Needs info</Badge>;
+    if (s === 'pending_verification') return <Badge variant="warning">Awaiting confirmation</Badge>;
     if (s === 'pending') return <Badge variant="warning">Pending</Badge>;
     // Format unknown statuses: snake_case → Title Case
     const friendly = (status || '—').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());

@@ -82,6 +82,13 @@ export function getTicketNextStep(ticket) {
       tone: 'info',
     };
   }
+  if (s === 'pending_verification') {
+    return {
+      title: 'Did this fix it?',
+      body: 'Confirm the AI resolution worked, or say it’s still broken. If you don’t reply, the ticket may auto-close after the verification window — silence is not confirmation.',
+      tone: 'warning',
+    };
+  }
   if (s === 'in_progress' || s === 'in-progress') {
     return {
       title: 'Next step',
