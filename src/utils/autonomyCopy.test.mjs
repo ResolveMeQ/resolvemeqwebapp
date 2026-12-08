@@ -3,9 +3,12 @@ import test from 'node:test';
 
 import {
   MODE_SENTENCES,
+  REQUEST_PATH,
   autonomousConfirmCopy,
   executionReason,
   killSwitchCopy,
+  ledgerCounts,
+  proofWindow,
 } from './autonomyCopy.js';
 
 test('each mode states what actually runs', () => {
@@ -36,6 +39,28 @@ test('a stored gate reason becomes a sentence', () => {
 test('an unknown stored message is shown as written', () => {
   assert.equal(executionReason('Connector timed out'), 'Connector timed out');
   assert.equal(executionReason(''), '');
+});
+
+test('the request path keeps a reply and silence apart', () => {
+  assert.equal(REQUEST_PATH.map((step) => step.title).join(','), 'Verify,Dial,Check,Ledger');
+  const ledger = REQUEST_PATH[3].body;
+  assert.match(ledger, /reply is a confirmation/);
+  assert.match(ledger, /Silence after the verification window is counted separately/);
+  assert.doesNotMatch(ledger, /user confirms/);
+});
+
+test('ledger counts do not add silence to confirmations', () => {
+  assert.deepEqual(
+    ledgerCounts({ ai_closed_and_confirmed: 2, ai_closed_auto_confirmed_by_silence: 5 }),
+    { confirmed: 2, silence: 5 },
+  );
+  assert.equal(ledgerCounts(null), null);
+});
+
+test('the proof window is the last 30 days', () => {
+  const window = proofWindow(new Date('2026-12-08T12:00:00.000Z'));
+  assert.equal(window.to, '2026-12-08');
+  assert.equal(window.from, '2026-11-08');
 });
 
 test('kill switch copy covers supervised confirms', () => {

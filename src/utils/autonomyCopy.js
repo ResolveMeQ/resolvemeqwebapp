@@ -52,6 +52,43 @@ export function executionReason(message) {
   return EXECUTION_REASONS[text] || text;
 }
 
+export const REQUEST_PATH = [
+  {
+    title: 'Verify',
+    body: 'Identity is checked before a directory action runs.',
+  },
+  {
+    title: 'Dial',
+    body: 'Off does not run. Supervised waits for a person. Autonomous can run after that check.',
+  },
+  {
+    title: 'Check',
+    body: 'After an action runs, the fix is checked.',
+  },
+  {
+    title: 'Ledger',
+    body: 'A reply is a confirmation. Silence after the verification window is counted separately.',
+  },
+];
+
+export function proofWindow(now = new Date()) {
+  const to = new Date(now);
+  const from = new Date(now);
+  from.setDate(from.getDate() - 30);
+  const day = (value) => value.toISOString().slice(0, 10);
+  return { from: day(from), to: day(to) };
+}
+
+export function ledgerCounts(report) {
+  if (!report || typeof report !== 'object') return null;
+  const confirmed = Number(report.ai_closed_and_confirmed);
+  const silence = Number(report.ai_closed_auto_confirmed_by_silence);
+  return {
+    confirmed: Number.isFinite(confirmed) ? confirmed : 0,
+    silence: Number.isFinite(silence) ? silence : 0,
+  };
+}
+
 export function killSwitchCopy(on) {
   return {
     title: 'Kill switch',
