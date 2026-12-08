@@ -8,6 +8,7 @@ import TicketRoute from './pages/TicketRoute';
 import Workflows from './pages/Workflows';
 import WorkflowTemplates from './pages/WorkflowTemplates';
 import AutomationRules from './pages/AutomationRules';
+import AutonomyPolicies from './pages/AutonomyPolicies';
 import EscalationQueue from './pages/EscalationQueue';
 import Analytics from './pages/Analytics';
 import Reports from './pages/Reports';
@@ -353,6 +354,14 @@ function App() {
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
             <Layout {...layoutProps}><AutomationRules /></Layout>
+          </AuthGate>
+        }
+      />
+      <Route
+        path="/settings/autonomy"
+        element={
+          <AuthGate isAuthenticated={isAuthenticated}>
+            <Layout {...layoutProps}><AutonomyPolicies /></Layout>
           </AuthGate>
         }
       />
