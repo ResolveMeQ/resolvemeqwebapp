@@ -173,6 +173,12 @@ export const NAVIGATION_ITEMS = [
     icon: 'BarChart3',
   },
   {
+    id: 'reports',
+    label: 'Reports',
+    href: '/reports',
+    icon: 'FileBarChart',
+  },
+  {
     id: 'teams',
     label: 'Teams',
     href: '/teams',

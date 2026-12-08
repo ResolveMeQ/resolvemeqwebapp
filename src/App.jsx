@@ -10,6 +10,7 @@ import WorkflowTemplates from './pages/WorkflowTemplates';
 import AutomationRules from './pages/AutomationRules';
 import EscalationQueue from './pages/EscalationQueue';
 import Analytics from './pages/Analytics';
+import Reports from './pages/Reports';
 import Teams from './pages/Teams';
 import Users from './pages/Users';
 import KnowledgeBase from './pages/KnowledgeBase';
@@ -370,6 +371,14 @@ function App() {
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
             <Layout {...layoutProps}><Analytics /></Layout>
+          </AuthGate>
+        }
+      />
+      <Route
+        path="/reports"
+        element={
+          <AuthGate isAuthenticated={isAuthenticated}>
+            <Layout {...layoutProps}><Reports /></Layout>
           </AuthGate>
         }
       />
