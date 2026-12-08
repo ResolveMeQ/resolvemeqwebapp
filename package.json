@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:token-refresh": "node --test src/services/tokenRefresh.test.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.4",

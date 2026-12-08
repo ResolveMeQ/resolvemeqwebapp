@@ -3,6 +3,8 @@
  * Centralized API calls with JWT authentication
  */
 
+import { createTokenRefresher } from './tokenRefresh.js';
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 /**
@@ -98,6 +100,26 @@ export const TokenService = {
   }
 };
 
+function redirectToLogin() {
+  const next = `${window.location.pathname}${window.location.search || ''}`;
+  window.location.href = `/login?next=${encodeURIComponent(next)}`;
+}
+
+const refreshAccessToken = createTokenRefresher({
+  getRefreshToken: () => TokenService.getRefreshToken(),
+  setTokens: (access, refresh) => TokenService.setTokens(access, refresh),
+  clearTokensAndRedirect: () => {
+    TokenService.clearTokens();
+    redirectToLogin();
+  },
+  fetchRefresh: (refreshToken) =>
+    fetch(`${API_URL}/api/auth/api/token/refresh/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh: refreshToken }),
+    }),
+});
+
 // Base fetch wrapper with authentication
 const apiFetch = async (endpoint, options = {}) => {
   const url = `${API_URL}${endpoint}`;
@@ -127,42 +149,15 @@ const apiFetch = async (endpoint, options = {}) => {
   try {
     const response = await fetch(url, config);
 
-    // Handle 401 Unauthorized - try to refresh token
+    // Handle 401 Unauthorized - single-flight refresh (required with refresh rotation).
     if (response.status === 401 && token) {
-      const refreshToken = TokenService.getRefreshToken();
-      if (refreshToken) {
-        try {
-          const refreshResponse = await fetch(`${API_URL}/api/auth/api/token/refresh/`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh: refreshToken }),
-          });
-
-          if (refreshResponse.ok) {
-            const data = await refreshResponse.json();
-            TokenService.setTokens(data.access, null);
-            // Retry original request with new token
-            headers['Authorization'] = `Bearer ${data.access}`;
-            const retryResponse = await fetch(url, { ...config, headers });
-            return handleResponse(retryResponse);
-          } else {
-            // Refresh failed, logout user
-            TokenService.clearTokens();
-            const next = `${window.location.pathname}${window.location.search || ''}`;
-            window.location.href = `/login?next=${encodeURIComponent(next)}`;
-            throw new Error('Session expired. Please login again.');
-          }
-        } catch (error) {
-          TokenService.clearTokens();
-          const next = `${window.location.pathname}${window.location.search || ''}`;
-          window.location.href = `/login?next=${encodeURIComponent(next)}`;
-          throw error;
-        }
-      } else {
-        TokenService.clearTokens();
-        const next = `${window.location.pathname}${window.location.search || ''}`;
-        window.location.href = `/login?next=${encodeURIComponent(next)}`;
-        throw new Error('Unauthorized');
+      try {
+        const newAccess = await refreshAccessToken();
+        headers['Authorization'] = `Bearer ${newAccess}`;
+        const retryResponse = await fetch(url, { ...config, headers });
+        return handleResponse(retryResponse);
+      } catch (error) {
+        throw error;
       }
     }
 
