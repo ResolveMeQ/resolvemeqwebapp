@@ -14,6 +14,7 @@ import {
   CreditCard,
   Plug,
   Zap,
+  Shield,
   ChevronLeft,
   ChevronRight,
   Menu,
@@ -68,6 +69,7 @@ const Sidebar = ({
     CreditCard,
     Plug,
     Zap,
+    Shield,
   };
 
   const themeIcons = {

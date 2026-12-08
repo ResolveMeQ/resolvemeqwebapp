@@ -167,6 +167,12 @@ export const NAVIGATION_ITEMS = [
     icon: 'Zap',
   },
   {
+    id: 'autonomy-policies',
+    label: 'Autonomy',
+    href: '/settings/autonomy',
+    icon: 'Shield',
+  },
+  {
     id: 'analytics',
     label: 'Analytics',
     href: '/analytics',

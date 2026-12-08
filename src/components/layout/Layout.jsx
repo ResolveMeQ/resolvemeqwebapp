@@ -15,6 +15,7 @@ const PATH_TO_PAGE_ID = {
   '/workflows': 'workflows',
   '/workflows/templates': 'workflows',
   '/settings/automation': 'automation-rules',
+  '/settings/autonomy': 'autonomy-policies',
   '/analytics': 'analytics',
   '/reports': 'reports',
   '/teams': 'teams',

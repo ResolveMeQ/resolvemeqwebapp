@@ -1216,6 +1216,23 @@ export const api = {
     logs: async () => apiFetch('/api/automation/logs/'),
   },
 
+  /** Phase 3 autonomy / ActionPolicy */
+  policies: {
+    capabilities: async () => apiFetch('/api/policies/capabilities/'),
+    list: async () => apiFetch('/api/policies/'),
+    getSettings: async () => apiFetch('/api/policies/settings/'),
+    updateSettings: async (payload) =>
+      apiFetch('/api/policies/settings/', { method: 'PATCH', body: JSON.stringify(payload) }),
+    update: async (policyId, payload) =>
+      apiFetch(`/api/policies/${policyId}/`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    demote: async (policyId) =>
+      apiFetch(`/api/policies/${policyId}/demote/`, { method: 'POST', body: JSON.stringify({}) }),
+    startVerification: async (payload) =>
+      apiFetch('/api/policies/verify/start/', { method: 'POST', body: JSON.stringify(payload) }),
+    completeVerification: async (payload) =>
+      apiFetch('/api/policies/verify/complete/', { method: 'POST', body: JSON.stringify(payload) }),
+  },
+
   /** Slack & future channel integrations */
   integrations: {
     slackStatus: async (teamId) => {
