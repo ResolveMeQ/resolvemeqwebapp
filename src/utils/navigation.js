@@ -17,28 +17,68 @@ export const SECONDARY_NAV = [
   { id: 'knowledge-base', label: 'Knowledge base', href: '/knowledge-base', icon: 'BookOpen' },
 ];
 
+/** Section title shown above the tabs. */
+export const SECTION_TITLES = {
+  automation: 'Automation',
+  proof: 'Proof',
+  workspace: 'Workspace',
+};
+
+/** Tabs per section; the description is the line under the section title for that tab. */
 export const SECTION_TABS = {
   automation: [
-    { id: 'autonomy', label: 'Autonomy', href: '/automation/autonomy' },
-    { id: 'playbooks', label: 'Playbooks', href: '/automation/playbooks' },
-    { id: 'rules', label: 'Rules', href: '/automation/rules' },
+    {
+      id: 'autonomy',
+      label: 'Autonomy',
+      href: '/automation/autonomy',
+      description: 'What the AI may do without a person. Everything stays supervised until you change it.',
+    },
+    {
+      id: 'playbooks',
+      label: 'Playbooks',
+      href: '/automation/playbooks',
+      description: 'Multi-step processes such as onboarding and offboarding. Start them by hand or from a ticket category.',
+    },
+    {
+      id: 'running',
+      label: 'Running',
+      href: '/automation/running',
+      description: 'Playbooks in progress and the steps still open.',
+    },
+    {
+      id: 'rules',
+      label: 'Rules',
+      href: '/automation/rules',
+      description: 'When something happens, do something: start a playbook, assign a request, and more.',
+    },
   ],
   proof: [
-    { id: 'report', label: 'Report', href: '/proof' },
-    { id: 'analytics', label: 'Analytics', href: '/proof/analytics' },
+    {
+      id: 'report',
+      label: 'Report',
+      href: '/proof',
+      description: 'What the AI closed and whether it stayed closed, from the resolution ledger.',
+    },
+    {
+      id: 'analytics',
+      label: 'Analytics',
+      href: '/proof/analytics',
+      description: 'Volume, resolution time, and confidence trends for this workspace.',
+    },
   ],
   workspace: [
-    { id: 'teams', label: 'Teams & clients', href: '/workspace/teams' },
-    { id: 'people', label: 'People', href: '/workspace/people' },
-    { id: 'billing', label: 'Billing', href: '/workspace/billing' },
-    { id: 'settings', label: 'Settings', href: '/workspace/settings' },
+    { id: 'teams', label: 'Teams & clients', href: '/workspace/teams', description: 'Workspaces you own or belong to, invitations, and MSP clients.' },
+    { id: 'people', label: 'People', href: '/workspace/people', description: 'Everyone in this workspace and what they can do.' },
+    { id: 'billing', label: 'Billing', href: '/workspace/billing', description: 'Your plan, usage, and invoices.' },
+    { id: 'settings', label: 'Settings', href: '/workspace/settings', description: 'Your profile, notifications, security, and appearance.' },
   ],
 };
 
 /** Old path → new path. Query strings and hashes are carried over by the redirect. */
 export const LEGACY_REDIRECTS = {
-  '/workflows': '/automation/playbooks',
-  '/workflows/templates': '/automation/playbooks/templates',
+  '/workflows': '/automation/running',
+  '/workflows/templates': '/automation/playbooks',
+  '/automation/playbooks/templates': '/automation/playbooks',
   '/settings/automation': '/automation/rules',
   '/settings/autonomy': '/automation/autonomy',
   '/analytics': '/proof/analytics',

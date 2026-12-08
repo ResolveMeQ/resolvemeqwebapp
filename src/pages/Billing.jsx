@@ -262,12 +262,6 @@ const Billing = ({ onRefreshUserData }) => {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">Billing & Plans</h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          Manage your subscription and billing. New subscriptions are completed securely via Payments checkout.
-        </p>
-      </header>
 
       {loadError && (
         <div className="flex items-center justify-between gap-4 p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">

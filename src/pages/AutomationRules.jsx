@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Plus, ArrowLeft, Play, Trash2, ToggleLeft, ToggleRight, Pencil, Copy } from 'lucide-react';
+import { Plus, Play, Trash2, ToggleLeft, ToggleRight, Pencil, Copy } from 'lucide-react';
 import Card from '../components/ui/Card';
 import WorkspaceRequiredBanner from '../components/WorkspaceRequiredBanner';
 import Button from '../components/ui/Button';
@@ -473,22 +472,8 @@ const AutomationRules = ({ activeTeamId }) => {
     || (form.condition_value && !valueChoices.some((c) => c.value === form.condition_value));
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl mx-auto">
-      <Link to="/automation/playbooks" className="inline-flex items-center text-xs text-primary-600 dark:text-primary-400 hover:underline mb-4">
-        <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-        Back to workflows
-      </Link>
-
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-500" />
-            Automation rules
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            When something happens, run actions — start playbooks, assign tickets, and more.
-          </p>
-        </div>
+    <div className="max-w-4xl">
+      <div className="flex flex-wrap items-start justify-end gap-4 mb-6">
         {canManage && (
           <Button variant="primary" size="sm" onClick={() => (showForm && !editingRuleId ? closeForm() : openCreateForm())}>
             <Plus className="w-4 h-4 mr-1.5" />

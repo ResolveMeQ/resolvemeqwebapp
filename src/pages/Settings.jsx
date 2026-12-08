@@ -660,12 +660,7 @@ const Settings = ({ onThemeChange, theme }) => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">Settings</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Your profile, notifications, security, and appearance. Channels and tools live under Connect.
-          </p>
-        </div>
+        <p className="text-sm text-gray-600 dark:text-gray-400">Channels and tools live under Connect.</p>
         <div className="flex items-center gap-3">
           <AnimatePresence>
             {saved && (

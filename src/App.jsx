@@ -348,8 +348,8 @@ function App() {
       />
       <Route path="/automation" element={<Navigate to="/automation/autonomy" replace />} />
       <Route path="/automation/autonomy" element={page(<AutonomyPolicies activeTeamId={preferences?.active_team} />, 'automation')} />
-      <Route path="/automation/playbooks" element={page(<Workflows activeTeamId={preferences?.active_team} />, 'automation')} />
-      <Route path="/automation/playbooks/templates" element={page(<WorkflowTemplates activeTeamId={preferences?.active_team} />, 'automation')} />
+      <Route path="/automation/playbooks" element={page(<WorkflowTemplates activeTeamId={preferences?.active_team} />, 'automation')} />
+      <Route path="/automation/running" element={page(<Workflows activeTeamId={preferences?.active_team} />, 'automation')} />
       <Route path="/automation/rules" element={page(<AutomationRules activeTeamId={preferences?.active_team} />, 'automation')} />
       <Route path="/proof" element={page(<Reports activeTeamId={preferences?.active_team} />, 'proof')} />
       <Route path="/proof/analytics" element={page(<Analytics activeTeamId={preferences?.active_team} />, 'proof')} />

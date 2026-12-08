@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   PRIMARY_NAV,
   LEGACY_REDIRECTS,
+  SECTION_TABS,
   activeNavId,
   activeSectionTab,
   legacyRedirect,
@@ -16,7 +17,7 @@ test('six places for everyone, plus the staff support queue', () => {
 test('active nav item follows the section prefix', () => {
   assert.equal(activeNavId('/'), 'home');
   assert.equal(activeNavId('/tickets/42'), 'requests');
-  assert.equal(activeNavId('/automation/playbooks/templates'), 'automation');
+  assert.equal(activeNavId('/automation/running'), 'automation');
   assert.equal(activeNavId('/proof/analytics'), 'proof');
   assert.equal(activeNavId('/workspace/billing/'), 'workspace');
   assert.equal(activeNavId('/connect'), 'connect');
@@ -27,7 +28,8 @@ test('active nav item follows the section prefix', () => {
 test('section tabs pick the longest matching href', () => {
   assert.equal(activeSectionTab('proof', '/proof'), 'report');
   assert.equal(activeSectionTab('proof', '/proof/analytics'), 'analytics');
-  assert.equal(activeSectionTab('automation', '/automation/playbooks/templates'), 'playbooks');
+  assert.equal(activeSectionTab('automation', '/automation/running'), 'running');
+  assert.equal(activeSectionTab('automation', '/automation/playbooks'), 'playbooks');
   assert.equal(activeSectionTab('workspace', '/workspace'), 'teams');
 });
 
@@ -42,4 +44,15 @@ test('no legacy redirect points at another legacy path', () => {
   for (const target of Object.values(LEGACY_REDIRECTS)) {
     assert.equal(LEGACY_REDIRECTS[target.split('?')[0]], undefined, target);
   }
+});
+
+test('every tab has a description for the section header', () => {
+  for (const tabs of Object.values(SECTION_TABS)) {
+    for (const tab of tabs) assert.ok(tab.description, tab.id);
+  }
+});
+
+test('old workflow URLs land on the right automation tab', () => {
+  assert.equal(legacyRedirect('/workflows'), '/automation/running');
+  assert.equal(legacyRedirect('/workflows/templates'), '/automation/playbooks');
 });
