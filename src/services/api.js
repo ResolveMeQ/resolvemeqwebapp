@@ -721,6 +721,34 @@ export const api = {
       return apiFetch('/api/tickets/advanced-analytics/');
     },
 
+    /** GET /api/tickets/proof-report/ — ledger-backed proof metrics */
+    getProofReport: async (params = {}) => {
+      const q = buildQueryString(params);
+      return apiFetch(`/api/tickets/proof-report/${q ? `?${q}` : ''}`);
+    },
+
+    /** GET /api/tickets/proof-report/export/ — CSV download */
+    exportProofReport: async (params = {}) => {
+      const q = buildQueryString(params);
+      const token = TokenService.getAccessToken();
+      const response = await fetch(`${API_URL}/api/tickets/proof-report/export/${q ? `?${q}` : ''}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || err.detail || 'Proof report export failed');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'resolvemeq-proof-report.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    },
+
     getDashboard: async () => {
       return apiFetch('/api/tickets/dashboard/');
     },
