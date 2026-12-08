@@ -217,6 +217,16 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
     map_status_open: '',
     map_status_resolved: '',
   });
+  const [emailStatus, setEmailStatus] = useState(null);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [emailSaving, setEmailSaving] = useState(false);
+  const [emailForm, setEmailForm] = useState({
+    inbound_local: 'support',
+    sender_display_name: '',
+    sender_address: '',
+    allowlist_domains: '',
+    enabled: true,
+  });
 
   useEffect(() => {
     if (!theme) return;
@@ -457,6 +467,34 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
     }
   }, [preferences?.active_team]);
 
+  const loadEmailStatus = useCallback(async () => {
+    const teamId = preferences?.active_team;
+    if (!teamId) {
+      setEmailStatus(null);
+      return;
+    }
+    try {
+      setEmailLoading(true);
+      const s = await api.integrations.emailInboxStatus(teamId);
+      setEmailStatus(s);
+      const inbox = s?.inbox;
+      if (inbox) {
+        setEmailForm((prev) => ({
+          ...prev,
+          inbound_local: inbox.inbound_local || prev.inbound_local,
+          sender_display_name: inbox.sender_display_name || prev.sender_display_name,
+          sender_address: inbox.sender_address || prev.sender_address,
+          allowlist_domains: (inbox.allowlist_domains || []).join(', '),
+          enabled: inbox.enabled ?? prev.enabled,
+        }));
+      }
+    } catch (e) {
+      setEmailStatus({ configured: false, error: true });
+    } finally {
+      setEmailLoading(false);
+    }
+  }, [preferences?.active_team]);
+
   const loadAuditEvents = useCallback(async () => {
     const teamId = preferences?.active_team;
     if (!teamId) {
@@ -586,7 +624,8 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
     loadMicrosoftStatus();
     loadJiraStatus();
     loadPsaStatus();
-  }, [activeTab, preferences?.active_team, loadSlackStatus, loadTeamsStatus, loadWebhooks, loadPartnerKeys, loadOktaStatus, loadGoogleStatus, loadMicrosoftStatus, loadJiraStatus, loadPsaStatus]);
+    loadEmailStatus();
+  }, [activeTab, preferences?.active_team, loadSlackStatus, loadTeamsStatus, loadWebhooks, loadPartnerKeys, loadOktaStatus, loadGoogleStatus, loadMicrosoftStatus, loadJiraStatus, loadPsaStatus, loadEmailStatus]);
 
   useEffect(() => {
     if (activeTab !== 'security' || !preferences?.active_team) return;
@@ -1091,6 +1130,68 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
           throw e;
         } finally {
           setPsaDisconnecting(false);
+        }
+      },
+    });
+  };
+
+  const handleSaveEmailInbox = async () => {
+    const teamId = preferences?.active_team;
+    if (!teamId) {
+      showToast('Choose an active workspace first.', 'error');
+      return;
+    }
+    const local = emailForm.inbound_local.trim().toLowerCase();
+    if (!local) {
+      showToast('Inbound local-part is required (e.g. support).', 'error');
+      return;
+    }
+    try {
+      setEmailSaving(true);
+      const payload = {
+        inbound_local: local,
+        sender_display_name: emailForm.sender_display_name.trim(),
+        sender_address: emailForm.sender_address.trim(),
+        enabled: emailForm.enabled,
+        allowlist_domains: emailForm.allowlist_domains
+          .split(',')
+          .map((d) => d.trim().toLowerCase())
+          .filter(Boolean),
+      };
+      if (emailStatus?.configured) {
+        await api.integrations.emailInboxUpdate(teamId, payload);
+        showToast('Email inbox updated.');
+      } else {
+        await api.integrations.emailInboxConfigure(teamId, payload);
+        showToast('Email inbox configured.');
+      }
+      await loadEmailStatus();
+    } catch (e) {
+      showToast(e?.message || 'Could not save email inbox.', 'error');
+    } finally {
+      setEmailSaving(false);
+    }
+  };
+
+  const confirmDisableEmailInbox = () => {
+    const teamId = preferences?.active_team;
+    if (!teamId) return;
+    setConfirmModal({
+      title: 'Disable email intake?',
+      description: 'Inbound mail to this workspace address will be rejected until re-enabled.',
+      variant: 'danger',
+      confirmLabel: 'Disable',
+      onConfirm: async () => {
+        try {
+          setEmailSaving(true);
+          await api.integrations.emailInboxDisable(teamId);
+          showToast('Email inbox disabled.');
+          await loadEmailStatus();
+        } catch (e) {
+          showToast(e?.message || 'Could not disable email inbox.', 'error');
+          throw e;
+        } finally {
+          setEmailSaving(false);
         }
       },
     });
@@ -1862,6 +1963,110 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
                   onClick={confirmDisconnectJira}
                 >
                   Disconnect
+                </Button>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-emerald-700">
+                  <MessageSquare className="w-5 h-5 text-white" aria-hidden />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Email intake (Postmark)
+                  </h4>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                    Give this workspace an inbound address on{' '}
+                    {emailStatus?.inbound_domain || 'inbound.resolvemeq.net'}. Mail creates
+                    tickets with source=email.
+                  </p>
+                  {emailStatus?.inbox?.inbound_address && (
+                    <p className="text-xs text-gray-500 mt-2 font-mono">
+                      {emailStatus.inbox.inbound_address}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {emailLoading ? (
+                <Badge variant="warning">Checking…</Badge>
+              ) : emailStatus?.inbox?.enabled ? (
+                <Badge variant="success">Enabled</Badge>
+              ) : emailStatus?.configured ? (
+                <Badge variant="warning">Disabled</Badge>
+              ) : (
+                <Badge variant="warning">Not configured</Badge>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="Local part (e.g. support)"
+                value={emailForm.inbound_local}
+                onChange={(e) => setEmailForm((p) => ({ ...p, inbound_local: e.target.value }))}
+              />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="Sender display name"
+                value={emailForm.sender_display_name}
+                onChange={(e) =>
+                  setEmailForm((p) => ({ ...p, sender_display_name: e.target.value }))
+                }
+              />
+              <input
+                type="email"
+                className={inputClass}
+                placeholder="Outbound From address (optional)"
+                value={emailForm.sender_address}
+                onChange={(e) => setEmailForm((p) => ({ ...p, sender_address: e.target.value }))}
+              />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="Allowlist domains (comma-separated, optional)"
+                value={emailForm.allowlist_domains}
+                onChange={(e) => setEmailForm((p) => ({ ...p, allowlist_domains: e.target.value }))}
+              />
+            </div>
+            <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <input
+                type="checkbox"
+                checked={emailForm.enabled}
+                onChange={(e) => setEmailForm((p) => ({ ...p, enabled: e.target.checked }))}
+              />
+              Inbox enabled
+            </label>
+            {emailStatus?.inbox?.webhook_url && (
+              <p className="text-xs text-gray-500 break-all font-mono">
+                Postmark webhook: {emailStatus.inbox.webhook_url}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 justify-end">
+              <Button
+                variant="primary"
+                size="sm"
+                type="button"
+                loading={emailSaving}
+                disabled={!preferences?.active_team || !canManageIntegrations}
+                onClick={handleSaveEmailInbox}
+              >
+                {emailStatus?.configured ? 'Save email inbox' : 'Enable email inbox'}
+              </Button>
+              {emailStatus?.inbox?.enabled && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  disabled={emailSaving}
+                  onClick={confirmDisableEmailInbox}
+                >
+                  Disable
                 </Button>
               )}
             </div>

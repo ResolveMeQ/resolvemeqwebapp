@@ -1434,6 +1434,31 @@ export const api = {
         body: JSON.stringify({ team_id: teamId, ...payload }),
       });
     },
+    emailInboxStatus: async (teamId) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/email/status/${q}`);
+    },
+    emailInboxConfigure: async (teamId, payload) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/email/configure/', {
+        method: 'POST',
+        body: JSON.stringify({ team_id: teamId, ...payload }),
+      });
+    },
+    emailInboxUpdate: async (teamId, payload) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/email/update/', {
+        method: 'PATCH',
+        body: JSON.stringify({ team_id: teamId, ...payload }),
+      });
+    },
+    emailInboxDisable: async (teamId) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/email/disable/', {
+        method: 'POST',
+        body: JSON.stringify({ team_id: teamId }),
+      });
+    },
   },
 
   // In-app notifications (header bell)
