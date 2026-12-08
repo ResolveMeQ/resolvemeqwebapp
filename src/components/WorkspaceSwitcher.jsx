@@ -34,7 +34,7 @@ const WorkspaceSwitcher = ({
     if (isCompact) {
       return (
         <Link
-          to="/teams"
+          to="/workspace/teams"
           data-tour="team-switcher"
           className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-950/50 shrink-0"
           title="Create your workspace on the Teams page"
@@ -50,7 +50,7 @@ const WorkspaceSwitcher = ({
       return (
         <div className="px-3 py-3 border-t border-gray-200 dark:border-gray-800 shrink-0">
           <Link
-            to="/teams"
+            to="/workspace/teams"
             title="Create workspace"
             data-tour="team-switcher"
             className="flex items-center justify-center w-full p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-amber-700 dark:text-amber-300"
@@ -75,7 +75,7 @@ const WorkspaceSwitcher = ({
                 Create one on Teams to scope tickets, KB, and integrations.
               </p>
               <Link
-                to="/teams"
+                to="/workspace/teams"
                 className="mt-2 inline-block text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline"
               >
                 Create workspace
@@ -167,7 +167,7 @@ const WorkspaceSwitcher = ({
             ))}
             {!hasTeams && (
               <Link
-                to="/teams"
+                to="/workspace/teams"
                 onClick={() => setOpen(false)}
                 className="block px-3 py-2 text-sm text-primary-700 dark:text-primary-300 hover:bg-gray-100 dark:hover:bg-gray-800"
               >

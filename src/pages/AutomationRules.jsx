@@ -474,7 +474,7 @@ const AutomationRules = ({ activeTeamId }) => {
 
   return (
     <div className="p-4 md:p-6 max-w-4xl mx-auto">
-      <Link to="/workflows" className="inline-flex items-center text-xs text-primary-600 dark:text-primary-400 hover:underline mb-4">
+      <Link to="/automation/playbooks" className="inline-flex items-center text-xs text-primary-600 dark:text-primary-400 hover:underline mb-4">
         <ArrowLeft className="w-3.5 h-3.5 mr-1" />
         Back to workflows
       </Link>

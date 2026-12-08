@@ -130,7 +130,7 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
         >
           <p>{quotaError}</p>
           <Link
-            to="/billing"
+            to="/workspace/billing"
             className="inline-block mt-2 font-semibold text-red-900 dark:text-red-100 underline underline-offset-2"
           >
             Billing &amp; plans

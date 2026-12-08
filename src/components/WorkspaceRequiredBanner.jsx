@@ -16,7 +16,7 @@ const WorkspaceRequiredBanner = ({ title = 'Select a workspace' }) => (
           Use the workspace control in the header or sidebar, or open Teams to create one.
         </p>
         <p className="mt-2">
-          <Link to="/teams" className="text-primary-700 dark:text-primary-300 font-medium hover:underline">
+          <Link to="/workspace/teams" className="text-primary-700 dark:text-primary-300 font-medium hover:underline">
             Open Teams
           </Link>
         </p>

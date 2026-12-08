@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Settings as SettingsIcon,
@@ -27,12 +27,14 @@ import { normalizeTheme, hasLocalTheme, getLocalTheme } from '../utils/theme';
 
 /**
  * Settings page component with comprehensive configuration options
- * @param {{ initialTab?: string }} props
+ * mode "connect" shows only the integrations (the Connect page); "settings" shows everything else.
+ * @param {{ mode?: 'settings' | 'connect' }} props
  */
-const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
-  const location = useLocation();
+const Settings = ({ mode = 'settings', onThemeChange, theme }) => {
+  const isConnect = mode === 'connect';
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const [activeTab, setActiveTab] = useState(isConnect ? 'integrations' : 'general');
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
   const [preferences, setPreferences] = useState(null);
@@ -536,19 +538,22 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
   };
 
   useEffect(() => {
+    if (isConnect) return;
     const t = searchParams.get('tab');
-    if (t && ['general', 'notifications', 'integrations', 'appearance', 'security'].includes(t)) {
+    if (t === 'integrations') {
+      const next = new URLSearchParams(searchParams);
+      next.delete('tab');
+      const qs = next.toString();
+      navigate(`/connect${qs ? `?${qs}` : ''}`, { replace: true });
+      return;
+    }
+    if (t && ['general', 'notifications', 'appearance', 'security'].includes(t)) {
       setActiveTab(t);
     }
-  }, [searchParams]);
+  }, [searchParams, isConnect, navigate]);
 
   useEffect(() => {
-    if (location.pathname === '/settings/integrations') {
-      setActiveTab('integrations');
-    }
-  }, [location.pathname]);
-
-  useEffect(() => {
+    if (!isConnect) return;
     const slackParam = searchParams.get('slack');
     if (slackParam === 'connected') {
       showToast('Slack workspace connected successfully.');
@@ -580,9 +585,10 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
         { replace: true }
       );
     }
-  }, [searchParams, setSearchParams, loadSlackStatus, showToast]);
+  }, [isConnect, searchParams, setSearchParams, loadSlackStatus, showToast]);
 
   useEffect(() => {
+    if (!isConnect) return;
     const oktaParam = searchParams.get('okta');
     if (oktaParam === 'connected') {
       showToast('Okta connected successfully.');
@@ -596,9 +602,10 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
         { replace: true }
       );
     }
-  }, [searchParams, setSearchParams, loadOktaStatus, showToast]);
+  }, [isConnect, searchParams, setSearchParams, loadOktaStatus, showToast]);
 
   useEffect(() => {
+    if (!isConnect) return;
     const googleParam = searchParams.get('google');
     if (googleParam === 'connected') {
       showToast('Google Workspace connected successfully.');
@@ -611,7 +618,7 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
       loadMicrosoftStatus();
       setSearchParams((prev) => { const n = new URLSearchParams(prev); n.delete('microsoft'); return n; }, { replace: true });
     }
-  }, [searchParams, setSearchParams, loadGoogleStatus, loadMicrosoftStatus, showToast]);
+  }, [isConnect, searchParams, setSearchParams, loadGoogleStatus, loadMicrosoftStatus, showToast]);
 
   useEffect(() => {
     if (activeTab !== 'integrations' || !preferences?.active_team) return;
@@ -635,7 +642,6 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
   const tabs = [
     { id: 'general', label: 'General', icon: SettingsIcon },
     { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'integrations', label: 'Integrations', icon: Database },
     { id: 'security', label: 'Security', icon: Shield },
     { id: 'appearance', label: 'Appearance', icon: Palette }
   ];
@@ -2566,9 +2572,16 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
       />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">Settings</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Manage your account preferences and integrations</p>
+          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
+            {isConnect ? 'Connect' : 'Settings'}
+          </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            {isConnect
+              ? 'Where requests come in, and the tools the AI can act on.'
+              : 'Your profile, notifications, security, and appearance.'}
+          </p>
         </div>
+        {!isConnect && (
         <div className="flex items-center gap-3">
           <AnimatePresence>
             {saved && (
@@ -2594,8 +2607,10 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
             Save changes
           </Button>
         </div>
+        )}
       </div>
 
+      {!isConnect && (
       <Card>
         <div className="p-4">
           <div className="flex flex-wrap gap-2">
@@ -2618,6 +2633,7 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
           </div>
         </div>
       </Card>
+      )}
 
       <motion.div
         key={activeTab}

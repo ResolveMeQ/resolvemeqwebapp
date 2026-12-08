@@ -61,7 +61,7 @@ export function buildTourSteps(hasTeamSwitcher) {
       placement: 'center',
       title: 'Two things to set up',
       content:
-        'Connect a channel in Integrations so requests can arrive. Then choose what the AI may do alone in Autonomy policies. Replay this tour from Settings → Appearance.',
+        'Connect a channel under Connect so requests can arrive. Then choose what the AI may do alone under Automation. Replay this tour from Workspace → Settings → Appearance.',
       disableBeacon: true,
     }
   );

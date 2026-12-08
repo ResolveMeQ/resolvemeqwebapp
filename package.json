@@ -11,7 +11,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test src/services/tokenRefresh.test.mjs src/utils/workspaceRequest.test.mjs src/utils/setupSteps.test.mjs src/utils/markdown.test.mjs src/utils/autonomyCopy.test.mjs src/utils/brand.test.mjs src/utils/requestViews.test.mjs",
+    "test": "node --test src/services/tokenRefresh.test.mjs src/utils/workspaceRequest.test.mjs src/utils/setupSteps.test.mjs src/utils/markdown.test.mjs src/utils/autonomyCopy.test.mjs src/utils/brand.test.mjs src/utils/requestViews.test.mjs src/utils/navigation.test.mjs",
     "test:token-refresh": "node --test src/services/tokenRefresh.test.mjs"
   },
   "dependencies": {

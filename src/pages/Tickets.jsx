@@ -752,7 +752,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
             <p className="mt-2 text-xs text-amber-800/80 dark:text-amber-200/80">
               Upgrade your plan or wait until your next billing period to run more AI agent operations.
             </p>
-            <Link to="/billing" className="inline-block mt-3 font-semibold underline underline-offset-2">
+            <Link to="/workspace/billing" className="inline-block mt-3 font-semibold underline underline-offset-2">
               Billing &amp; plans
             </Link>
           </div>

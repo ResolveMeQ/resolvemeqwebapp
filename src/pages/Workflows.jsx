@@ -146,13 +146,13 @@ const Workflows = ({ activeTeamId }) => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/workflows/templates">
+          <Link to="/automation/playbooks/templates">
             <Button variant="outline" size="sm">
               <Settings2 className="w-4 h-4 mr-1.5" />
               Playbooks
             </Button>
           </Link>
-          <Link to="/settings/automation">
+          <Link to="/automation/rules">
             <Button variant="outline" size="sm">
               <Zap className="w-4 h-4 mr-1.5" />
               Rules
@@ -359,7 +359,7 @@ const Workflows = ({ activeTeamId }) => {
 
               <div className="flex justify-between items-center gap-2">
                 <Link
-                  to="/workflows/templates"
+                  to="/automation/playbooks/templates"
                   className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
                   onClick={() => setShowStartModal(false)}
                 >

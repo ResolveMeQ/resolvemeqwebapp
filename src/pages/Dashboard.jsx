@@ -220,7 +220,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
               Only fixes the requester confirmed count as confirmed. Closed after no reply is shown on its own.
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => navigate('/reports')}>
+          <Button variant="outline" size="sm" onClick={() => navigate('/proof')}>
             Open the proof report
           </Button>
         </div>

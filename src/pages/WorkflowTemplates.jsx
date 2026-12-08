@@ -879,7 +879,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
       <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm mb-6">
         <div className="p-6 md:p-8">
           <Link
-            to="/workflows"
+            to="/automation/playbooks"
             className="inline-flex items-center text-xs text-primary-600 dark:text-primary-400 hover:underline mb-4"
           >
             <ArrowLeft className="w-3.5 h-3.5 mr-1" />
@@ -1094,7 +1094,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                           variant="outline"
                           size="sm"
                           type="button"
-                          onClick={() => navigate('/workflows', { state: { startTemplateId: tpl.id } })}
+                          onClick={() => navigate('/automation/playbooks', { state: { startTemplateId: tpl.id } })}
                         >
                           <Play className="w-3.5 h-3.5 mr-1" />
                           Run
@@ -1466,7 +1466,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                           className="w-full"
                           onClick={() => {
                             setOnboardingPanelOpen(false);
-                            navigate('/workflows', { state: { startTemplateId: onboardingSku.template_id } });
+                            navigate('/automation/playbooks', { state: { startTemplateId: onboardingSku.template_id } });
                           }}
                         >
                           <Play className="w-4 h-4 mr-1.5" />
