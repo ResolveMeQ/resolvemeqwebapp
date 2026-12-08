@@ -138,13 +138,13 @@ export const USER_ROLES = {
 export const NAVIGATION_ITEMS = [
   {
     id: 'dashboard',
-    label: 'Dashboard',
+    label: 'Home',
     href: '/',
     icon: 'Home',
   },
   {
     id: 'tickets',
-    label: 'Tickets',
+    label: 'Requests',
     href: '/tickets',
     icon: 'Ticket',
   },

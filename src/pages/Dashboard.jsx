@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, ChevronRight, ListTodo } from 'lucide-react';
+import { AlertCircle, ChevronRight, ListTodo, UserRound, Hourglass } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
@@ -9,7 +9,8 @@ import WorkspaceRequiredBanner from '../components/WorkspaceRequiredBanner';
 import SetupChecklist from '../components/SetupChecklist';
 import { api, TokenService, userCanAccessEscalationQueue, getApiErrorMessage } from '../services/api';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
-import { REQUEST_PATH, ledgerCounts, proofWindow } from '../utils/autonomyCopy';
+import { ledgerCounts, proofWindow } from '../utils/autonomyCopy';
+import { countByRequestView, matchesRequestView } from '../utils/requestViews';
 import { DashboardPageSkeleton } from '../components/ui/Skeleton';
 
 const Dashboard = ({ activeTeamId, activeTeamName }) => {
@@ -19,6 +20,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
   if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [proof, setProof] = useState(null);
   const [recentTickets, setRecentTickets] = useState([]);
+  const [workspaceTickets, setWorkspaceTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [proofError, setProofError] = useState(null);
@@ -42,6 +44,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
       setLoading(true);
       setProof(null);
       setRecentTickets([]);
+      setWorkspaceTickets([]);
       setEscalatedTickets([]);
       setError(null);
       setProofError(null);
@@ -49,7 +52,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
     const range = proofWindow();
     try {
       const [ticketsData, proofData, escData] = await Promise.all([
-        api.tickets.list({ limit: 5, team_id: activeTeamId || undefined }, opts),
+        api.tickets.list({ limit: 100, team_id: activeTeamId || undefined }, opts),
         api.analytics.getProofReport(
           { team_id: activeTeamId || undefined, from: range.from, to: range.to },
           opts,
@@ -67,7 +70,9 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
       ]);
       if (!req.isCurrent()) return;
       if (proofData || !silent) setProof(proofData);
-      setRecentTickets(Array.isArray(ticketsData) ? ticketsData.slice(0, 5) : []);
+      const list = Array.isArray(ticketsData) ? ticketsData : [];
+      setWorkspaceTickets(list);
+      setRecentTickets(list.slice(0, 5));
       setEscalatedTickets(Array.isArray(escData?.tickets) ? escData.tickets : []);
       setError(null);
     } catch (err) {
@@ -99,6 +104,24 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
   }
 
   const counts = ledgerCounts(proof);
+  const viewCounts = countByRequestView(workspaceTickets);
+  const needsPerson = workspaceTickets.filter((t) => matchesRequestView(t.status, 'needs-you')).slice(0, 5);
+  const tasks = [
+    {
+      id: 'needs-you',
+      icon: UserRound,
+      count: viewCounts['needs-you'],
+      title: 'Needs a person',
+      body: 'Escalated by the AI or waiting on more information.',
+    },
+    {
+      id: 'awaiting',
+      icon: Hourglass,
+      count: viewCounts.awaiting,
+      title: 'Awaiting confirmation',
+      body: 'The AI applied a fix. The requester has not replied yet.',
+    },
+  ];
 
   const getStatusBadge = (status) => {
     const s = (status || '').toLowerCase();
@@ -122,27 +145,12 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
         <WorkspaceRequiredBanner title="Set up your workspace to get started" />
       )}
 
-      <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-        <div className="p-6 md:p-8">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {activeTeamName || 'This workspace'}
-          </p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">
-            Verify, then the dial, then the ledger.
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm md:text-base text-gray-600 dark:text-gray-400">
-            A request is verified, the dial decides whether it runs, the fix is checked, and the ledger records a reply or silence.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button variant="primary" onClick={() => navigate('/tickets')}>
-              Open requests
-            </Button>
-            <Button variant="secondary" onClick={() => navigate('/settings/autonomy')}>
-              Review the dial
-            </Button>
-          </div>
-        </div>
-      </section>
+      <div>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{activeTeamName || 'This workspace'}</p>
+        <h1 className="mt-1 text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">
+          What needs you
+        </h1>
+      </div>
 
       {error && (
         <Card className="p-4 border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/20">
@@ -153,47 +161,85 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
         </Card>
       )}
 
-      <Card className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-        <ol>
-          {REQUEST_PATH.map((step, index) => (
-            <li
-              key={step.title}
-              className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-gray-200 px-6 py-4 first:border-t-0 dark:border-gray-800"
+      <div className="grid gap-4 sm:grid-cols-2">
+        {tasks.map((task) => {
+          const Icon = task.icon;
+          return (
+            <button
+              key={task.id}
+              type="button"
+              onClick={() => navigate(`/tickets?view=${task.id}`)}
+              className="group rounded-xl border border-gray-200 bg-white p-5 text-left transition-colors hover:border-primary-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-primary-700"
             >
-              <span className="pt-0.5 font-mono text-sm text-primary-600 dark:text-primary-400">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <div>
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{step.title}</h2>
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{step.body}</p>
+              <div className="flex items-center justify-between">
+                <Icon className="h-5 w-5 text-primary-600 dark:text-primary-400" />
+                <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-primary-500" />
               </div>
-            </li>
-          ))}
-        </ol>
-        <div className="border-t border-gray-200 px-6 py-5 dark:border-gray-800">
-          {counts ? (
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <p className="text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">{counts.confirmed}</p>
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Confirmed by a reply</p>
-              </div>
-              <div>
-                <p className="text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">{counts.silence}</p>
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Closed by silence</p>
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {proofError || 'Ledger counts appear after the report loads.'}
+              <p className="mt-3 text-3xl font-semibold tabular-nums text-gray-900 dark:text-white">{task.count}</p>
+              <p className="mt-1 text-sm font-medium text-gray-900 dark:text-white">{task.title}</p>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{task.body}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {needsPerson.length > 0 && (
+        <Card className="p-6 rounded-xl">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Waiting on a person</h2>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/tickets?view=needs-you')}>
+              View all
+            </Button>
+          </div>
+          <div className="space-y-2">
+            {needsPerson.map((ticket) => (
+              <button
+                key={ticket.ticket_id ?? ticket.id}
+                type="button"
+                onClick={() => navigate('/tickets', { state: { openTicketId: ticket.ticket_id ?? ticket.id } })}
+                className="group flex w-full items-center justify-between gap-4 rounded-xl p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-900/50"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                    {ticket.description || ticket.issue_type || 'No title'}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">{formatTicketTime(ticket.created_at)}</p>
+                </div>
+                {getStatusBadge(ticket.status)}
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <Card className="p-6 rounded-xl">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Resolved by the AI, last 30 days</h2>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              Only fixes the requester confirmed count as confirmed. Closed after no reply is shown on its own.
             </p>
-          )}
-          <p className="mt-3 text-xs text-gray-500 dark:text-gray-500">
-            Last 30 days in this workspace. Silence is not added to confirmations.
-          </p>
-          <Button className="mt-4" variant="outline" onClick={() => navigate('/reports')}>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => navigate('/reports')}>
             Open the proof report
           </Button>
         </div>
+        {counts ? (
+          <div className="mt-5 grid grid-cols-2 gap-6">
+            <div>
+              <p className="text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">{counts.confirmed}</p>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Confirmed by the requester</p>
+            </div>
+            <div>
+              <p className="text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">{counts.silence}</p>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Closed after no reply</p>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            {proofError || 'These numbers appear once the report loads.'}
+          </p>
+        )}
       </Card>
 
       <Card className="p-6 rounded-xl">
@@ -238,9 +284,9 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
 
       {showEscalationQueue && escalatedTickets.length > 0 && (
         <Card className="p-6 rounded-xl">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white">Needs a person</h2>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white">Support queue</h2>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            These requests are waiting. The list includes every workspace you can open.
+            Escalations across every workspace you support.
           </p>
           <div className="mt-4 space-y-2">
             {escalatedTickets.map((ticket) => (

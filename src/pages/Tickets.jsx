@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
@@ -25,6 +25,7 @@ import { api, TokenService, AgentQuotaExceededError, isAgentQuotaError, getApiEr
 import { TICKET_CATEGORY_FALLBACK } from '../constants';
 import { cn } from '../utils/cn';
 import { getTicketNextStep, getAgentReplyCopy } from '../utils/ticketUx';
+import { REQUEST_VIEWS, normalizeRequestView, matchesRequestView, countByRequestView } from '../utils/requestViews';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { TicketsPageSkeleton, TicketDetailPanelSkeleton, Skeleton } from '../components/ui/Skeleton';
 import {
@@ -78,6 +79,14 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeView = normalizeRequestView(searchParams.get('view'));
+  const setActiveView = (id) => {
+    const next = new URLSearchParams(searchParams);
+    if (id === 'all') next.delete('view');
+    else next.set('view', id);
+    setSearchParams(next, { replace: true });
+  };
   const [communityHints, setCommunityHints] = useState([]);
   const [communityLoading, setCommunityLoading] = useState(false);
   const [detailTicket, setDetailTicket] = useState(null);
@@ -677,7 +686,9 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
     return <Badge variant="default">{friendly}</Badge>;
   };
 
+  const viewCounts = countByRequestView(activeTickets);
   const filteredTickets = activeTickets.filter((t) => {
+    if (!matchesRequestView(t.status, activeView)) return false;
     const q = searchQuery.toLowerCase();
     const title = (t.issue_type || '').toLowerCase();
     const cat = (t.category || '').toLowerCase();
@@ -709,7 +720,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
       )}
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">Tickets</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">Requests</h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Your active team’s queue plus your personal tickets. Search also surfaces similar resolved examples.
           </p>
@@ -958,7 +969,26 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
       {/* All tickets table */}
       <Card className="overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white">All Tickets</h2>
+          <div role="tablist" aria-label="Request views" className="flex flex-wrap gap-1">
+            {REQUEST_VIEWS.map((view) => (
+              <button
+                key={view.id}
+                type="button"
+                role="tab"
+                aria-selected={activeView === view.id}
+                onClick={() => setActiveView(view.id)}
+                className={cn(
+                  'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                  activeView === view.id
+                    ? 'bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300'
+                    : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
+                )}
+              >
+                {view.label}
+                <span className="ml-1.5 tabular-nums text-xs text-gray-500 dark:text-gray-500">{viewCounts[view.id]}</span>
+              </button>
+            ))}
+          </div>
           <div className="relative w-full sm:w-auto sm:min-w-[12rem]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             <input
@@ -1076,10 +1106,19 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
               </>
             ) : (
               <>
-                <p className="text-base font-semibold text-gray-900 dark:text-white">No matches</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 max-w-sm">
-                  Nothing in your list matches that search. Try another keyword or clear the search box.
+                <p className="text-base font-semibold text-gray-900 dark:text-white">
+                  {searchQuery.trim() ? 'No matches' : 'Nothing here right now'}
                 </p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 max-w-sm">
+                  {searchQuery.trim()
+                    ? 'Nothing in this view matches that search. Try another keyword or clear the search box.'
+                    : 'No requests are in this view.'}
+                </p>
+                {activeView !== 'all' && (
+                  <Button variant="outline" size="sm" className="mt-4" onClick={() => setActiveView('all')}>
+                    Show all requests
+                  </Button>
+                )}
               </>
             )}
           </div>

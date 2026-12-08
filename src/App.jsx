@@ -451,7 +451,7 @@ function App() {
         path="/reset-password"
         element={isAuthenticated ? <Navigate to="/" replace /> : <ResetPassword onNavigateToLogin={() => navigate('/login')} />}
       />
-      <Route path="*" element={<Navigate to="/knowledge-base" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 
