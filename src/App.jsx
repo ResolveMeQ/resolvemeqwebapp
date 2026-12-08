@@ -18,6 +18,7 @@ import Users from './pages/Users';
 import KnowledgeBase from './pages/KnowledgeBase';
 import Billing from './pages/Billing';
 import Settings from './pages/Settings';
+import Connect from './pages/Connect';
 import CommunityQuestionPublic from './pages/CommunityQuestionPublic';
 import KnowledgeBaseArticleRoute from './pages/KnowledgeBaseArticleRoute';
 import Login from './pages/auth/Login';
@@ -352,12 +353,12 @@ function App() {
       <Route path="/automation/rules" element={page(<AutomationRules activeTeamId={preferences?.active_team} />, 'automation')} />
       <Route path="/proof" element={page(<Reports activeTeamId={preferences?.active_team} />, 'proof')} />
       <Route path="/proof/analytics" element={page(<Analytics activeTeamId={preferences?.active_team} />, 'proof')} />
-      <Route path="/connect" element={page(<Settings key="connect" mode="connect" />)} />
+      <Route path="/connect" element={page(<Connect />)} />
       <Route path="/workspace" element={<Navigate to="/workspace/teams" replace />} />
       <Route path="/workspace/teams" element={page(<Teams />, 'workspace')} />
       <Route path="/workspace/people" element={page(<Users activeTeamId={preferences?.active_team} />, 'workspace')} />
       <Route path="/workspace/billing" element={page(<Billing />, 'workspace')} />
-      <Route path="/workspace/settings" element={page(<Settings key="settings" />, 'workspace')} />
+      <Route path="/workspace/settings" element={page(<Settings />, 'workspace')} />
       {Object.keys(LEGACY_REDIRECTS).map((from) => (
         <Route key={from} path={from} element={<LegacyRedirect />} />
       ))}
