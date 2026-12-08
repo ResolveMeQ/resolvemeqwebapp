@@ -612,9 +612,10 @@ const WorkflowTemplates = ({ activeTeamId }) => {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setTemplates([]);
     try {
       const [data, catsRes, rolesRes, skuRes, metaRes] = await Promise.all([
-        api.workflows.listTemplatesManage(),
+        api.workflows.listTemplatesManage(activeTeamId),
         api.tickets.getCategories().catch(() => ({ categories: [] })),
         api.workflows.assigneeRoles().catch(() => ({ roles: [] })),
         api.workflows.onboardingPlaybook().catch(() => null),
@@ -631,7 +632,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeTeamId]);
 
   useEffect(() => {
     load();

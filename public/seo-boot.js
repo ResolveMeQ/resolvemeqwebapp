@@ -42,7 +42,7 @@
   var canonical = APP + path + search;
 
   var BASE = "ResolveMeQ";
-  var DEFAULT_TITLE = BASE + " - AI-Powered IT Support";
+  var DEFAULT_TITLE = BASE;
   var DEFAULT_DESC =
     "Browse ResolveMeQ knowledge base articles and community Q&A for IT troubleshooting, or sign in to manage tickets and workflows.";
 

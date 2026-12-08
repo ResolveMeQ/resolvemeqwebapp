@@ -4,7 +4,7 @@ export const MARKETING_URL = "https://resolvemeq.net";
 
 export const SITE_NAME = "ResolveMeQ";
 
-export const DEFAULT_TITLE = "ResolveMeQ - AI-Powered IT Support";
+export const DEFAULT_TITLE = "ResolveMeQ";
 
 export const DEFAULT_DESCRIPTION =
   "Browse ResolveMeQ knowledge base articles and community Q&A for IT troubleshooting, or sign in to manage tickets and workflows.";

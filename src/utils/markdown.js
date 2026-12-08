@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import DOMPurify from 'isomorphic-dompurify';
 
 // Configure marked for safe HTML rendering
 marked.setOptions({
@@ -24,5 +25,7 @@ export const parseMarkdown = (markdown) => {
  * @returns {string} - The sanitized HTML
  */
 export const renderMarkdown = (markdown) => {
-  return parseMarkdown(markdown);
+  return DOMPurify.sanitize(parseMarkdown(markdown), {
+    USE_PROFILES: { html: true },
+  });
 };

@@ -1447,21 +1447,21 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
 
       <Card>
         <div className="p-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Product tour</h3>
+          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Setup checklist</h3>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-            Replay the guided introduction to navigation, search, and account controls.
+            Show the workspace setup steps on the dashboard again.
           </p>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => {
-              window.dispatchEvent(new CustomEvent('resolvemeq:start-tour'));
-              showToast('Starting product tour…', 'success');
+              window.dispatchEvent(new CustomEvent('resolvemeq:show-setup-checklist'));
+              showToast('Setup checklist is back on the dashboard.', 'success');
             }}
           >
             <PlayCircle size={16} className="mr-2" />
-            Replay product tour
+            Show setup checklist
           </Button>
         </div>
       </Card>

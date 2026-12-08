@@ -1,17 +1,17 @@
 // Theme Colors
 export const COLORS = {
   primary: {
-    50: '#eff6ff',
-    100: '#dbeafe',
-    200: '#bfdbfe',
-    300: '#93c5fd',
-    400: '#60a5fa',
-    500: '#3b82f6',
-    600: '#2563eb',
-    700: '#1d4ed8',
-    800: '#1e40af',
-    900: '#1e3a8a',
-    950: '#172554',
+    50: '#eef1ff',
+    100: '#d9e0ff',
+    200: '#b8c4ff',
+    300: '#8fa3ff',
+    400: '#6B8AFF',
+    500: '#3d66ff',
+    600: '#1F4BFF',
+    700: '#1639D6',
+    800: '#122EA8',
+    900: '#0E2480',
+    950: '#0A184F',
   },
   secondary: {
     50: '#f8fafc',
@@ -27,10 +27,10 @@ export const COLORS = {
     950: '#020617',
   },
   brand: {
-    DEFAULT: '#2563eb',
-    fg: '#60a5fa',
-    muted: '#1d4ed8',
-    ink: '#0b1220',
+    DEFAULT: '#1F4BFF',
+    fg: '#6B8AFF',
+    muted: '#1639D6',
+    ink: '#0C0F14',
   },
   success: {
     50: '#ecfdf5',
@@ -168,7 +168,7 @@ export const NAVIGATION_ITEMS = [
   },
   {
     id: 'autonomy-policies',
-    label: 'Autonomy',
+    label: 'Autonomy policies',
     href: '/settings/autonomy',
     icon: 'Shield',
   },
@@ -180,7 +180,7 @@ export const NAVIGATION_ITEMS = [
   },
   {
     id: 'reports',
-    label: 'Reports',
+    label: 'Proof report',
     href: '/reports',
     icon: 'FileBarChart',
   },

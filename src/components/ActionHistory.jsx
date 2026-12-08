@@ -8,7 +8,7 @@ import Button from './ui/Button';
  * ActionHistory Component
  * Displays autonomous actions taken on a ticket with rollback capability
  */
-const ActionHistory = ({ ticketId }) => {
+const ActionHistory = ({ ticketId, teamId, canRollback = false }) => {
   const [actions, setActions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [rollbackReason, setRollbackReason] = useState('');
@@ -22,12 +22,12 @@ const ActionHistory = ({ ticketId }) => {
     if (ticketId) {
       fetchActionHistory();
     }
-  }, [ticketId]);
+  }, [ticketId, teamId]);
 
   const fetchActionHistory = async () => {
     try {
       setLoading(true);
-      const data = await api.tickets.actionHistory(ticketId);
+      const data = await api.tickets.actionHistory(ticketId, teamId);
       setActions(data?.action_history ?? data ?? []);
     } catch (error) {
       console.error('Failed to fetch action history:', error);
@@ -140,7 +140,7 @@ const ActionHistory = ({ ticketId }) => {
                 </div>
               </div>
 
-              {action.rollback_possible && !action.rolled_back && (
+              {canRollback && action.rollback_possible && !action.rolled_back && (
                 <button
                   onClick={() => {
                     setSelectedAction(action);

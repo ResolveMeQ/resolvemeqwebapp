@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -22,15 +22,19 @@ import StatCard from '../components/ui/StatCard';
 import EmptyState from '../components/ui/EmptyState';
 import AIRecommendationsPanel from '../components/AIRecommendationsPanel';
 import WorkspaceRequiredBanner from '../components/WorkspaceRequiredBanner';
+import SetupChecklist from '../components/SetupChecklist';
 import { api, TokenService, userCanAccessEscalationQueue, getApiErrorMessage } from '../services/api';
+import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { DashboardPageSkeleton } from '../components/ui/Skeleton';
 
 /**
  * Dashboard page component - Real-time analytics and ticket overview
  */
-const Dashboard = ({ activeTeamId }) => {
+const Dashboard = ({ activeTeamId, activeTeamName }) => {
   const navigate = useNavigate();
   const showEscalationQueue = userCanAccessEscalationQueue(TokenService.getUser());
+  const gateRef = useRef(null);
+  if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [analytics, setAnalytics] = useState(null);
   const [outcomeMetrics, setOutcomeMetrics] = useState(null);
   const [recentTickets, setRecentTickets] = useState([]);
@@ -68,22 +72,35 @@ const Dashboard = ({ activeTeamId }) => {
   };
 
   const loadDashboardData = async (silent = false) => {
+    const req = gateRef.current.begin(activeTeamId || null);
+    const opts = { signal: req.signal };
+    if (!silent || req.teamChanged) {
+      setLoading(true);
+      setAnalytics(null);
+      setOutcomeMetrics(null);
+      setRecentTickets([]);
+      setEscalatedTickets([]);
+      setError(null);
+    }
     try {
-      if (!silent) setLoading(true);
       const [analyticsData, ticketsData, escData, outcomeData] = await Promise.all([
-        api.analytics.getTicketAnalytics(),
-        api.tickets.list({ limit: 5 }),
+        api.analytics.getTicketAnalytics(activeTeamId, opts),
+        api.tickets.list({ limit: 5, team_id: activeTeamId || undefined }, opts),
         showEscalationQueue
           ? api.tickets.getEscalationQueue({ limit: 10 }).catch((err) => {
+              if (isAbortError(err) || !req.isCurrent()) throw err;
               if (!silent) {
                 setEscalatedError(getApiErrorMessage(err, 'Could not load the escalation queue.'));
               }
               return { tickets: [] };
             })
           : Promise.resolve({ tickets: [] }),
-        api.analytics.getOutcomeMetrics().catch(() => null),
+        api.analytics.getOutcomeMetrics(activeTeamId, opts).catch((err) => {
+          if (isAbortError(err)) throw err;
+          return null;
+        }),
       ]);
-      
+      if (!req.isCurrent()) return;
       setAnalytics(analyticsData);
       setOutcomeMetrics(outcomeData);
       setRecentTickets(Array.isArray(ticketsData) ? ticketsData.slice(0, 5) : []);
@@ -91,6 +108,7 @@ const Dashboard = ({ activeTeamId }) => {
       if (!silent && escData?.tickets?.length) setEscalatedError(null);
       setError(null);
     } catch (err) {
+      if (isAbortError(err) || !req.isCurrent()) return;
       console.error('Error loading dashboard:', err);
       if (!silent) {
         setError(err.message);
@@ -103,7 +121,7 @@ const Dashboard = ({ activeTeamId }) => {
         setRecentTickets([]);
       }
     } finally {
-      if (!silent) setLoading(false);
+      if (req.isCurrent() && !silent) setLoading(false);
     }
   };
 
@@ -262,6 +280,7 @@ const Dashboard = ({ activeTeamId }) => {
 
   return (
     <div className="space-y-6">
+      <SetupChecklist activeTeamId={activeTeamId} activeTeamName={activeTeamName} />
       {!activeTeamId && (
         <WorkspaceRequiredBanner title="Set up your workspace to get started" />
       )}
@@ -272,8 +291,7 @@ const Dashboard = ({ activeTeamId }) => {
               Ticket queue
             </h1>
             <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 mt-3 max-w-2xl">
-              Create a ticket, follow the recommended next steps, and track resolution
-              across your team from one place.
+              Requests from Slack, Teams, or email show up here after a channel is connected.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 mt-6">
@@ -293,6 +311,13 @@ const Dashboard = ({ activeTeamId }) => {
               >
                 View Ticket Queue
                 <ArrowUpRight className="w-4 h-4 ml-2" />
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => navigate('/reports')}
+              >
+                Proof report
               </Button>
             </div>
           </div>
@@ -479,7 +504,7 @@ const Dashboard = ({ activeTeamId }) => {
             </Button>
           </div>
           {recentTickets.length === 0 ? (
-            <EmptyState icon={ListTodo} title="No recent tickets" description="New tickets will show up here as they come in." />
+            <EmptyState icon={ListTodo} title="No requests yet" description="Connect a channel, then send a request from that channel. It will show up here." />
           ) : (
             <div className="space-y-2">
               {recentTickets.map((ticket) => (

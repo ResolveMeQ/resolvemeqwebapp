@@ -70,32 +70,27 @@ const BrandLogo = ({
   onDark = false,
   adaptive = false,
   className,
-  markClassName,
-  wordmarkClassName,
+  markClassName: _markClassName,
+  wordmarkClassName: _wordmarkClassName,
   alt = 'ResolveMeQ',
   ...rest
 }) => {
-  // Adaptive: mark + live wordmark (sidebar / auth that toggle themes)
+  void _markClassName;
+  void _wordmarkClassName;
+  // Adaptive: outlined ticket lockup, swapped for the dark surface.
   if (adaptive) {
     return (
-      <span className={cn('inline-flex items-center gap-2.5 min-w-0', className)} {...rest}>
+      <span className={cn('inline-flex items-center h-8 min-w-0', className)} {...rest}>
         <img
-          src={BRAND_LOGO_ASSETS.mark.color}
-          alt={variant === 'mark' ? alt : ''}
-          aria-hidden={variant === 'mark' ? undefined : true}
-          className={cn('h-8 w-8 object-contain shrink-0', markClassName)}
+          src={BRAND_LOGO_ASSETS.lockup.color}
+          alt={alt}
+          className="h-full w-auto object-contain object-left dark:hidden"
         />
-        {variant !== 'mark' && (
-          <span
-            className={cn(
-              'text-lg font-semibold tracking-tight truncate',
-              onDark ? 'text-slate-50' : 'text-slate-900 dark:text-white',
-              wordmarkClassName
-            )}
-          >
-            ResolveMeQ
-          </span>
-        )}
+        <img
+          src={BRAND_LOGO_ASSETS.lockup.onDark}
+          alt={alt}
+          className="h-full w-auto object-contain object-left hidden dark:block"
+        />
       </span>
     );
   }

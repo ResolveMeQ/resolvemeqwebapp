@@ -105,12 +105,12 @@ const Sidebar = ({
       label: 'Operations',
       items: NAVIGATION_ITEMS.filter((item) => {
         if (item.id === 'escalation-queue') return canAccessEscalationQueue;
-        return ['dashboard', 'tickets', 'escalation-queue', 'workflows', 'automation-rules'].includes(item.id);
+        return ['dashboard', 'tickets', 'escalation-queue', 'workflows', 'automation-rules', 'autonomy-policies'].includes(item.id);
       }),
     },
     {
       label: 'Intelligence',
-      items: NAVIGATION_ITEMS.filter(item => ['analytics', 'knowledge-base'].includes(item.id))
+      items: NAVIGATION_ITEMS.filter(item => ['analytics', 'reports', 'knowledge-base'].includes(item.id))
     },
     {
       label: 'Management',
