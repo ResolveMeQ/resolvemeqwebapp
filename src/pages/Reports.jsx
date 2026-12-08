@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertTriangle,
@@ -13,6 +13,7 @@ import {
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { api } from '../services/api';
+import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 
 const SOURCE_OPTIONS = [
   { value: '', label: 'All sources' },
@@ -45,6 +46,8 @@ function formatSeconds(seconds) {
 }
 
 const Reports = ({ activeTeamId }) => {
+  const gateRef = useRef(null);
+  if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [from, setFrom] = useState(defaultDateFrom);
   const [to, setTo] = useState(defaultDateTo);
   const [source, setSource] = useState('');
@@ -54,6 +57,13 @@ const Reports = ({ activeTeamId }) => {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState(null);
+  const [clients, setClients] = useState([]);
+  const [reportTeamId, setReportTeamId] = useState('');
+  const [trackedWorkspace, setTrackedWorkspace] = useState(activeTeamId);
+  if (trackedWorkspace !== activeTeamId) {
+    setTrackedWorkspace(activeTeamId);
+    setReportTeamId('');
+  }
 
   useEffect(() => {
     api.tickets
@@ -69,32 +79,65 @@ const Reports = ({ activeTeamId }) => {
       .catch(() => setCategories([]));
   }, []);
 
+  const teamForReport = reportTeamId || activeTeamId || undefined;
+
   const filters = {
     from: from || undefined,
     to: to || undefined,
     source: source || undefined,
     category: category || undefined,
+    team_id: teamForReport,
   };
 
   const loadReport = async () => {
+    const req = gateRef.current.begin(teamForReport || null);
     setLoading(true);
     setError(null);
+    if (req.teamChanged) setReport(null);
     try {
-      const data = await api.analytics.getProofReport(filters);
+      const data = await api.analytics.getProofReport(filters, { signal: req.signal });
+      if (!req.isCurrent()) return;
       setReport(data);
     } catch (err) {
+      if (isAbortError(err) || !req.isCurrent()) return;
       console.error('Error loading proof report:', err);
       setError(err?.message || 'Failed to load proof report');
       setReport(null);
     } finally {
-      setLoading(false);
+      if (req.isCurrent()) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadReport();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch when workspace or filters change
-  }, [activeTeamId, from, to, source, category]);
+  }, [activeTeamId, reportTeamId, from, to, source, category]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeTeamId) {
+      setClients([]);
+      return undefined;
+    }
+    (async () => {
+      try {
+        const status = await api.msp.status();
+        if (cancelled) return;
+        if (!status?.enabled || String(status?.hub?.id) !== String(activeTeamId)) {
+          setClients([]);
+          return;
+        }
+        const dash = await api.msp.dashboard(activeTeamId);
+        if (cancelled) return;
+        setClients(Array.isArray(dash?.clients) ? dash.clients : []);
+      } catch {
+        if (!cancelled) setClients([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTeamId]);
 
   const handleExport = async () => {
     setExporting(true);
@@ -139,10 +182,25 @@ const Reports = ({ activeTeamId }) => {
         {ledgerStart
           ? `Ledger events since ${ledgerStart}. Tickets closed before the ledger shipped have no historical events.`
           : 'No ledger events yet for this workspace. Metrics will populate as tickets are closed, escalated, or reopened.'}
-        {' '}Silence is not confirmation — confirmation counts stay at zero until verification ships.
+        {' '}Silence closes the ticket after the verification window. It is not an explicit confirmation, and it is counted on its own.
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
+        {clients.length > 0 && (
+          <label className="text-sm text-gray-600 dark:text-gray-400">
+            Proof report for
+            <select
+              value={reportTeamId}
+              onChange={(e) => setReportTeamId(e.target.value)}
+              className="mt-1 block rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm min-w-[10rem]"
+            >
+              <option value="">This workspace</option>
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>{client.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="text-sm text-gray-600 dark:text-gray-400">
           From
           <input

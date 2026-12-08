@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { 
   BarChart3, 
@@ -16,12 +16,15 @@ import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import ResolutionAnalytics from '../components/ResolutionAnalytics';
 import { api } from '../services/api';
+import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { AnalyticsPageSkeleton } from '../components/ui/Skeleton';
 
 /**
  * Analytics page with clean data visualization
  */
 const Analytics = ({ activeTeamId }) => {
+  const gateRef = useRef(null);
+  if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [loading, setLoading] = useState(true);
   const [refreshLoading, setRefreshLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -35,15 +38,29 @@ const Analytics = ({ activeTeamId }) => {
   const [advancedAnalytics, setAdvancedAnalytics] = useState(null);
 
   const loadAnalytics = async (isRefresh = false) => {
-    if (isRefresh) setRefreshLoading(true);
-    else setLoading(true);
+    const req = gateRef.current.begin(activeTeamId || null);
+    const opts = { signal: req.signal };
+    if (isRefresh && !req.teamChanged) setRefreshLoading(true);
+    else {
+      setLoading(true);
+      setAnalytics({ open_tickets: 0, closed_tickets: 0, avg_resolution_time_seconds: 0, tickets_per_week: [] });
+      setResolutionAnalytics(null);
+      setAdvancedAnalytics(null);
+    }
     setError(null);
     try {
       const [ticketData, resolutionData, advancedData] = await Promise.all([
-        api.analytics.getTicketAnalytics(),
-        api.analytics.getResolutionAnalytics().catch(() => null),
-        api.analytics.getAdvancedAnalytics().catch(() => null),
+        api.analytics.getTicketAnalytics(activeTeamId, opts),
+        api.analytics.getResolutionAnalytics(activeTeamId, opts).catch((err) => {
+          if (isAbortError(err)) throw err;
+          return null;
+        }),
+        api.analytics.getAdvancedAnalytics(activeTeamId, opts).catch((err) => {
+          if (isAbortError(err)) throw err;
+          return null;
+        }),
       ]);
+      if (!req.isCurrent()) return;
       const raw = ticketData || {};
       setAnalytics({
         open_tickets: Number(raw.open_tickets ?? raw.open ?? 0),
@@ -54,11 +71,14 @@ const Analytics = ({ activeTeamId }) => {
       setResolutionAnalytics(resolutionData || null);
       setAdvancedAnalytics(advancedData || null);
     } catch (err) {
+      if (isAbortError(err) || !req.isCurrent()) return;
       console.error('Error loading analytics:', err);
       setError(err?.message || 'Failed to load analytics');
     } finally {
-      setLoading(false);
-      setRefreshLoading(false);
+      if (req.isCurrent()) {
+        setLoading(false);
+        setRefreshLoading(false);
+      }
     }
   };
 

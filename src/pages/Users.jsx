@@ -8,9 +8,12 @@ import Badge from '../components/ui/Badge';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import { USER_ROLES } from '../constants';
 import { api } from '../services/api';
+import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { UsersPageSkeleton } from '../components/ui/Skeleton';
 
 const Users = ({ activeTeamId }) => {
+  const gateRef = useRef(null);
+  if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -73,9 +76,16 @@ const Users = ({ activeTeamId }) => {
   };
 
   const loadUsers = async () => {
+    const req = gateRef.current.begin(activeTeamId || null);
     try {
       setLoading(true);
-      const usersData = await api.users.listTeamMembers();
+      if (req.teamChanged) {
+        setUsers([]);
+        setFilteredUsers([]);
+        setSelectedUser(null);
+      }
+      const usersData = await api.users.listTeamMembers(activeTeamId, { signal: req.signal });
+      if (!req.isCurrent()) return;
       const mapped = Array.isArray(usersData)
         ? usersData.map((u) => ({
             ...u,
@@ -91,11 +101,12 @@ const Users = ({ activeTeamId }) => {
       setUsers(mapped);
       setFilteredUsers(mapped);
     } catch (error) {
+      if (isAbortError(error) || !req.isCurrent()) return;
       console.error('Error loading users:', error);
       setUsers([]);
       setFilteredUsers([]);
     } finally {
-      setLoading(false);
+      if (req.isCurrent()) setLoading(false);
     }
   };
 

@@ -113,7 +113,7 @@ export default function AppTour({ run, setRun, hasTeamSwitcher }) {
     return {
       options: {
         zIndex: 10060,
-        primaryColor: '#2563eb',
+        primaryColor: '#1F4BFF',
         textColor,
         overlayColor: 'rgba(15, 23, 42, 0.72)',
         arrowColor,
@@ -129,7 +129,7 @@ export default function AppTour({ run, setRun, hasTeamSwitcher }) {
         borderRadius: 8,
       },
       buttonBack: {
-        color: isDark ? '#93c5fd' : '#2563eb',
+        color: isDark ? '#6B8AFF' : '#1F4BFF',
       },
       buttonSkip: {
         color: muted,

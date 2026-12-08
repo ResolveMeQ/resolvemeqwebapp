@@ -17,6 +17,7 @@ import Badge from '../components/ui/Badge';
 import AgentInsights from '../components/AgentInsights';
 import WorkflowChecklist from '../components/WorkflowChecklist';
 import ActionHistory from '../components/ActionHistory';
+import DirectoryActions from '../components/DirectoryActions';
 import ResolutionFeedback from '../components/ResolutionFeedback';
 import AIChatPanel from '../components/AIChatPanel';
 import TicketChatPreview from '../components/TicketChatPreview';
@@ -24,6 +25,7 @@ import { api, TokenService, AgentQuotaExceededError, isAgentQuotaError, getApiEr
 import { TICKET_CATEGORY_FALLBACK } from '../constants';
 import { cn } from '../utils/cn';
 import { getTicketNextStep, getAgentReplyCopy } from '../utils/ticketUx';
+import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { TicketsPageSkeleton, TicketDetailPanelSkeleton, Skeleton } from '../components/ui/Skeleton';
 import {
   IllustrationTicketsEmpty,
@@ -65,9 +67,11 @@ function categoryOptionsForSelect(categories, currentValue) {
   return [...(categories || []), ...orphan];
 }
 
-const Tickets = ({ activeTeamId }) => {
+const Tickets = ({ activeTeamId, canRollback = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const gateRef = useRef(null);
+  if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [activeTickets, setActiveTickets] = useState([]);
   const [showAIAgent, setShowAIAgent] = useState(false);
   const [currentTicket, setCurrentTicket] = useState(null);
@@ -216,7 +220,9 @@ const Tickets = ({ activeTeamId }) => {
     const timer = setTimeout(async () => {
       try {
         setCommunityLoading(true);
-        const res = await api.tickets.search({ q });
+        const params = { q };
+        if (activeTeamId) params.team_id = activeTeamId;
+        const res = await api.tickets.search(params);
         setCommunityHints(Array.isArray(res?.community_resolved) ? res.community_resolved : []);
       } catch {
         setCommunityHints([]);
@@ -264,21 +270,30 @@ const Tickets = ({ activeTeamId }) => {
   }, [location.state?.openCreateForm, location.pathname, navigate]);
 
   const loadTickets = async (silent = false) => {
+    const req = gateRef.current.begin(activeTeamId || null);
     try {
-      if (!silent) {
+      if (!silent || req.teamChanged) {
         setLoading(true);
         setError(null);
+        setActiveTickets([]);
+        setDetailTicket(null);
+        setCurrentTicket(null);
       }
-      const tickets = await api.tickets.list({ limit: 100 });
+      const tickets = await api.tickets.list(
+        { limit: 100, team_id: activeTeamId || undefined },
+        { signal: req.signal }
+      );
+      if (!req.isCurrent()) return;
       setActiveTickets(Array.isArray(tickets) ? tickets : []);
     } catch (err) {
+      if (isAbortError(err) || !req.isCurrent()) return;
       console.error('Error loading tickets:', err);
       if (!silent) {
         setError(err.message || 'Failed to load tickets');
         setActiveTickets([]);
       }
     } finally {
-      if (!silent) setLoading(false);
+      if (req.isCurrent() && !silent) setLoading(false);
     }
   };
 
@@ -286,7 +301,7 @@ const Tickets = ({ activeTeamId }) => {
     if (!ticketId) return;
     if (!silent) setDetailLoading(true);
     try {
-      const t = await api.tickets.get(ticketId);
+      const t = await api.tickets.get(ticketId, activeTeamId);
       setDetailTicket(t);
     } catch (err) {
       console.error('Error loading ticket:', err);
@@ -1050,13 +1065,13 @@ const Tickets = ({ activeTeamId }) => {
             <IllustrationTicketsEmpty className="max-w-[200px] mb-4 opacity-90" />
             {activeTickets.length === 0 ? (
               <>
-                <p className="text-base font-semibold text-gray-900 dark:text-white">No tickets yet</p>
+                <p className="text-base font-semibold text-gray-900 dark:text-white">No requests yet</p>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 max-w-sm">
-                  When something breaks or you need help, open a ticket. The assistant will walk through fixes with you.
+                  Connect Slack, Teams, or email. A request from that channel lands in this list.
                 </p>
                 <Button onClick={() => setShowCreateForm(true)} variant="primary" size="md" className="mt-6">
                   <Plus className="w-4 h-4 mr-2" />
-                  Create your first ticket
+                  Open a request
                 </Button>
               </>
             ) : (
@@ -1714,7 +1729,18 @@ const Tickets = ({ activeTeamId }) => {
                         </div>
 
                         <div className="pt-6 border-t border-gray-200 dark:border-gray-800">
-                          <ActionHistory ticketId={detailTicket?.ticket_id ?? detailTicket?.id} />
+                          <DirectoryActions
+                            ticketId={detailTicket?.ticket_id ?? detailTicket?.id}
+                            teamId={activeTeamId}
+                          />
+                        </div>
+
+                        <div className="pt-6 border-t border-gray-200 dark:border-gray-800">
+                          <ActionHistory
+                            ticketId={detailTicket?.ticket_id ?? detailTicket?.id}
+                            teamId={activeTeamId}
+                            canRollback={canRollback}
+                          />
                         </div>
 
                         <div id="resolution-feedback-section" className="pt-6 border-t border-gray-200 dark:border-gray-800">

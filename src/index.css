@@ -1,5 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -25,8 +65,8 @@
 }
 
 @keyframes glow {
-  0% { box-shadow: 0 0 5px rgba(37, 99, 235, 0.3); }
-  100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.6); }
+  0% { box-shadow: 0 0 5px rgba(31, 75, 255, 0.3); }
+  100% { box-shadow: 0 0 20px rgba(31, 75, 255, 0.6); }
 }
 
 @keyframes typing {
@@ -40,22 +80,23 @@
 
 @layer base {
   :root {
-    --brand: #2563eb;
-    --brand-fg: #60a5fa;
-    --brand-muted: #1d4ed8;
-    --brand-ink: #0b1220;
+    --brand: #1F4BFF;
+    --brand-fg: #6B8AFF;
+    --brand-muted: #1639D6;
+    --brand-ink: #0C0F14;
+    --brand-paper: #F4F5F7;
 
-    --color-primary-50: #eff6ff;
-    --color-primary-100: #dbeafe;
-    --color-primary-200: #bfdbfe;
-    --color-primary-300: #93c5fd;
-    --color-primary-400: #60a5fa;
-    --color-primary-500: #3b82f6;
-    --color-primary-600: #2563eb;
-    --color-primary-700: #1d4ed8;
-    --color-primary-800: #1e40af;
-    --color-primary-900: #1e3a8a;
-    --color-primary-950: #172554;
+    --color-primary-50: #eef1ff;
+    --color-primary-100: #d9e0ff;
+    --color-primary-200: #b8c4ff;
+    --color-primary-300: #8fa3ff;
+    --color-primary-400: #6B8AFF;
+    --color-primary-500: #3d66ff;
+    --color-primary-600: #1F4BFF;
+    --color-primary-700: #1639D6;
+    --color-primary-800: #122EA8;
+    --color-primary-900: #0E2480;
+    --color-primary-950: #0A184F;
 
     --color-secondary-50: #f8fafc;
     --color-secondary-100: #f1f5f9;
@@ -71,21 +112,15 @@
   }
 
   .brand-auth-shell {
-    background:
-      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(37, 99, 235, 0.18), transparent 55%),
-      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(29, 78, 216, 0.1), transparent 50%),
-      linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    background: #F4F5F7;
   }
 
   .dark .brand-auth-shell {
-    background:
-      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(96, 165, 250, 0.14), transparent 55%),
-      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(37, 99, 235, 0.1), transparent 50%),
-      linear-gradient(180deg, #020617 0%, #0b1220 100%);
+    background: #0C0F14;
   }
 
   body {
-    @apply bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 font-sans antialiased;
+    @apply bg-gray-50 text-gray-950 dark:bg-gray-950 dark:text-gray-100 font-sans antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
     letter-spacing: -0.011em;
   }

@@ -641,7 +641,7 @@ const Teams = () => {
             <div>
               <h2 className="text-sm font-semibold text-primary-900 dark:text-primary-200">MSP clients</h2>
               <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                Hub: {mspDashboard.msp_team?.name} — each client has isolated templates, connectors, and tickets.
+                Hub: {mspDashboard.msp_team?.name}. Each client has its own tickets, connectors, and templates. Open a client to work in that workspace.
               </p>
             </div>
             {mspLoading && <Badge variant="warning">Updating…</Badge>}

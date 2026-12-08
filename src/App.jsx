@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import AppTour, { TOUR_STORAGE_KEY } from './components/AppTour';
 import { Routes, Route, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Dashboard from './pages/Dashboard';
@@ -74,8 +73,6 @@ function App() {
   const [preferences, setPreferences] = useState(null);
   const [userTeams, setUserTeams] = useState([]);
   const [planName, setPlanName] = useState(null);
-  const [tourRun, setTourRun] = useState(false);
-  const [tourNonce, setTourNonce] = useState(0);
 
   // Check for existing authentication on mount
   useEffect(() => {
@@ -145,26 +142,6 @@ function App() {
     }
     loadUserData();
   }, [isAuthenticated, loadUserData]);
-
-  useEffect(() => {
-    if (!isAuthenticated || loading) return;
-    try {
-      if (localStorage.getItem(TOUR_STORAGE_KEY)) return;
-    } catch {
-      return;
-    }
-    const t = window.setTimeout(() => setTourRun(true), 900);
-    return () => clearTimeout(t);
-  }, [isAuthenticated, loading]);
-
-  useEffect(() => {
-    const onStartTour = () => {
-      setTourNonce((n) => n + 1);
-      setTourRun(true);
-    };
-    window.addEventListener('resolvemeq:start-tour', onStartTour);
-    return () => window.removeEventListener('resolvemeq:start-tour', onStartTour);
-  }, []);
 
   const handleActiveTeamChange = async (teamId) => {
     try {
@@ -267,7 +244,6 @@ function App() {
     api.auth.logout();
     setIsAuthenticated(false);
     setUser(null);
-    setTourRun(false);
     const next = safeNextPath(`${location.pathname}${location.search || ''}`) || '/';
     navigate(`/login?next=${encodeURIComponent(next)}`);
   };
@@ -313,7 +289,7 @@ function App() {
         path="/"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Dashboard /></Layout>
+            <Layout {...layoutProps}><Dashboard activeTeamId={preferences?.active_team} activeTeamName={preferences?.active_team_name} /></Layout>
           </AuthGate>
         }
       />
@@ -321,7 +297,7 @@ function App() {
         path="/tickets"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Tickets /></Layout>
+            <Layout {...layoutProps}><Tickets activeTeamId={preferences?.active_team} canRollback={Boolean(user?.is_staff)} /></Layout>
           </AuthGate>
         }
       />
@@ -337,7 +313,7 @@ function App() {
         path="/workflows"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Workflows /></Layout>
+            <Layout {...layoutProps}><Workflows activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -345,7 +321,7 @@ function App() {
         path="/workflows/templates"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><WorkflowTemplates /></Layout>
+            <Layout {...layoutProps}><WorkflowTemplates activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -353,7 +329,7 @@ function App() {
         path="/settings/automation"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><AutomationRules /></Layout>
+            <Layout {...layoutProps}><AutomationRules activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -361,7 +337,7 @@ function App() {
         path="/settings/autonomy"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><AutonomyPolicies /></Layout>
+            <Layout {...layoutProps}><AutonomyPolicies activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -379,7 +355,7 @@ function App() {
         path="/analytics"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Analytics /></Layout>
+            <Layout {...layoutProps}><Analytics activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -387,7 +363,7 @@ function App() {
         path="/reports"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Reports /></Layout>
+            <Layout {...layoutProps}><Reports activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -403,7 +379,7 @@ function App() {
         path="/users"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Users /></Layout>
+            <Layout {...layoutProps}><Users activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -491,20 +467,11 @@ function App() {
     );
   }
 
-  const hasTeamSwitcher = true;
   const isKnowledgeBaseRoute = location.pathname.startsWith('/knowledge-base');
 
   return (
     <>
       {!isKnowledgeBaseRoute && <AppRouteSeo />}
-      {isAuthenticated && (
-        <AppTour
-          key={tourNonce}
-          run={tourRun}
-          setRun={setTourRun}
-          hasTeamSwitcher={hasTeamSwitcher}
-        />
-      )}
       {renderMainRoutes()}
     </>
   );

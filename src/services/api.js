@@ -46,6 +46,7 @@ export function normalizeSessionUser(raw) {
     email: email || undefined,
     full_name: fullName || undefined,
     is_platform_agent: Boolean(raw.is_platform_agent),
+    is_staff: Boolean(raw.is_staff),
     can_access_escalation_queue: Boolean(raw.can_access_escalation_queue),
   };
 }
@@ -163,7 +164,9 @@ const apiFetch = async (endpoint, options = {}) => {
 
     return handleResponse(response);
   } catch (error) {
-    console.error('API Error:', error);
+    if (error?.name !== 'AbortError') {
+      console.error('API Error:', error);
+    }
     throw error;
   }
 };
@@ -417,9 +420,11 @@ export const api = {
 
   // Ticket endpoints
   tickets: {
-    list: async (params = {}) => {
-      const queryString = new URLSearchParams(params).toString();
-      return apiFetch(`/api/tickets/list/${queryString ? '?' + queryString : ''}`);
+    list: async (params = {}, options = {}) => {
+      const queryString = new URLSearchParams(
+        Object.entries(params).filter(([, value]) => value != null && value !== '')
+      ).toString();
+      return apiFetch(`/api/tickets/list/${queryString ? '?' + queryString : ''}`, options);
     },
 
     /** GET — category value/label pairs from Ticket model choices (authoritative). */
@@ -431,8 +436,9 @@ export const api = {
       return apiFetch(`/api/tickets/escalated/${qs ? '?' + qs : ''}`);
     },
 
-    get: async (ticketId) => {
-      return apiFetch(`/api/tickets/${ticketId}/`);
+    get: async (ticketId, teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/tickets/${ticketId}/${q}`, options);
     },
 
     /**
@@ -528,8 +534,14 @@ export const api = {
     },
 
     /** GET /api/tickets/<ticket_id>/action-history/ */
-    actionHistory: async (ticketId) => {
-      return apiFetch(`/api/tickets/${ticketId}/action-history/`);
+    actionHistory: async (ticketId, teamId) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/tickets/${ticketId}/action-history/${q}`);
+    },
+
+    policyExecutions: async (ticketId, teamId) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/tickets/${ticketId}/policy-executions/${q}`);
     },
 
     /** POST /api/tickets/actions/<uuid>/rollback/ (admin only) */
@@ -574,21 +586,24 @@ export const api = {
   // Workflows endpoints
   workflows: {
     /** GET /api/workflows/, optionally filtered to one ticket or overdue steps. */
-    list: async ({ ticket, overdue } = {}) => {
+    list: async ({ ticket, overdue, teamId } = {}, options = {}) => {
       const params = new URLSearchParams();
       if (ticket) params.set('ticket', ticket);
       if (overdue) params.set('overdue', '1');
+      if (teamId) params.set('team_id', String(teamId));
       const qs = params.toString() ? `?${params.toString()}` : '';
-      return apiFetch(`/api/workflows/${qs}`);
+      return apiFetch(`/api/workflows/${qs}`, options);
     },
 
-    templates: async () => {
-      return apiFetch('/api/workflows/templates/');
+    templates: async (teamId) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/workflows/templates/${q}`);
     },
 
     /** GET/POST /api/workflows/templates/manage/ — admin list + create */
-    listTemplatesManage: async () => {
-      return apiFetch('/api/workflows/templates/manage/');
+    listTemplatesManage: async (teamId) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/workflows/templates/manage/${q}`);
     },
 
     createTemplate: async (payload) => {
@@ -702,29 +717,33 @@ export const api = {
 
   // Analytics endpoints
   analytics: {
-    getTicketAnalytics: async () => {
-      return apiFetch('/api/tickets/analytics/');
+    getTicketAnalytics: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/tickets/analytics/${q}`, options);
     },
 
     /** GET /api/tickets/resolution-analytics/ */
-    getResolutionAnalytics: async () => {
-      return apiFetch('/api/tickets/resolution-analytics/');
+    getResolutionAnalytics: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/tickets/resolution-analytics/${q}`, options);
     },
 
     /** GET /api/tickets/outcome-metrics/ — deflection, escalated, workflow counts */
-    getOutcomeMetrics: async () => {
-      return apiFetch('/api/tickets/outcome-metrics/');
+    getOutcomeMetrics: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/tickets/outcome-metrics/${q}`, options);
     },
 
     /** GET /api/tickets/advanced-analytics/ — deflection by category, calibration, bottlenecks */
-    getAdvancedAnalytics: async () => {
-      return apiFetch('/api/tickets/advanced-analytics/');
+    getAdvancedAnalytics: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/tickets/advanced-analytics/${q}`, options);
     },
 
     /** GET /api/tickets/proof-report/ — ledger-backed proof metrics */
-    getProofReport: async (params = {}) => {
+    getProofReport: async (params = {}, options = {}) => {
       const q = buildQueryString(params);
-      return apiFetch(`/api/tickets/proof-report/${q ? `?${q}` : ''}`);
+      return apiFetch(`/api/tickets/proof-report/${q ? `?${q}` : ''}`, options);
     },
 
     /** GET /api/tickets/proof-report/export/ — CSV download */
@@ -879,8 +898,9 @@ export const api = {
     },
 
     /** Users in any of the current user's teams (for Users tab). */
-    listTeamMembers: async () => {
-      return apiFetch('/api/users/team-members/');
+    listTeamMembers: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/users/team-members/${q}`, options);
     },
 
     get: async (userId) => {
@@ -1204,7 +1224,10 @@ export const api = {
   /** Automation rules (Phase 2) */
   automation: {
     metadata: async () => apiFetch('/api/automation/metadata/'),
-    listRules: async () => apiFetch('/api/automation/rules/'),
+    listRules: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/automation/rules/${q}`, options);
+    },
     createRule: async (payload) =>
       apiFetch('/api/automation/rules/', { method: 'POST', body: JSON.stringify(payload) }),
     updateRule: async (ruleId, payload) =>
@@ -1219,14 +1242,29 @@ export const api = {
   /** Phase 3 autonomy / ActionPolicy */
   policies: {
     capabilities: async () => apiFetch('/api/policies/capabilities/'),
-    list: async () => apiFetch('/api/policies/'),
-    getSettings: async () => apiFetch('/api/policies/settings/'),
-    updateSettings: async (payload) =>
-      apiFetch('/api/policies/settings/', { method: 'PATCH', body: JSON.stringify(payload) }),
-    update: async (policyId, payload) =>
-      apiFetch(`/api/policies/${policyId}/`, { method: 'PATCH', body: JSON.stringify(payload) }),
-    demote: async (policyId) =>
-      apiFetch(`/api/policies/${policyId}/demote/`, { method: 'POST', body: JSON.stringify({}) }),
+    list: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/policies/${q}`, options);
+    },
+    getSettings: async (teamId, options = {}) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/policies/settings/${q}`, options);
+    },
+    updateSettings: async (payload, teamId) =>
+      apiFetch('/api/policies/settings/', {
+        method: 'PATCH',
+        body: JSON.stringify({ ...payload, ...(teamId ? { team_id: teamId } : {}) }),
+      }),
+    update: async (policyId, payload, teamId) =>
+      apiFetch(`/api/policies/${policyId}/`, {
+        method: 'PATCH',
+        body: JSON.stringify({ ...payload, ...(teamId ? { team_id: teamId } : {}) }),
+      }),
+    demote: async (policyId, teamId) =>
+      apiFetch(`/api/policies/${policyId}/demote/`, {
+        method: 'POST',
+        body: JSON.stringify(teamId ? { team_id: teamId } : {}),
+      }),
     startVerification: async (payload) =>
       apiFetch('/api/policies/verify/start/', { method: 'POST', body: JSON.stringify(payload) }),
     completeVerification: async (payload) =>

@@ -15,7 +15,7 @@ const STATUS_BADGE = {
   cancelled: 'secondary',
 };
 
-const Workflows = () => {
+const Workflows = ({ activeTeamId }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [workflows, setWorkflows] = useState([]);
@@ -36,15 +36,16 @@ const Workflows = () => {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setWorkflows([]);
     try {
-      const data = await api.workflows.list({ overdue: showOverdueOnly || undefined });
+      const data = await api.workflows.list({ overdue: showOverdueOnly || undefined, teamId: activeTeamId });
       setWorkflows(data?.workflows || []);
     } catch (e) {
       setError(e?.message || 'Could not load workflows.');
     } finally {
       setLoading(false);
     }
-  }, [showOverdueOnly]);
+  }, [showOverdueOnly, activeTeamId]);
 
   useEffect(() => {
     load();
@@ -54,7 +55,7 @@ const Workflows = () => {
     setShowStartModal(true);
     setStartError(null);
     try {
-      const data = await api.workflows.listTemplatesManage().catch(() => api.workflows.templates());
+      const data = await api.workflows.listTemplatesManage(activeTeamId).catch(() => api.workflows.templates(activeTeamId));
       const list = data?.templates || [];
       setTemplates(list);
       if (preferredTemplateId != null) {
@@ -66,7 +67,7 @@ const Workflows = () => {
       setStartError(e?.message || 'Could not load templates.');
     }
     try {
-      const tickets = await api.tickets.list({ limit: 100 });
+      const tickets = await api.tickets.list({ limit: 100, team_id: activeTeamId || undefined });
       setPickerTickets(Array.isArray(tickets) ? tickets : []);
     } catch {
       setPickerTickets([]);
@@ -189,7 +190,7 @@ const Workflows = () => {
         </div>
       ) : workflows.length === 0 ? (
         <Card className="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-          No workflows yet. Start one, or create a ticket in a category that triggers one (e.g. Provisioning).
+          No workflows yet. Start one from a playbook, or wait for a request in a category that starts one.
         </Card>
       ) : (
         <div className="space-y-3">

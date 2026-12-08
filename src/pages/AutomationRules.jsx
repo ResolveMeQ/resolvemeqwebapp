@@ -267,9 +267,10 @@ const AutomationRules = ({ activeTeamId }) => {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setRules([]);
     try {
       const [rulesRes, logsRes, metaRes] = await Promise.all([
-        api.automation.listRules(),
+        api.automation.listRules(activeTeamId),
         api.automation.logs().catch(() => ({ logs: [] })),
         api.automation.metadata(),
       ]);
@@ -282,7 +283,7 @@ const AutomationRules = ({ activeTeamId }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeTeamId]);
 
   useEffect(() => {
     load();

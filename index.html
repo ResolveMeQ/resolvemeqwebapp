@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Browse ResolveMeQ knowledge base articles and community Q&amp;A for IT troubleshooting, or sign in to manage tickets and workflows." />
     <meta name="robots" content="index, follow" />
@@ -12,11 +13,12 @@
     <meta property="og:image" content="https://resolvemeq.net/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ResolveMeQ - AI-Powered IT Support" />
+    <meta property="og:image:alt" content="ResolveMeQ" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://resolvemeq.net/assets/twitter-image.png" />
-    <meta name="theme-color" content="#2563eb" />
-    <title>ResolveMeQ - AI-Powered IT Support</title>
+    <meta name="theme-color" content="#F4F5F7" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.resolvemeq.net http://localhost:8000 http://127.0.0.1:8000 ws://localhost:* ws://127.0.0.1:* https://accounts.google.com https://oauth2.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <title>ResolveMeQ</title>
     <link rel="canonical" id="rmq-canonical" href="https://app.resolvemeq.net/knowledge-base" />
     <script>
       (function () {
@@ -27,6 +29,10 @@
             document.documentElement.classList.add('dark');
           } else if (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             document.documentElement.classList.add('dark');
+          }
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', document.documentElement.classList.contains('dark') ? '#0C0F14' : '#F4F5F7');
           }
         } catch (e) {}
       })();

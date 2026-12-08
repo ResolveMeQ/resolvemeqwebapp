@@ -1,17 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, RefreshCw, Shield } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import { api } from '../services/api';
-
-const MODE_LABELS = {
-  off: 'Off',
-  supervised: 'Supervised',
-  autonomous: 'Autonomous',
-};
+import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
+import { AUTONOMY_REVIEWED_KEY } from '../components/SetupChecklist';
+import {
+  MODE_LABELS,
+  MODE_SENTENCES,
+  actionLabel,
+  autonomousConfirmCopy,
+  killSwitchCopy,
+} from '../utils/autonomyCopy';
 
 const AutonomyPolicies = ({ activeTeamId }) => {
+  const gateRef = useRef(null);
+  if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [policies, setPolicies] = useState([]);
@@ -19,24 +24,39 @@ const AutonomyPolicies = ({ activeTeamId }) => {
   const [settings, setSettings] = useState(null);
   const [capabilities, setCapabilities] = useState(null);
   const [savingId, setSavingId] = useState(null);
+  const [confirmPolicy, setConfirmPolicy] = useState(null);
 
   const load = async () => {
+    const req = gateRef.current.begin(activeTeamId || null);
+    const opts = { signal: req.signal };
     setLoading(true);
     setError(null);
+    if (req.teamChanged) {
+      setPolicies([]);
+      setPerformance(null);
+      setSettings(null);
+    }
     try {
       const [list, caps, set] = await Promise.all([
-        api.policies.list(),
+        api.policies.list(activeTeamId, opts),
         api.policies.capabilities(),
-        api.policies.getSettings(),
+        api.policies.getSettings(activeTeamId, opts),
       ]);
+      if (!req.isCurrent()) return;
       setPolicies(list.policies || []);
       setPerformance(list.performance || null);
       setCapabilities(caps);
       setSettings(set);
+      try {
+        localStorage.setItem(AUTONOMY_REVIEWED_KEY, '1');
+      } catch {
+        /* ignore */
+      }
     } catch (err) {
+      if (isAbortError(err) || !req.isCurrent()) return;
       setError(err?.message || 'Failed to load autonomy policies');
     } finally {
-      setLoading(false);
+      if (req.isCurrent()) setLoading(false);
     }
   };
 
@@ -47,8 +67,9 @@ const AutonomyPolicies = ({ activeTeamId }) => {
 
   const setMode = async (policy, mode) => {
     setSavingId(policy.id);
+    setConfirmPolicy(null);
     try {
-      const updated = await api.policies.update(policy.id, { mode });
+      const updated = await api.policies.update(policy.id, { mode }, activeTeamId);
       setPolicies((prev) => prev.map((p) => (p.id === policy.id ? updated : p)));
       await load();
     } catch (err) {
@@ -58,10 +79,19 @@ const AutonomyPolicies = ({ activeTeamId }) => {
     }
   };
 
+  const requestMode = (policy, mode) => {
+    if (mode === policy.mode) return;
+    if (mode === 'autonomous') {
+      setConfirmPolicy(policy);
+      return;
+    }
+    setMode(policy, mode);
+  };
+
   const demote = async (policy) => {
     setSavingId(policy.id);
     try {
-      const updated = await api.policies.demote(policy.id);
+      const updated = await api.policies.demote(policy.id, activeTeamId);
       setPolicies((prev) => prev.map((p) => (p.id === policy.id ? updated : p)));
     } catch (err) {
       setError(err?.message || 'Failed to demote');
@@ -73,7 +103,7 @@ const AutonomyPolicies = ({ activeTeamId }) => {
   const toggleKill = async () => {
     try {
       const next = !(settings?.kill_switch);
-      const res = await api.policies.updateSettings({ kill_switch: next });
+      const res = await api.policies.updateSettings({ kill_switch: next }, activeTeamId);
       setSettings((s) => ({ ...s, kill_switch: res.kill_switch }));
     } catch (err) {
       setError(err?.message || 'Failed to update kill switch');
@@ -83,6 +113,8 @@ const AutonomyPolicies = ({ activeTeamId }) => {
   const perfFor = (actionType) =>
     (performance?.actions || []).find((a) => a.action_type === actionType);
 
+  const kill = killSwitchCopy(Boolean(settings?.kill_switch));
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -91,7 +123,7 @@ const AutonomyPolicies = ({ activeTeamId }) => {
             Autonomy policies
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Directory actions stay supervised by default. Autonomy is earned — never auto-promoted.
+            Directory actions stay supervised until you change them. Autonomous mode is never turned on by itself.
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={load} loading={loading}>
@@ -100,12 +132,16 @@ const AutonomyPolicies = ({ activeTeamId }) => {
         </Button>
       </div>
 
-      {(settings?.global_kill_switch || settings?.kill_switch) && (
+      {settings?.global_kill_switch && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-900 dark:text-amber-100 flex gap-2">
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-          {settings.global_kill_switch
-            ? 'Global autonomy kill switch is ON — all autonomous executions are blocked.'
-            : 'Team kill switch is ON — autonomous executions for this workspace are blocked.'}
+          {kill.globalBanner}
+        </div>
+      )}
+      {settings?.kill_switch && !settings?.global_kill_switch && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-900 dark:text-amber-100 flex gap-2">
+          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+          {kill.banner}
         </div>
       )}
 
@@ -120,14 +156,14 @@ const AutonomyPolicies = ({ activeTeamId }) => {
           <div className="flex items-start gap-3">
             <Shield className="w-5 h-5 text-gray-400 mt-0.5" />
             <div>
-              <div className="font-medium text-gray-900 dark:text-white">Team kill switch</div>
+              <div className="font-medium text-gray-900 dark:text-white">{kill.title}</div>
               <div className="text-sm text-gray-500 mt-1">
-                Immediately blocks future autonomous directory executions for this team.
+                {kill.body}
               </div>
             </div>
           </div>
           <Button variant={settings?.kill_switch ? 'primary' : 'outline'} size="sm" onClick={toggleKill}>
-            {settings?.kill_switch ? 'Disable kill switch' : 'Enable kill switch'}
+            {kill.button}
           </Button>
         </div>
       </Card>
@@ -144,7 +180,12 @@ const AutonomyPolicies = ({ activeTeamId }) => {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="font-medium text-gray-900 dark:text-white">
-                        {policy.action_type.replace(/_/g, ' ')}
+                        {actionLabel(policy.action_type)}
+                      </div>
+                      <div className="text-sm text-gray-600 dark:text-gray-400 mt-2 space-y-1">
+                        <p>Off: {MODE_SENTENCES.off}</p>
+                        <p>Supervised: {MODE_SENTENCES.supervised}</p>
+                        <p>Autonomous: {MODE_SENTENCES.autonomous}</p>
                       </div>
                       <div className="text-xs text-gray-500 mt-1">
                         Limits: {policy.max_per_hour}/hr · {policy.max_per_day}/day
@@ -161,8 +202,8 @@ const AutonomyPolicies = ({ activeTeamId }) => {
                       {perf.sample_size} supervised/autonomous runs in window
                       {perf.success_rate != null ? ` · ${(perf.success_rate * 100).toFixed(1)}% success` : ''}
                       {perf.eligible_for_autonomous
-                        ? ' · eligible for autonomous (owner must enable)'
-                        : ` · need ≥${perf.min_sample_size} samples at ≥${(perf.eligibility_success_rate * 100).toFixed(0)}%`}
+                        ? ' · eligible for autonomous. You still have to turn it on.'
+                        : ` · need at least ${perf.min_sample_size} runs at ${(perf.eligibility_success_rate * 100).toFixed(0)}% success`}
                     </p>
                   )}
 
@@ -178,7 +219,7 @@ const AutonomyPolicies = ({ activeTeamId }) => {
                         variant={policy.mode === mode ? 'primary' : 'outline'}
                         loading={savingId === policy.id}
                         disabled={mode === 'autonomous' && perf && !perf.eligible_for_autonomous && policy.mode !== 'autonomous'}
-                        onClick={() => setMode(policy, mode)}
+                        onClick={() => requestMode(policy, mode)}
                       >
                         {MODE_LABELS[mode]}
                       </Button>
@@ -193,6 +234,25 @@ const AutonomyPolicies = ({ activeTeamId }) => {
               </Card>
             );
           })}
+        </div>
+      )}
+
+      {confirmPolicy && (
+        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-5" role="dialog" aria-labelledby="autonomous-confirm-title">
+          <h2 id="autonomous-confirm-title" className="text-base font-medium text-gray-900 dark:text-white">
+            Turn on autonomous for {actionLabel(confirmPolicy.action_type)}?
+          </h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+            {autonomousConfirmCopy(confirmPolicy.action_type)}
+          </p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            <Button variant="outline" size="sm" onClick={() => setConfirmPolicy(null)} disabled={savingId === confirmPolicy.id}>
+              Cancel
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => setMode(confirmPolicy, 'autonomous')} loading={savingId === confirmPolicy.id}>
+              Turn on autonomous
+            </Button>
+          </div>
         </div>
       )}
 

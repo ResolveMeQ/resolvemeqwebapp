@@ -9,19 +9,32 @@ export default {
     extend: {
       colors: {
         border: "hsl(var(--border))",
-        // Brand primary = classic ResolveMeQ blue
+        // Ink & Cobalt. 600 is the button. 400 is text on dark.
         primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
-          950: '#172554',
+          50: '#eef1ff',
+          100: '#d9e0ff',
+          200: '#b8c4ff',
+          300: '#8fa3ff',
+          400: '#6B8AFF',
+          500: '#3d66ff',
+          600: '#1F4BFF',
+          700: '#1639D6',
+          800: '#122EA8',
+          900: '#0E2480',
+          950: '#0A184F',
+        },
+        blue: {
+          50: '#eef1ff',
+          100: '#d9e0ff',
+          200: '#b8c4ff',
+          300: '#8fa3ff',
+          400: '#6B8AFF',
+          500: '#3d66ff',
+          600: '#1F4BFF',
+          700: '#1639D6',
+          800: '#122EA8',
+          900: '#0E2480',
+          950: '#0A184F',
         },
         secondary: {
           50: '#f8fafc',
@@ -37,10 +50,11 @@ export default {
           950: '#020617',
         },
         brand: {
-          DEFAULT: '#2563eb',
-          fg: '#60a5fa',
-          muted: '#1d4ed8',
-          ink: '#0b1220',
+          DEFAULT: '#1F4BFF',
+          fg: '#6B8AFF',
+          muted: '#1639D6',
+          ink: '#0C0F14',
+          paper: '#F4F5F7',
         },
         success: {
           50: '#ecfdf5',
@@ -63,7 +77,7 @@ export default {
           400: '#fbbf24',
           500: '#f59e0b',
           600: '#d97706',
-          700: '#b45309',
+          700: '#966400',
           800: '#92400e',
           900: '#78350f',
           950: '#451a03',
@@ -80,6 +94,11 @@ export default {
           800: '#991b1b',
           900: '#7f1d1d',
           950: '#450a0a',
+        },
+        gray: {
+          50: '#F4F5F7',
+          900: '#151920',
+          950: '#0C0F14',
         },
         neutral: {
           50: '#f9fafb',
@@ -109,7 +128,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif'],
+        sans: ['Schibsted Grotesk', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
       },
       borderRadius: {
