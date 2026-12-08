@@ -1395,6 +1395,45 @@ export const api = {
         body: JSON.stringify({ team_id: teamId }),
       });
     },
+    psaStatus: async (teamId) => {
+      const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
+      return apiFetch(`/api/psa/status/${q}`);
+    },
+    psaConfigure: async (teamId, payload) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/psa/configure/', {
+        method: 'POST',
+        body: JSON.stringify({ team_id: teamId, ...payload }),
+      });
+    },
+    psaUpdate: async (teamId, payload) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/psa/update/', {
+        method: 'PATCH',
+        body: JSON.stringify({ team_id: teamId, ...payload }),
+      });
+    },
+    psaDisconnect: async (teamId) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/psa/disconnect/', {
+        method: 'POST',
+        body: JSON.stringify({ team_id: teamId }),
+      });
+    },
+    psaMapCompany: async (teamId, payload) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/psa/map/company/', {
+        method: 'POST',
+        body: JSON.stringify({ team_id: teamId, ...payload }),
+      });
+    },
+    psaMapStatus: async (teamId, payload) => {
+      if (!teamId) throw new Error('team_id is required');
+      return apiFetch('/api/psa/map/status/', {
+        method: 'POST',
+        body: JSON.stringify({ team_id: teamId, ...payload }),
+      });
+    },
   },
 
   // In-app notifications (header bell)

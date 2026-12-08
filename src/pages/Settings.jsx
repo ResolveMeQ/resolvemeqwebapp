@@ -200,6 +200,23 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
     sync_on_resolve: true,
     resolve_transition: 'Done',
   });
+  const [psaStatus, setPsaStatus] = useState(null);
+  const [psaLoading, setPsaLoading] = useState(false);
+  const [psaSaving, setPsaSaving] = useState(false);
+  const [psaDisconnecting, setPsaDisconnecting] = useState(false);
+  const [psaForm, setPsaForm] = useState({
+    api_host: 'api-na.myconnectwise.net',
+    company_id: '',
+    public_key: '',
+    private_key: '',
+    client_id: '',
+    default_board_id: '',
+    sync_on_create: true,
+    sync_on_escalate: true,
+    psa_company_id: '',
+    map_status_open: '',
+    map_status_resolved: '',
+  });
 
   useEffect(() => {
     if (!theme) return;
@@ -398,6 +415,48 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
     }
   }, [preferences?.active_team]);
 
+  const loadPsaStatus = useCallback(async () => {
+    const teamId = preferences?.active_team;
+    if (!teamId) {
+      setPsaStatus(null);
+      return;
+    }
+    try {
+      setPsaLoading(true);
+      const s = await api.integrations.psaStatus(teamId);
+      setPsaStatus(s);
+      const conn = s?.connection;
+      if (conn) {
+        setPsaForm((prev) => ({
+          ...prev,
+          api_host: conn.api_host || prev.api_host,
+          company_id: conn.company_id || prev.company_id,
+          default_board_id: conn.default_board_id || prev.default_board_id,
+          sync_on_create: conn.sync_on_create ?? prev.sync_on_create,
+          sync_on_escalate: conn.sync_on_escalate ?? prev.sync_on_escalate,
+        }));
+      }
+      const companyMap = (s?.company_mappings || []).find(
+        (m) => String(m.client_team_id) === String(teamId)
+      );
+      if (companyMap?.psa_company_id) {
+        setPsaForm((prev) => ({ ...prev, psa_company_id: companyMap.psa_company_id }));
+      }
+      const statusMaps = s?.status_mappings || [];
+      const openMap = statusMaps.find((m) => m.resolvemeq_status === 'open');
+      const resolvedMap = statusMaps.find((m) => m.resolvemeq_status === 'resolved');
+      setPsaForm((prev) => ({
+        ...prev,
+        map_status_open: openMap?.psa_status_id || prev.map_status_open,
+        map_status_resolved: resolvedMap?.psa_status_id || prev.map_status_resolved,
+      }));
+    } catch (e) {
+      setPsaStatus({ connected: false, error: true });
+    } finally {
+      setPsaLoading(false);
+    }
+  }, [preferences?.active_team]);
+
   const loadAuditEvents = useCallback(async () => {
     const teamId = preferences?.active_team;
     if (!teamId) {
@@ -526,7 +585,8 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
     loadGoogleStatus();
     loadMicrosoftStatus();
     loadJiraStatus();
-  }, [activeTab, preferences?.active_team, loadSlackStatus, loadTeamsStatus, loadWebhooks, loadPartnerKeys, loadOktaStatus, loadGoogleStatus, loadMicrosoftStatus, loadJiraStatus]);
+    loadPsaStatus();
+  }, [activeTab, preferences?.active_team, loadSlackStatus, loadTeamsStatus, loadWebhooks, loadPartnerKeys, loadOktaStatus, loadGoogleStatus, loadMicrosoftStatus, loadJiraStatus, loadPsaStatus]);
 
   useEffect(() => {
     if (activeTab !== 'security' || !preferences?.active_team) return;
@@ -939,6 +999,98 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
           throw e;
         } finally {
           setJiraDisconnecting(false);
+        }
+      },
+    });
+  };
+
+  const handleSavePsa = async () => {
+    const teamId = preferences?.active_team;
+    if (!teamId) {
+      showToast('Choose an active workspace first.', 'error');
+      return;
+    }
+    if (!psaForm.api_host.trim() || !psaForm.company_id.trim()) {
+      showToast('ConnectWise API host and company ID are required.', 'error');
+      return;
+    }
+    if (
+      !psaStatus?.connected &&
+      (!psaForm.public_key.trim() || !psaForm.private_key.trim() || !psaForm.client_id.trim())
+    ) {
+      showToast('Public key, private key, and client ID are required to connect.', 'error');
+      return;
+    }
+    try {
+      setPsaSaving(true);
+      const payload = {
+        provider: 'connectwise',
+        api_host: psaForm.api_host.trim(),
+        company_id: psaForm.company_id.trim(),
+        default_board_id: psaForm.default_board_id.trim(),
+        sync_on_create: psaForm.sync_on_create,
+        sync_on_escalate: psaForm.sync_on_escalate,
+      };
+      if (psaForm.public_key.trim()) payload.public_key = psaForm.public_key.trim();
+      if (psaForm.private_key.trim()) payload.private_key = psaForm.private_key.trim();
+      if (psaForm.client_id.trim()) payload.client_id = psaForm.client_id.trim();
+
+      if (psaStatus?.connected) {
+        await api.integrations.psaUpdate(teamId, payload);
+      } else {
+        await api.integrations.psaConfigure(teamId, payload);
+      }
+
+      if (psaForm.psa_company_id.trim()) {
+        await api.integrations.psaMapCompany(teamId, {
+          client_team_id: teamId,
+          psa_company_id: psaForm.psa_company_id.trim(),
+        });
+      }
+      if (psaForm.map_status_open.trim()) {
+        await api.integrations.psaMapStatus(teamId, {
+          resolvemeq_status: 'open',
+          psa_status_id: psaForm.map_status_open.trim(),
+          psa_status_name: 'Open',
+        });
+      }
+      if (psaForm.map_status_resolved.trim()) {
+        await api.integrations.psaMapStatus(teamId, {
+          resolvemeq_status: 'resolved',
+          psa_status_id: psaForm.map_status_resolved.trim(),
+          psa_status_name: 'Closed',
+        });
+      }
+
+      setPsaForm((p) => ({ ...p, public_key: '', private_key: '', client_id: '' }));
+      showToast(psaStatus?.connected ? 'PSA settings updated.' : 'ConnectWise connected.');
+      await loadPsaStatus();
+    } catch (e) {
+      showToast(e?.message || 'Could not save PSA settings.', 'error');
+    } finally {
+      setPsaSaving(false);
+    }
+  };
+
+  const confirmDisconnectPsa = () => {
+    const teamId = preferences?.active_team;
+    if (!teamId) return;
+    setConfirmModal({
+      title: 'Disconnect ConnectWise?',
+      description: 'Tickets will stop syncing to your PSA until you reconnect.',
+      variant: 'danger',
+      confirmLabel: 'Disconnect',
+      onConfirm: async () => {
+        try {
+          setPsaDisconnecting(true);
+          await api.integrations.psaDisconnect(teamId);
+          showToast('ConnectWise disconnected.');
+          await loadPsaStatus();
+        } catch (e) {
+          showToast(e?.message || 'Could not disconnect PSA.', 'error');
+          throw e;
+        } finally {
+          setPsaDisconnecting(false);
         }
       },
     });
@@ -1708,6 +1860,149 @@ const Settings = ({ initialTab = 'general', onThemeChange, theme }) => {
                   loading={jiraDisconnecting}
                   disabled={jiraSaving}
                   onClick={confirmDisconnectJira}
+                >
+                  Disconnect
+                </Button>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-slate-800">
+                  <Database className="w-5 h-5 text-white" aria-hidden />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+                    ConnectWise Manage (PSA)
+                  </h4>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                    Two-way sync of tickets, notes, and status for MSP client workspaces.
+                    Autotask, HaloPSA, and NinjaOne are reserved but not implemented yet.
+                  </p>
+                  {psaStatus?.connection?.api_host && (
+                    <p className="text-xs text-gray-500 mt-2 font-mono">
+                      {psaStatus.connection.company_id} @ {psaStatus.connection.api_host}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {psaLoading ? (
+                <Badge variant="warning">Checking…</Badge>
+              ) : psaStatus?.connected ? (
+                <Badge variant="success">Connected</Badge>
+              ) : (
+                <Badge variant="warning">Not connected</Badge>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="API host (api-na.myconnectwise.net)"
+                value={psaForm.api_host}
+                onChange={(e) => setPsaForm((p) => ({ ...p, api_host: e.target.value }))}
+              />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="Company ID"
+                value={psaForm.company_id}
+                onChange={(e) => setPsaForm((p) => ({ ...p, company_id: e.target.value }))}
+              />
+              <input
+                type="password"
+                className={inputClass}
+                placeholder={psaStatus?.connected ? 'Public key (leave blank to keep)' : 'Public key'}
+                value={psaForm.public_key}
+                onChange={(e) => setPsaForm((p) => ({ ...p, public_key: e.target.value }))}
+                autoComplete="off"
+              />
+              <input
+                type="password"
+                className={inputClass}
+                placeholder={psaStatus?.connected ? 'Private key (leave blank to keep)' : 'Private key'}
+                value={psaForm.private_key}
+                onChange={(e) => setPsaForm((p) => ({ ...p, private_key: e.target.value }))}
+                autoComplete="off"
+              />
+              <input
+                type="password"
+                className={inputClass}
+                placeholder={psaStatus?.connected ? 'Client ID (leave blank to keep)' : 'Client ID'}
+                value={psaForm.client_id}
+                onChange={(e) => setPsaForm((p) => ({ ...p, client_id: e.target.value }))}
+                autoComplete="off"
+              />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="Default board ID"
+                value={psaForm.default_board_id}
+                onChange={(e) => setPsaForm((p) => ({ ...p, default_board_id: e.target.value }))}
+              />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="PSA company ID for this workspace"
+                value={psaForm.psa_company_id}
+                onChange={(e) => setPsaForm((p) => ({ ...p, psa_company_id: e.target.value }))}
+              />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="CW status ID for open"
+                value={psaForm.map_status_open}
+                onChange={(e) => setPsaForm((p) => ({ ...p, map_status_open: e.target.value }))}
+              />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="CW status ID for resolved"
+                value={psaForm.map_status_resolved}
+                onChange={(e) => setPsaForm((p) => ({ ...p, map_status_resolved: e.target.value }))}
+              />
+            </div>
+            <div className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
+              <label className="inline-flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={psaForm.sync_on_create}
+                  onChange={(e) => setPsaForm((p) => ({ ...p, sync_on_create: e.target.checked }))}
+                />
+                Sync on create
+              </label>
+              <label className="inline-flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={psaForm.sync_on_escalate}
+                  onChange={(e) => setPsaForm((p) => ({ ...p, sync_on_escalate: e.target.checked }))}
+                />
+                Sync on escalate
+              </label>
+            </div>
+            <div className="flex flex-wrap gap-2 justify-end">
+              <Button
+                variant="primary"
+                size="sm"
+                type="button"
+                loading={psaSaving}
+                disabled={psaDisconnecting || !preferences?.active_team || !canManageIntegrations}
+                onClick={handleSavePsa}
+              >
+                {psaStatus?.connected ? 'Save PSA settings' : 'Connect ConnectWise'}
+              </Button>
+              {psaStatus?.connected && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  loading={psaDisconnecting}
+                  disabled={psaSaving}
+                  onClick={confirmDisconnectPsa}
                 >
                   Disconnect
                 </Button>
