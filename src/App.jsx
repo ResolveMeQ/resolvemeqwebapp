@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
+import SectionTabs from './components/layout/SectionTabs';
+import { LEGACY_REDIRECTS, legacyRedirect } from './utils/navigation';
 import Dashboard from './pages/Dashboard';
 import Tickets from './pages/Tickets';
 import TicketRoute from './pages/TicketRoute';
@@ -16,6 +18,7 @@ import Users from './pages/Users';
 import KnowledgeBase from './pages/KnowledgeBase';
 import Billing from './pages/Billing';
 import Settings from './pages/Settings';
+import Connect from './pages/Connect';
 import CommunityQuestionPublic from './pages/CommunityQuestionPublic';
 import KnowledgeBaseArticleRoute from './pages/KnowledgeBaseArticleRoute';
 import Login from './pages/auth/Login';
@@ -43,6 +46,13 @@ function AuthGate({ isAuthenticated, children }) {
   if (isAuthenticated) return children;
   const next = `${location.pathname}${location.search || ''}`;
   return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
+}
+
+/** Sends an old URL (/billing, /settings/integrations, ...) to its new home, keeping query and hash. */
+function LegacyRedirect() {
+  const location = useLocation();
+  const target = legacyRedirect(location.pathname, location.search, location.hash) || '/';
+  return <Navigate to={target} replace />;
 }
 
 function EscalationQueueGate({ user, children }) {
@@ -281,6 +291,15 @@ function App() {
     onRefreshUserData: loadUserData,
   };
 
+  const page = (content, section) => (
+    <AuthGate isAuthenticated={isAuthenticated}>
+      <Layout {...layoutProps}>
+        {section && <SectionTabs section={section} />}
+        {content}
+      </Layout>
+    </AuthGate>
+  );
+
   const renderMainRoutes = () => (
     <Routes>
       <Route path="/community/q/:slugAndId" element={<CommunityQuestionPublic />} />
@@ -310,76 +329,12 @@ function App() {
         }
       />
       <Route
-        path="/workflows"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Workflows activeTeamId={preferences?.active_team} /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/workflows/templates"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><WorkflowTemplates activeTeamId={preferences?.active_team} /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/settings/automation"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><AutomationRules activeTeamId={preferences?.active_team} /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/settings/autonomy"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><AutonomyPolicies activeTeamId={preferences?.active_team} /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
         path="/escalation-queue"
         element={
           <AuthGate isAuthenticated={isAuthenticated}>
             <EscalationQueueGate user={user}>
               <Layout {...layoutProps}><EscalationQueue /></Layout>
             </EscalationQueueGate>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/analytics"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Analytics activeTeamId={preferences?.active_team} /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/reports"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Reports activeTeamId={preferences?.active_team} /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/teams"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Teams /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/users"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Users activeTeamId={preferences?.active_team} /></Layout>
           </AuthGate>
         }
       />
@@ -391,30 +346,22 @@ function App() {
           </Layout>
         }
       />
-      <Route
-        path="/billing"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Billing /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Settings /></Layout>
-          </AuthGate>
-        }
-      />
-      <Route
-        path="/settings/integrations"
-        element={
-          <AuthGate isAuthenticated={isAuthenticated}>
-            <Layout {...layoutProps}><Settings initialTab="integrations" /></Layout>
-          </AuthGate>
-        }
-      />
+      <Route path="/automation" element={<Navigate to="/automation/autonomy" replace />} />
+      <Route path="/automation/autonomy" element={page(<AutonomyPolicies activeTeamId={preferences?.active_team} />, 'automation')} />
+      <Route path="/automation/playbooks" element={page(<WorkflowTemplates activeTeamId={preferences?.active_team} />, 'automation')} />
+      <Route path="/automation/running" element={page(<Workflows activeTeamId={preferences?.active_team} />, 'automation')} />
+      <Route path="/automation/rules" element={page(<AutomationRules activeTeamId={preferences?.active_team} />, 'automation')} />
+      <Route path="/proof" element={page(<Reports activeTeamId={preferences?.active_team} />, 'proof')} />
+      <Route path="/proof/analytics" element={page(<Analytics activeTeamId={preferences?.active_team} />, 'proof')} />
+      <Route path="/connect" element={page(<Connect />)} />
+      <Route path="/workspace" element={<Navigate to="/workspace/teams" replace />} />
+      <Route path="/workspace/teams" element={page(<Teams />, 'workspace')} />
+      <Route path="/workspace/people" element={page(<Users activeTeamId={preferences?.active_team} />, 'workspace')} />
+      <Route path="/workspace/billing" element={page(<Billing />, 'workspace')} />
+      <Route path="/workspace/settings" element={page(<Settings />, 'workspace')} />
+      {Object.keys(LEGACY_REDIRECTS).map((from) => (
+        <Route key={from} path={from} element={<LegacyRedirect />} />
+      ))}
       <Route
         path="/login"
         element={
@@ -451,7 +398,7 @@ function App() {
         path="/reset-password"
         element={isAuthenticated ? <Navigate to="/" replace /> : <ResetPassword onNavigateToLogin={() => navigate('/login')} />}
       />
-      <Route path="*" element={<Navigate to="/knowledge-base" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 
