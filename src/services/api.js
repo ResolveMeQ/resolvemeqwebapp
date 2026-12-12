@@ -427,6 +427,14 @@ export const api = {
       return apiFetch(`/api/tickets/list/${queryString ? '?' + queryString : ''}`, options);
     },
 
+    /** GET — visible ticket count per status, same scope as list ({ by_status, total }). */
+    counts: async (params = {}, options = {}) => {
+      const queryString = new URLSearchParams(
+        Object.entries(params).filter(([, value]) => value != null && value !== '')
+      ).toString();
+      return apiFetch(`/api/tickets/counts/${queryString ? '?' + queryString : ''}`, options);
+    },
+
     /** GET — category value/label pairs from Ticket model choices (authoritative). */
     getCategories: async () => apiFetch('/api/tickets/categories/'),
 

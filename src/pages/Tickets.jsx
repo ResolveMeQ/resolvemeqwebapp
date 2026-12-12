@@ -25,7 +25,7 @@ import { api, TokenService, AgentQuotaExceededError, isAgentQuotaError, getApiEr
 import { TICKET_CATEGORY_FALLBACK } from '../constants';
 import { cn } from '../utils/cn';
 import { getTicketNextStep, getAgentReplyCopy } from '../utils/ticketUx';
-import { REQUEST_VIEWS, normalizeRequestView, matchesRequestView, countByRequestView } from '../utils/requestViews';
+import { REQUEST_VIEWS, normalizeRequestView, matchesRequestView, countByRequestView, countsFromStatusMap } from '../utils/requestViews';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { TicketsPageSkeleton, TicketDetailPanelSkeleton, Skeleton } from '../components/ui/Skeleton';
 import {
@@ -40,6 +40,9 @@ import { resolveMediaUrl } from '../utils/media';
 function resolveTicketMediaUrl(url) {
   return resolveMediaUrl(url);
 }
+
+/** Rows loaded into the list; counts come from the API and can be higher. */
+const TICKET_PAGE_SIZE = 100;
 
 const STATUS_OPTIONS = [
   { value: 'new', label: 'New' },
@@ -74,6 +77,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
   const gateRef = useRef(null);
   if (!gateRef.current) gateRef.current = createWorkspaceGate();
   const [activeTickets, setActiveTickets] = useState([]);
+  const [statusCounts, setStatusCounts] = useState(null);
   const [showAIAgent, setShowAIAgent] = useState(false);
   const [currentTicket, setCurrentTicket] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -285,15 +289,22 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
         setLoading(true);
         setError(null);
         setActiveTickets([]);
+        setStatusCounts(null);
         setDetailTicket(null);
         setCurrentTicket(null);
       }
-      const tickets = await api.tickets.list(
-        { limit: 100, team_id: activeTeamId || undefined },
-        { signal: req.signal }
-      );
+      const scope = { team_id: activeTeamId || undefined };
+      const [tickets, counts] = await Promise.all([
+        api.tickets.list({ limit: TICKET_PAGE_SIZE, ...scope }, { signal: req.signal }),
+        // Exact per-status totals; older backends without the endpoint fall back to counting loaded rows.
+        api.tickets.counts(scope, { signal: req.signal }).catch((err) => {
+          if (isAbortError(err)) throw err;
+          return null;
+        }),
+      ]);
       if (!req.isCurrent()) return;
       setActiveTickets(Array.isArray(tickets) ? tickets : []);
+      setStatusCounts(counts?.by_status || null);
     } catch (err) {
       if (isAbortError(err) || !req.isCurrent()) return;
       console.error('Error loading tickets:', err);
@@ -686,7 +697,9 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
     return <Badge variant="default">{friendly}</Badge>;
   };
 
-  const viewCounts = countByRequestView(activeTickets);
+  const viewCounts = countsFromStatusMap(statusCounts) || countByRequestView(activeTickets);
+  const shownInView = countByRequestView(activeTickets)[activeView];
+  const hiddenInView = Math.max(0, (viewCounts[activeView] ?? 0) - shownInView);
   const filteredTickets = activeTickets.filter((t) => {
     if (!matchesRequestView(t.status, activeView)) return false;
     const q = searchQuery.toLowerCase();
@@ -1124,6 +1137,11 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
           </div>
         ) : (
           <>
+            {hiddenInView > 0 && !searchQuery.trim() && (
+              <p className="px-4 sm:px-6 py-2 text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800">
+                Showing the {shownInView} most recent of {viewCounts[activeView]} in this view.
+              </p>
+            )}
             {/* Mobile: card layout */}
             <div className="md:hidden divide-y divide-gray-100 dark:divide-gray-800/50">
               {filteredTickets.map((ticket) => {

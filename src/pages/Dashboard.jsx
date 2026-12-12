@@ -10,7 +10,7 @@ import SetupChecklist from '../components/SetupChecklist';
 import { api, TokenService, userCanAccessEscalationQueue, getApiErrorMessage } from '../services/api';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { ledgerCounts, proofWindow } from '../utils/autonomyCopy';
-import { countByRequestView, matchesRequestView } from '../utils/requestViews';
+import { countByRequestView, countsFromStatusMap, matchesRequestView } from '../utils/requestViews';
 import { DashboardPageSkeleton } from '../components/ui/Skeleton';
 
 const Dashboard = ({ activeTeamId, activeTeamName }) => {
@@ -21,6 +21,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
   const [proof, setProof] = useState(null);
   const [recentTickets, setRecentTickets] = useState([]);
   const [workspaceTickets, setWorkspaceTickets] = useState([]);
+  const [statusCounts, setStatusCounts] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [proofError, setProofError] = useState(null);
@@ -45,13 +46,14 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
       setProof(null);
       setRecentTickets([]);
       setWorkspaceTickets([]);
+      setStatusCounts(null);
       setEscalatedTickets([]);
       setError(null);
       setProofError(null);
     }
     const range = proofWindow();
     try {
-      const [ticketsData, proofData, escData] = await Promise.all([
+      const [ticketsData, proofData, escData, countsData] = await Promise.all([
         api.tickets.list({ limit: 100, team_id: activeTeamId || undefined }, opts),
         api.analytics.getProofReport(
           { team_id: activeTeamId || undefined, from: range.from, to: range.to },
@@ -67,11 +69,17 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
               return { tickets: [] };
             })
           : Promise.resolve({ tickets: [] }),
+        // Exact per-status totals; older backends without the endpoint fall back to counting loaded rows.
+        api.tickets.counts({ team_id: activeTeamId || undefined }, opts).catch((err) => {
+          if (isAbortError(err) || !req.isCurrent()) throw err;
+          return null;
+        }),
       ]);
       if (!req.isCurrent()) return;
       if (proofData || !silent) setProof(proofData);
       const list = Array.isArray(ticketsData) ? ticketsData : [];
       setWorkspaceTickets(list);
+      setStatusCounts(countsData?.by_status || null);
       setRecentTickets(list.slice(0, 5));
       setEscalatedTickets(Array.isArray(escData?.tickets) ? escData.tickets : []);
       setError(null);
@@ -104,7 +112,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
   }
 
   const counts = ledgerCounts(proof);
-  const viewCounts = countByRequestView(workspaceTickets);
+  const viewCounts = countsFromStatusMap(statusCounts) || countByRequestView(workspaceTickets);
   const needsPerson = workspaceTickets.filter((t) => matchesRequestView(t.status, 'needs-you')).slice(0, 5);
   const tasks = [
     {
