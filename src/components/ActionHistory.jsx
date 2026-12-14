@@ -28,7 +28,8 @@ const ActionHistory = ({ ticketId, teamId, canRollback = false }) => {
     try {
       setLoading(true);
       const data = await api.tickets.actionHistory(ticketId, teamId);
-      setActions(data?.action_history ?? data ?? []);
+      const list = data?.action_history ?? data;
+      setActions(Array.isArray(list) ? list : []);
     } catch (error) {
       console.error('Failed to fetch action history:', error);
       setActions([]);
@@ -98,7 +99,7 @@ const ActionHistory = ({ ticketId, teamId, canRollback = false }) => {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+      <h3 className="text-lg font-semibold text-ink">
         Autonomous Action History
       </h3>
 
@@ -116,7 +117,7 @@ const ActionHistory = ({ ticketId, teamId, canRollback = false }) => {
               <div className="flex items-start space-x-3">
                 {getActionIcon(action.action_type)}
                 <div>
-                  <h4 className="font-medium text-gray-900 dark:text-gray-100">
+                  <h4 className="font-medium text-ink">
                     {getActionLabel(action.action_type)}
                     {action.rolled_back && (
                       <span className="ml-2 text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full dark:bg-red-800 dark:text-red-100">
@@ -124,11 +125,11 @@ const ActionHistory = ({ ticketId, teamId, canRollback = false }) => {
                       </span>
                     )}
                   </h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p className="text-sm text-muted mt-1">
                     Executed: {new Date(action.executed_at).toLocaleString()}
                   </p>
                   {action.confidence_score && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                    <p className="text-sm text-muted">
                       Confidence: {(action.confidence_score * 100).toFixed(1)}%
                     </p>
                   )}
@@ -182,11 +183,11 @@ const ActionHistory = ({ ticketId, teamId, canRollback = false }) => {
                 setSelectedAction(null);
               }}
             />
-            <div className="relative bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-2xl p-6 max-w-md w-full">
-              <h3 id="rollback-modal-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+            <div className="relative bg-surface rounded-xl border border-line shadow-2xl p-6 max-w-md w-full">
+              <h3 id="rollback-modal-title" className="text-lg font-semibold text-ink mb-4">
                 Confirm rollback
               </h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">
+              <p className="text-muted mb-4 text-sm">
                 Roll back <strong>{getActionLabel(selectedAction?.action_type)}</strong>? This will revert the ticket to its previous state.
               </p>
 
@@ -196,7 +197,7 @@ const ActionHistory = ({ ticketId, teamId, canRollback = false }) => {
                 </div>
               )}
 
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Reason for rollback
               </label>
               <textarea

@@ -71,6 +71,31 @@ function categoryOptionsForSelect(categories, currentValue) {
   return [...(categories || []), ...orphan];
 }
 
+const CALLOUT_TONE = {
+  info: { box: 'border-cobalt/20 bg-cobalt/[0.05]', dot: 'bg-cobalt' },
+  success: { box: 'border-emerald-500/25 bg-emerald-500/[0.06]', dot: 'bg-emerald-500' },
+  warning: { box: 'border-amber-500/30 bg-amber-500/[0.07]', dot: 'bg-amber-500' },
+  danger: { box: 'border-red-500/25 bg-red-500/[0.06]', dot: 'bg-red-500' },
+};
+
+function Callout({ tone = 'info', title, children }) {
+  const t = CALLOUT_TONE[tone] || CALLOUT_TONE.info;
+  return (
+    <div className={cn('rounded-xl border px-4 py-3 text-sm', t.box)} role="status">
+      <p className="type-eyebrow flex items-center gap-2">
+        <span aria-hidden className={cn('dot', t.dot)} />
+        {title}
+      </p>
+      <div className="mt-1.5 leading-relaxed text-ink">{children}</div>
+    </div>
+  );
+}
+
+function initials(name) {
+  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase();
+}
+
 const Tickets = ({ activeTeamId, canRollback = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -807,7 +832,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                   </div>
                   <form onSubmit={handleCreateSubmit} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Subject</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Subject</label>
                       <input
                         type="text"
                         value={createForm.issue_type}
@@ -818,7 +843,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Description (optional)</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Description (optional)</label>
                       <textarea
                         value={createForm.description}
                         onChange={(e) => setCreateForm((p) => ({ ...p, description: e.target.value }))}
@@ -828,7 +853,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Category</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Category</label>
                       <select
                         value={createForm.category}
                         onChange={(e) => setCreateForm((p) => ({ ...p, category: e.target.value }))}
@@ -842,7 +867,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Urgency</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Urgency</label>
                       <select
                         value={createForm.urgency}
                         onChange={(e) => setCreateForm((p) => ({ ...p, urgency: e.target.value }))}
@@ -884,7 +909,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                           : 'border-line'
                       )}
                     >
-                      <label className="block text-sm font-medium text-ink mb-2">
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">
                         Screenshot (optional)
                       </label>
                       <input
@@ -1392,29 +1417,73 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
             style={{ top: 0, right: 0, bottom: 0, height: '100dvh', maxHeight: '100dvh' }}
             className="fixed z-50 flex w-full flex-col overflow-hidden border-l border-line bg-surface shadow-float sm:max-w-2xl"
           >
-              <div className="flex-shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-4 border-b border-line">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold text-ink">
-                    Request #{detailTicket?.ticket_id ?? detailTicket?.id ?? '—'}
-                  </h2>
-                  <p className="text-sm text-muted truncate mt-0.5">
-                    {detailTicket?.issue_type || 'No title'}
-                  </p>
+              <div className="flex-shrink-0 border-b border-line px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="type-eyebrow">
+                      Request #{detailTicket?.ticket_id ?? detailTicket?.id ?? '—'}
+                      {detailTicket?.created_at ? ` · ${formatTicketTime(detailTicket.created_at)}` : ''}
+                    </p>
+                    <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-ink">
+                      {detailTicket?.issue_type || detailTicket?.description || 'No title'}
+                    </h2>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {getStatusBadge(detailTicket?.status)}
+                      {detailTicket?.category && (
+                        <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium capitalize text-muted">
+                          {detailTicket.category}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close"
+                    onClick={() => { setDetailTicket(null); closeEdit(); }}
+                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => { setDetailTicket(null); closeEdit(); }}
-                  className="flex-shrink-0 p-1.5 rounded-md text-gray-500 hover:bg-ink/[0.05] transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                {!detailEditing && (
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Button variant="primary" size="sm" className="gap-1.5" onClick={() => openAIChatForTicket(detailTicket)}>
+                    <Sparkles className="h-4 w-4" />
+                    Ask AI
+                  </Button>
+                  <select
+                    value={detailTicket?.status || 'new'}
+                    onChange={(e) => handleUpdateStatus(detailTicket?.ticket_id ?? detailTicket?.id, e.target.value)}
+                    disabled={updatingStatus !== null}
+                    aria-label="Status"
+                    className="input-enterprise !min-h-0 h-8 !w-auto !py-0 text-[13px]"
+                  >
+                    {STATUS_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                  {(detailTicket?.status !== 'escalated' && detailTicket?.status !== 'resolved') && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => openEscalate(detailTicket?.ticket_id ?? detailTicket?.id)}
+                      loading={escalateLoading === (detailTicket?.ticket_id ?? detailTicket?.id)}
+                    >
+                      Request human help
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="sm" onClick={() => { setEditTicket(detailTicket); setEditForm({ issue_type: detailTicket?.issue_type || '', description: detailTicket?.description || '', category: detailTicket?.category || 'other', status: detailTicket?.status || 'new' }); setDetailEditing(true); }}>
+                    Edit
+                  </Button>
+                </div>
+                )}
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+              <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-6">
                 {detailEditing ? (
                   <form onSubmit={(e) => { e.preventDefault(); handleSaveEdit(); }} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Subject</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Subject</label>
                       <input
                         type="text"
                         value={editForm.issue_type}
@@ -1424,7 +1493,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Description</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Description</label>
                       <textarea
                         value={editForm.description}
                         onChange={(e) => setEditForm((p) => ({ ...p, description: e.target.value }))}
@@ -1433,7 +1502,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Category</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Category</label>
                       <select
                         value={editForm.category}
                         onChange={(e) => setEditForm((p) => ({ ...p, category: e.target.value }))}
@@ -1447,7 +1516,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-2">Status</label>
+                      <label className="mb-1.5 block text-[13px] font-medium text-ink">Status</label>
                       <select
                         value={editForm.status}
                         onChange={(e) => setEditForm((p) => ({ ...p, status: e.target.value }))}
@@ -1459,7 +1528,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       </select>
                     </div>
                     <div className="flex gap-2 pt-2">
-                      <Button type="submit" variant="primary" size="md" loading={saveEditLoading} className="flex-1">Save Changes</Button>
+                      <Button type="submit" variant="primary" size="md" loading={saveEditLoading} className="flex-1">Save changes</Button>
                       <Button type="button" variant="ghost" size="md" onClick={() => { setDetailEditing(false); setEditTicket(null); }} disabled={saveEditLoading}>Cancel</Button>
                     </div>
                   </form>
@@ -1469,111 +1538,65 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       <TicketDetailPanelSkeleton />
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                          <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-line">
-                            <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Status</p>
-                            {getStatusBadge(detailTicket?.status)}
-                          </div>
-                          <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-line">
-                            <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Category</p>
-                            <p className="text-sm font-medium text-ink capitalize">{detailTicket?.category || '—'}</p>
-                          </div>
-                          <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-line">
-                            <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Created</p>
-                            <p className="text-sm font-medium text-ink">{formatTicketTime(detailTicket?.created_at)}</p>
-                          </div>
-                        </div>
-
                         {(() => {
                           const jiraRef = (detailTicket?.external_references || []).find(
                             (r) => r.system === 'jira'
                           );
                           if (!jiraRef) return null;
                           return (
-                            <div className="rounded-lg border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50/80 dark:bg-indigo-950/25 px-4 py-3">
-                              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800 dark:text-indigo-200 mb-1">
-                                Linked in Jira
-                              </p>
+                            <Callout tone="info" title="Linked in Jira">
                               {jiraRef.external_url ? (
                                 <a
                                   href={jiraRef.external_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:underline"
+                                  className="inline-flex items-center gap-1.5 font-medium text-cobalt hover:underline dark:text-cobalt-soft"
                                 >
-                                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden />
+                                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
                                   {jiraRef.external_id}
                                 </a>
                               ) : (
-                                <p className="text-sm font-medium text-indigo-900 dark:text-indigo-100">
-                                  {jiraRef.external_id}
-                                </p>
+                                <span className="font-medium">{jiraRef.external_id}</span>
                               )}
-                            </div>
+                            </Callout>
                           );
                         })()}
 
                         {(() => {
                           const next = getTicketNextStep(detailTicket);
                           if (!next) return null;
-                          const toneBar =
-                            next.tone === 'success'
-                              ? 'border-green-200 bg-green-50/90 dark:bg-green-950/25 dark:border-green-900/50'
-                              : next.tone === 'warning'
-                                ? 'border-amber-200 bg-amber-50/90 dark:bg-amber-950/30 dark:border-amber-900/50'
-                                : 'border-primary-200 bg-primary-50/80 dark:bg-primary-950/20 dark:border-primary-900/40';
+                          const tone = next.tone === 'success' ? 'success' : next.tone === 'warning' ? 'warning' : 'info';
                           return (
-                            <div
-                              className={cn(
-                                'rounded-lg border px-4 py-3 text-sm',
-                                toneBar
-                              )}
-                              role="status"
-                            >
-                              <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-1">
-                                {next.title}
-                              </p>
-                              <p className="text-ink leading-snug">{next.body}</p>
-                            </div>
+                            <Callout tone={tone} title={next.title}>
+                              {next.body}
+                            </Callout>
                           );
                         })()}
 
                         {detailTicket?.duplicate_of && (
-                          <div
-                            className="rounded-lg border px-4 py-3 text-sm border-amber-200 bg-amber-50/90 dark:bg-amber-950/30 dark:border-amber-900/50"
-                            role="status"
-                          >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-1">
-                              Possible duplicate
-                            </p>
-                            <p className="text-ink leading-snug">
-                              This looks similar to ticket #{detailTicket.duplicate_of} you already have open.{' '}
+                          <Callout tone="warning" title="Possible duplicate">
+                            <p>
+                              This looks like request #{detailTicket.duplicate_of}, which is already open.{' '}
                               <button
                                 type="button"
-                                className="font-medium underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-200"
+                                className="font-medium underline underline-offset-2 hover:text-ink"
                                 onClick={() => loadTicketDetail(detailTicket.duplicate_of)}
                               >
                                 View it
                               </button>
                             </p>
-                          </div>
+                          </Callout>
                         )}
 
                         {Array.isArray(detailTicket?.duplicates) && detailTicket.duplicates.length > 0 && (
-                          <div
-                            className="rounded-lg border px-4 py-3 text-sm border-amber-200 bg-amber-50/90 dark:bg-amber-950/30 dark:border-amber-900/50"
-                            role="status"
-                          >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-1">
-                              Possibly the same issue
-                            </p>
-                            <p className="text-ink leading-snug">
+                          <Callout tone="warning" title="Possibly the same issue">
+                            <p>
                               {detailTicket.duplicates.map((id, idx) => (
                                 <span key={id}>
                                   {idx > 0 && ', '}
                                   <button
                                     type="button"
-                                    className="font-medium underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-200"
+                                    className="font-medium underline underline-offset-2 hover:text-ink"
                                     onClick={() => loadTicketDetail(id)}
                                   >
                                     #{id}
@@ -1581,25 +1604,19 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                                 </span>
                               ))}
                             </p>
-                          </div>
+                          </Callout>
                         )}
 
                         {Array.isArray(detailTicket?.incident_tickets) && detailTicket.incident_tickets.length > 0 && (
-                          <div
-                            className="rounded-lg border px-4 py-3 text-sm border-red-200 bg-red-50/90 dark:bg-red-950/30 dark:border-red-900/50"
-                            role="status"
-                          >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-1">
-                              Possible ongoing incident
-                            </p>
-                            <p className="text-ink leading-snug">
-                              {detailTicket.incident_tickets.length + 1} people (including this report) have filed similar tickets recently:{' '}
+                          <Callout tone="danger" title="Possible ongoing incident">
+                            <p>
+                              {detailTicket.incident_tickets.length + 1} people, including this requester, reported something similar recently:{' '}
                               {detailTicket.incident_tickets.map((id, idx) => (
                                 <span key={id}>
                                   {idx > 0 && ', '}
                                   <button
                                     type="button"
-                                    className="font-medium underline underline-offset-2 hover:text-red-900 dark:hover:text-red-200"
+                                    className="font-medium underline underline-offset-2 hover:text-ink"
                                     onClick={() => loadTicketDetail(id)}
                                   >
                                     #{id}
@@ -1607,62 +1624,30 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                                 </span>
                               ))}
                             </p>
-                          </div>
+                          </Callout>
                         )}
 
-                        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
-                          <Button variant="ghost" size="sm" onClick={() => { setEditTicket(detailTicket); setEditForm({ issue_type: detailTicket?.issue_type || '', description: detailTicket?.description || '', category: detailTicket?.category || 'other', status: detailTicket?.status || 'new' }); setDetailEditing(true); }}>
-                            Edit
-                          </Button>
-                          <select
-                            value={detailTicket?.status || 'new'}
-                            onChange={(e) => handleUpdateStatus(detailTicket?.ticket_id ?? detailTicket?.id, e.target.value)}
-                            disabled={updatingStatus !== null}
-                            className="text-sm border border-line rounded-lg px-3 py-1.5 bg-surface text-ink"
-                          >
-                            {STATUS_OPTIONS.map((opt) => (
-                              <option key={opt.value} value={opt.value}>{opt.label}</option>
-                            ))}
-                          </select>
-                          {(detailTicket?.status !== 'escalated' && detailTicket?.status !== 'resolved') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openEscalate(detailTicket?.ticket_id ?? detailTicket?.id)}
-                              loading={escalateLoading === (detailTicket?.ticket_id ?? detailTicket?.id)}
-                            >
-                              Request human help
-                            </Button>
-                          )}
-                          <Button variant="ghost" size="sm" onClick={() => openAIChatForTicket(detailTicket)}>
-                            <Sparkles className="w-4 h-4 mr-1.5" />
-                            AI Chat
-                          </Button>
-                        </div>
-
-                        <div>
-                          <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Description</p>
-                          <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-line">
-                            <p className="text-sm text-ink whitespace-pre-wrap">{detailTicket?.description || '—'}</p>
-                          </div>
-                        </div>
+                        <section>
+                          <p className="type-eyebrow">Description</p>
+                          <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-ink">
+                            {detailTicket?.description || <span className="text-muted">No description was given.</span>}
+                          </p>
+                        </section>
 
                         {detailTicket?.screenshot ? (
                           <div>
-                            <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">
-                              Screenshot
-                            </p>
+                            <p className="type-eyebrow mb-2">Screenshot</p>
                             <button
                               type="button"
                               onClick={() =>
                                 setScreenshotLightboxUrl(resolveTicketMediaUrl(detailTicket.screenshot))
                               }
-                              className="block w-full text-left rounded-lg border border-line overflow-hidden focus:outline-none focus:ring-2 focus:ring-cobalt/30"
+                              className="block w-full overflow-hidden rounded-xl border border-line text-left focus:outline-none focus:ring-2 focus:ring-cobalt/30"
                             >
                               <img
                                 src={resolveTicketMediaUrl(detailTicket.screenshot)}
                                 alt="Ticket screenshot"
-                                className="w-full max-h-56 object-contain bg-gray-100 dark:bg-gray-900"
+                                className="w-full max-h-56 object-contain bg-paper"
                                 loading="lazy"
                               />
                               <span className="block px-3 py-2 text-xs text-cobalt dark:text-cobalt-soft">
@@ -1673,9 +1658,9 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                         ) : null}
 
                         {detailTicket?.status === 'resolved' && (
-                          <div className="p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/50 text-sm text-green-800 dark:text-green-200">
-                            This issue is marked as resolved. Need something else? Use <strong>AI Chat</strong> above or create a new ticket.
-                          </div>
+                          <Callout tone="success" title="Resolved">
+                            This request is resolved. Need something else? Use <strong>Ask AI</strong> above or open a new request.
+                          </Callout>
                         )}
 
                         <div className="pt-6 border-t border-line">
@@ -1710,10 +1695,8 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
 
                         {detailTicket?.status === 'escalated' && (
                           <div className="pt-6 border-t border-line">
-                            <p className="text-xs font-medium text-muted uppercase tracking-wide mb-3">
-                              {agentReplyCopy.sectionTitle}
-                            </p>
-                            <p className="text-xs text-muted mb-2">
+                            <p className="type-eyebrow">{agentReplyCopy.sectionTitle}</p>
+                            <p className="mb-3 mt-1.5 text-[13px] text-muted">
                               {agentReplyCopy.helperText}
                             </p>
                             <div className="flex gap-2 items-end">
@@ -1723,7 +1706,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                                 value={agentReplyText}
                                 onChange={(e) => setAgentReplyText(e.target.value)}
                                 placeholder={agentReplyCopy.placeholder}
-                                className="flex-1 min-h-[40px] max-h-[160px] px-3 py-2 border border-emerald-300 dark:border-emerald-800 rounded-lg bg-surface text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none resize-none overflow-y-auto"
+                                className="input-enterprise max-h-[160px] flex-1 resize-none overflow-y-auto text-sm"
                               />
                               <Button
                                 variant="primary"
@@ -1740,51 +1723,62 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
 
                         <div id="ticket-comments-section" className="pt-6 border-t border-line">
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <p className="text-xs font-medium text-muted uppercase tracking-wide">
-                              Internal notes {(detailTicket?.comments?.length ?? 0) ? `(${detailTicket.comments.length})` : ''}
+                            <p className="type-eyebrow">
+                              Internal notes {(detailTicket?.comments?.length ?? 0) ? `· ${detailTicket.comments.length}` : ''}
                             </p>
                             {detailTicket?.conversation_state_label && (
                               <span
                                 className={cn(
-                                  "text-[11px] px-2 py-1 rounded-full border",
+                                  "rounded-full border px-2 py-0.5 text-[11px] font-medium",
                                   detailTicket.awaiting_response_from === 'support'
-                                    ? "border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-300"
+                                    ? "border-amber-500/30 bg-amber-500/[0.07] text-amber-700 dark:text-amber-300"
                                     : detailTicket.awaiting_response_from === 'user'
-                                      ? "border-blue-300 text-blue-700 dark:border-blue-800 dark:text-blue-300"
-                                      : "border-gray-300 text-gray-600 dark:border-gray-700 dark:text-gray-300"
+                                      ? "border-cobalt/25 bg-cobalt/[0.06] text-cobalt dark:text-cobalt-soft"
+                                      : "border-line text-muted"
                                 )}
                               >
                                 {detailTicket.conversation_state_label}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-muted mb-3">
+                          <p className="mb-4 text-[13px] text-muted">
                             {agentReplyCopy.internalNotesHint}
                           </p>
                           {(detailTicket?.comments?.length ?? 0) > 0 && (
-                            <div className="space-y-3 mb-4 max-h-48 overflow-y-auto">
+                            <ol className="mb-4 max-h-72 space-y-4 overflow-y-auto">
                               {(detailTicket.comments || []).map((c) => (
-                                <div key={c.id} className="p-3 bg-paper rounded-lg border border-line">
-                                  <div className="flex items-center justify-between gap-2 mb-1">
+                                <li key={c.id} className="flex gap-3">
+                                  <span
+                                    aria-hidden
+                                    className={cn(
+                                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+                                      c.author_role === 'requester' ? 'bg-ink/[0.07] text-ink' : 'bg-cobalt/10 text-cobalt dark:text-cobalt-soft'
+                                    )}
+                                  >
+                                    {initials(c.author ?? 'User')}
+                                  </span>
+                                  <div className="min-w-0 flex-1">
+                                  <div className="mb-1 flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-2">
-                                      <span className="text-xs font-medium text-ink">{c.author ?? 'User'}</span>
+                                      <span className="text-[13px] font-medium text-ink">{c.author ?? 'User'}</span>
                                       {c.author_role && (
                                         <span className={cn(
-                                          "text-[10px] px-1.5 py-0.5 rounded border",
+                                          "rounded-full border px-1.5 py-px text-[10px] font-medium",
                                           c.author_role === 'requester'
-                                            ? "border-gray-300 text-gray-600 dark:border-gray-700 dark:text-gray-300"
-                                            : "border-primary-300 text-primary-700 dark:border-primary-700 dark:text-primary-300"
+                                            ? "border-line text-muted"
+                                            : "border-cobalt/25 text-cobalt dark:text-cobalt-soft"
                                         )}>
                                           {c.author_role === 'requester' ? 'Requester' : 'Support'}
                                         </span>
                                       )}
                                     </div>
-                                    <span className="text-xs text-muted">{c.created_at ? formatTicketTime(c.created_at) : ''}</span>
+                                    <span className="font-mono text-[11px] text-muted">{c.created_at ? formatTicketTime(c.created_at) : ''}</span>
                                   </div>
-                                  <p className="text-sm text-ink whitespace-pre-wrap">{c.content}</p>
-                                </div>
+                                  <p className="whitespace-pre-wrap rounded-xl rounded-tl-sm border border-line bg-paper px-3 py-2 text-sm text-ink">{c.content}</p>
+                                  </div>
+                                </li>
                               ))}
-                            </div>
+                            </ol>
                           )}
                           <div className="flex gap-2 items-end">
                             <textarea
@@ -1793,8 +1787,8 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                               value={commentText}
                               onChange={(e) => setCommentText(e.target.value)}
                               onKeyDown={handleCommentKeyDown}
-                              placeholder="Type a comment..."
-                              className="flex-1 min-h-[40px] max-h-[160px] px-3 py-2 border border-line rounded-lg bg-surface text-sm focus:ring-2 focus:ring-cobalt/30 focus:outline-none resize-none overflow-y-auto"
+                              placeholder="Add an internal note…"
+                              className="input-enterprise max-h-[160px] flex-1 resize-none overflow-y-auto text-sm"
                             />
                             <Button variant="primary" size="sm" onClick={handleAddComment} disabled={!commentText.trim()} loading={commentLoading}>
                               Send
@@ -1840,7 +1834,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
           <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Request human help">
             <button
               type="button"
-              className="absolute inset-0 bg-black/50 dark:bg-black/60"
+              className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] dark:bg-black/60"
               aria-label="Close"
               onClick={() => {
                 if (!escalateLoading) {
@@ -1852,14 +1846,14 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
             <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-line bg-surface shadow-float p-6">
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div>
-                  <h2 className="text-lg font-semibold text-ink">Request human help</h2>
+                  <h2 className="text-lg font-semibold tracking-tight text-ink">Request human help</h2>
                   <p className="text-sm text-muted mt-1">
-                    We’ll notify the support team and keep this ticket in review. A specialist will reply in this ticket’s AI chat once they’re on it — keep an eye there.
+                    We’ll tell the support team and mark this request as needing a person. A specialist replies in this request’s AI chat once they pick it up.
                   </p>
                 </div>
                 <button
                   type="button"
-                  className="p-1.5 rounded-lg text-gray-500 hover:bg-ink/[0.05]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-ink/[0.05] hover:text-ink"
                   onClick={() => {
                     if (!escalateLoading) {
                       setEscalateModalError('');
@@ -1883,7 +1877,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
 
               <div className="mt-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-muted mb-1">
+                  <label className="mb-1.5 block text-[13px] font-medium text-ink">
                     What do you need help with?
                   </label>
                   <select
@@ -1892,7 +1886,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       setEscalateModalError('');
                       setEscalateForm((p) => ({ ...p, reason: e.target.value }));
                     }}
-                    className="w-full text-sm border border-line rounded-lg px-3 py-2 bg-surface text-ink"
+                    className="input-enterprise text-sm"
                   >
                     <option value="talk_to_human">Talk to a support specialist</option>
                     <option value="urgent_blocked">I’m blocked (urgent)</option>
@@ -1903,7 +1897,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-muted mb-1">
+                  <label className="mb-1.5 block text-[13px] font-medium text-ink">
                     Phone number (optional)
                   </label>
                   <input
@@ -1914,7 +1908,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       setEscalateForm((p) => ({ ...p, phone: e.target.value }));
                     }}
                     placeholder="e.g. +1 555 012 3456"
-                    className="w-full px-3 py-2 text-sm border border-line rounded-lg bg-surface text-ink"
+                    className="input-enterprise text-sm"
                     maxLength={40}
                   />
                   <p className="mt-1 text-xs text-muted">
@@ -1923,7 +1917,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-muted mb-1">
+                  <label className="mb-1.5 block text-[13px] font-medium text-ink">
                     Add a short note (optional)
                   </label>
                   <textarea
@@ -1934,7 +1928,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                       setEscalateForm((p) => ({ ...p, note: e.target.value }));
                     }}
                     placeholder="What have you tried? What’s the impact?"
-                    className="w-full px-3 py-2 text-sm border border-line rounded-lg bg-surface text-ink"
+                    className="input-enterprise text-sm"
                     maxLength={2000}
                   />
                 </div>

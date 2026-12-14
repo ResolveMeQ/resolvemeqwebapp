@@ -6,7 +6,7 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import Button from './ui/Button';
 
 const Card = ({ children, className }) => (
-  <div className={`bg-white dark:bg-gray-800 rounded-lg shadow dark:shadow-none dark:border dark:border-gray-700 ${className || ''}`}>{children}</div>
+  <div className={`bg-surface rounded-lg shadow dark:shadow-none dark:border dark:border-gray-700 ${className || ''}`}>{children}</div>
 );
 
 const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket }) => {
@@ -138,15 +138,15 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
         </div>
       )}
       {/* Agent Status Header */}
-      <Card className="p-6 border border-gray-200 dark:border-gray-700">
+      <Card className="p-6 border border-line">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-primary-50 dark:bg-primary-900/30 rounded-xl">
-              <Brain className="h-6 w-6 text-primary-600 dark:text-primary-400" />
+              <Brain className="h-6 w-6 text-cobalt dark:text-cobalt-soft" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">AI Agent Analysis</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <h3 className="text-lg font-semibold text-ink">AI Agent Analysis</h3>
+              <p className="text-sm text-muted">
                 {agentStatus?.agent_processed ? 'Analysis Complete' : 'Pending Analysis'}
               </p>
             </div>
@@ -181,14 +181,14 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
       {/* Analysis Details */}
       {Object.keys(analysis).length > 0 && (
         <Card className="p-6">
-          <h4 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+          <h4 className="font-semibold text-ink mb-4 flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             Analysis Details
           </h4>
           <div className="grid grid-cols-2 gap-4">
             {analysis.priority && (
-              <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-                <div className="text-sm text-gray-600 dark:text-gray-400">Priority</div>
+              <div className="p-3 bg-paper rounded-lg border border-line">
+                <div className="text-sm text-muted">Priority</div>
                 <div className={`font-semibold capitalize ${
                   analysis.priority === 'high' ? 'text-red-600 dark:text-red-400' :
                   analysis.priority === 'medium' ? 'text-yellow-600 dark:text-yellow-400' :
@@ -199,24 +199,24 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
               </div>
             )}
             {analysis.complexity && (
-              <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-                <div className="text-sm text-gray-600 dark:text-gray-400">Complexity</div>
-                <div className="font-semibold capitalize text-gray-900 dark:text-white">{analysis.complexity}</div>
+              <div className="p-3 bg-paper rounded-lg border border-line">
+                <div className="text-sm text-muted">Complexity</div>
+                <div className="font-semibold capitalize text-ink">{analysis.complexity}</div>
               </div>
             )}
             {analysis.estimated_resolution_time && (
-              <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-                <div className="text-sm text-gray-600 dark:text-gray-400">Est. Time</div>
-                <div className="font-semibold flex items-center gap-1 text-gray-900 dark:text-white">
+              <div className="p-3 bg-paper rounded-lg border border-line">
+                <div className="text-sm text-muted">Est. Time</div>
+                <div className="font-semibold flex items-center gap-1 text-ink">
                   <Clock className="h-4 w-4" />
                   {analysis.estimated_resolution_time}
                 </div>
               </div>
             )}
             {analysis.suggested_category && (
-              <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-                <div className="text-sm text-gray-600 dark:text-gray-400">Category</div>
-                <div className="font-semibold text-gray-900 dark:text-white">{analysis.suggested_category}</div>
+              <div className="p-3 bg-paper rounded-lg border border-line">
+                <div className="text-sm text-muted">Category</div>
+                <div className="font-semibold text-ink">{analysis.suggested_category}</div>
               </div>
             )}
           </div>
@@ -226,7 +226,7 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
       {/* Solution Steps */}
       {solution.steps && solution.steps.length > 0 && (
         <Card className="p-6 dark:bg-gray-800/50 dark:border-gray-700">
-          <h4 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+          <h4 className="font-semibold text-ink mb-4 flex items-center gap-2">
             <Lightbulb className="h-5 w-5 text-yellow-600" />
             Suggested Solution
           </h4>
@@ -236,7 +236,7 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
                 <div className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-semibold">
                   {index + 1}
                 </div>
-                <p className="text-sm text-gray-700 dark:text-gray-300 flex-1">{step}</p>
+                <p className="text-sm text-ink flex-1">{step}</p>
               </div>
             ))}
           </div>
@@ -270,8 +270,8 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
       {/* Assignment Suggestion */}
       {(assignment?.team || assignment?.reason) && (
         <Card className="p-6">
-          <h4 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary-600 dark:text-primary-400" />
+          <h4 className="font-semibold text-ink mb-4 flex items-center gap-2">
+            <Users className="h-5 w-5 text-cobalt dark:text-cobalt-soft" />
             Assignment Recommendation
           </h4>
           <div className="space-y-3">
@@ -280,14 +280,14 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
               onClick={handleCopyAssignment}
               className="w-full text-left p-3 bg-primary-50 dark:bg-primary-900/30 rounded-lg border border-primary-200 dark:border-primary-800 hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-colors cursor-pointer group"
             >
-              <div className="font-medium text-gray-900 dark:text-white">Suggested team: {assignment.team || '—'}</div>
+              <div className="font-medium text-ink">Suggested team: {assignment.team || '—'}</div>
               <div
-                className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-3"
+                className="text-sm text-muted mt-1 line-clamp-3"
                 title={assignmentReason || undefined}
               >
                 {assignmentReason || '—'}
               </div>
-              <span className="text-xs text-primary-600 dark:text-primary-400 mt-2 inline-block group-hover:opacity-100 opacity-80 transition-opacity">
+              <span className="text-xs text-cobalt dark:text-cobalt-soft mt-2 inline-block group-hover:opacity-100 opacity-80 transition-opacity">
                 Click to copy
               </span>
             </button>
@@ -306,20 +306,20 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
       {/* Similar Tickets */}
       {suggestions?.similar_tickets && suggestions.similar_tickets.length > 0 && (
         <Card className="p-6">
-          <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Similar Resolved Tickets</h4>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Click to open and view resolution</p>
+          <h4 className="font-semibold text-ink mb-4">Similar Resolved Tickets</h4>
+          <p className="text-xs text-muted mb-3">Click to open and view resolution</p>
           <div className="space-y-2">
             {suggestions.similar_tickets.map((ticket) => (
               <button
                 key={ticket.ticket_id ?? ticket.id}
                 type="button"
                 onClick={() => handleOpenSimilarTicket(ticket)}
-                className="w-full text-left p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-primary-300 dark:hover:border-primary-700 transition-colors cursor-pointer"
+                className="w-full text-left p-3 bg-paper rounded-lg border border-line hover:bg-ink/[0.05] hover:border-primary-300 dark:hover:border-primary-700 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-gray-900 dark:text-white truncate">#{ticket.ticket_id ?? ticket.id} - {ticket.issue_type || 'No title'}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">{ticket.category || '—'}</div>
+                    <div className="font-medium text-ink truncate">#{ticket.ticket_id ?? ticket.id} - {ticket.issue_type || 'No title'}</div>
+                    <div className="text-sm text-muted">{ticket.category || '—'}</div>
                   </div>
                   <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 ml-2" />
                 </div>
@@ -332,9 +332,9 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
       {/* No Analysis Message */}
       {!agentStatus?.agent_processed && (
         <Card className="p-8 text-center">
-          <AlertCircle className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
-          <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No AI Analysis Yet</h4>
-          <p className="text-gray-600 dark:text-gray-400 mb-4">
+          <AlertCircle className="h-12 w-12 text-muted/80 mx-auto mb-3" />
+          <h4 className="text-lg font-semibold text-ink mb-2">No AI Analysis Yet</h4>
+          <p className="text-muted mb-4">
             Open <strong>AI Chat</strong> to work through this with the assistant, or click
             &quot;Analyze Now&quot; for a one-shot analysis on this page.
           </p>
