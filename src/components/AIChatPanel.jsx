@@ -1370,7 +1370,7 @@ const AIChatPanel = ({
                             </p>
                           )}
                           <Link
-                            to="/billing"
+                            to="/workspace/billing"
                             className="inline-block mt-3 text-sm font-semibold text-red-800 dark:text-red-200 underline underline-offset-2"
                           >
                             View billing and upgrade your plan
@@ -1490,7 +1490,7 @@ const AIChatPanel = ({
           agentUsage.agent_operations_limit != null && (
             <p className="text-[11px] text-center text-gray-500 dark:text-gray-400 mb-2">
               AI this month: {agentUsage.agent_operations_used ?? 0} / {agentUsage.agent_operations_limit}{' '}
-              <Link to="/billing" className="text-primary-600 dark:text-primary-400 font-medium underline underline-offset-2">
+              <Link to="/workspace/billing" className="text-primary-600 dark:text-primary-400 font-medium underline underline-offset-2">
                 Billing
               </Link>
             </p>

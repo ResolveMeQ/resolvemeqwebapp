@@ -391,10 +391,6 @@ const Users = ({ activeTeamId }) => {
         cancelLabel={confirmModal?.cancelLabel}
         onConfirm={confirmModal?.onConfirm}
       />
-      <header>
-        <h1 className="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">Users</h1>
-        <p className="text-gray-500 dark:text-gray-400 mt-1">People in your teams — invite new members from a workspace you own or administer.</p>
-      </header>
 
       {/* Invite to team (only if user owns at least one team) */}
       {myTeamsAsOwner.length > 0 && (

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ListChecks, Plus, X, AlertTriangle, Settings2, Zap, Play, ChevronRight } from 'lucide-react';
+import { Plus, X, AlertTriangle, Zap, Play, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -134,30 +134,9 @@ const Workflows = ({ activeTeamId }) => {
   );
 
   return (
-    <div className="p-4 md:p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl">
       <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <ListChecks className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-            Workflows
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Multi-step processes for your team: provisioning, and anything else that’s more than one ticket’s worth of steps.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/workflows/templates">
-            <Button variant="outline" size="sm">
-              <Settings2 className="w-4 h-4 mr-1.5" />
-              Playbooks
-            </Button>
-          </Link>
-          <Link to="/settings/automation">
-            <Button variant="outline" size="sm">
-              <Zap className="w-4 h-4 mr-1.5" />
-              Rules
-            </Button>
-          </Link>
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
           <Button variant="primary" size="sm" onClick={() => openStartModal()}>
             <Plus className="w-4 h-4 mr-1.5" />
             Start Workflow
@@ -359,7 +338,7 @@ const Workflows = ({ activeTeamId }) => {
 
               <div className="flex justify-between items-center gap-2">
                 <Link
-                  to="/workflows/templates"
+                  to="/automation/playbooks"
                   className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
                   onClick={() => setShowStartModal(false)}
                 >

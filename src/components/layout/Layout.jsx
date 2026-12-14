@@ -6,25 +6,9 @@ import Header from './Header';
 import GlobalSearchPanel from '../GlobalSearchPanel';
 import AgentQuotaBanner from '../AgentQuotaBanner';
 import { cn } from '../../utils/cn';
+import { activeNavId } from '../../utils/navigation';
 import { userCanAccessEscalationQueue } from '../../services/api';
 
-const PATH_TO_PAGE_ID = {
-  '/': 'dashboard',
-  '/tickets': 'tickets',
-  '/escalation-queue': 'escalation-queue',
-  '/workflows': 'workflows',
-  '/workflows/templates': 'workflows',
-  '/settings/automation': 'automation-rules',
-  '/settings/autonomy': 'autonomy-policies',
-  '/analytics': 'analytics',
-  '/reports': 'reports',
-  '/teams': 'teams',
-  '/users': 'users',
-  '/knowledge-base': 'knowledge-base',
-  '/billing': 'billing',
-  '/settings/integrations': 'integrations',
-  '/settings': 'settings',
-};
 
 /**
  * Main layout component that wraps the entire application
@@ -50,7 +34,7 @@ const Layout = ({
   searchError,
 }) => {
   const location = useLocation();
-  const activeItem = PATH_TO_PAGE_ID[location.pathname] ?? 'dashboard';
+  const activeItem = activeNavId(location.pathname);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const handleToggleSidebar = () => {

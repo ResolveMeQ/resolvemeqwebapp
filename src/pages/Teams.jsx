@@ -594,17 +594,11 @@ const Teams = () => {
         onConfirm={confirmModal?.onConfirm}
       />
 
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">Teams</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your support teams</p>
-          {activeTeamContext && (
-            <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
-              Using: <strong>{activeTeamContext.name}</strong>. Switch in the sidebar to change which team’s plan applies to your usage.
-            </p>
-          )}
-        </div>
-      </header>
+      {activeTeamContext && (
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Working in <strong className="text-gray-900 dark:text-white">{activeTeamContext.name}</strong>. Switch workspaces in the sidebar; usage counts against that workspace’s plan.
+        </p>
+      )}
 
       {teamLimits && teamLimits.can_create === false && (
         <div className="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-sm">

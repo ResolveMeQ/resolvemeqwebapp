@@ -26,16 +26,16 @@ export function buildTourSteps(hasTeamSwitcher) {
     {
       target: 'body',
       placement: 'center',
-      title: 'Welcome',
+      title: 'How ResolveMeQ works',
       content:
-        'Welcome to ResolveMeQ. This short tour highlights navigation, search, and your account.',
+        'Requests arrive from Slack, Teams, or email. The AI fixes what it is allowed to fix and hands the rest to a person. A fix only counts once the requester confirms it.',
       disableBeacon: true,
     },
     {
       target: '[data-tour="sidebar-nav"]',
-      title: 'Navigation',
+      title: 'Start on Home',
       content:
-        'Use the left sidebar to switch between Tickets, Knowledge Base, Analytics, Teams, Billing, and Settings. On mobile, open the ☰ menu button.',
+        'Home shows what needs you: requests waiting on a person and fixes waiting for confirmation. Requests holds the full list.',
       disableBeacon: true,
     },
   ];
@@ -43,9 +43,8 @@ export function buildTourSteps(hasTeamSwitcher) {
   if (hasTeamSwitcher) {
     steps.push({
       target: '[data-tour="team-switcher"]',
-      title: 'Active team',
-      content:
-        'When you belong to teams, choose the active team here. Tickets and search can use this context.',
+      title: 'Workspace',
+      content: 'Everything you see belongs to the workspace chosen here. Switch it to work on another client or team.',
       disableBeacon: true,
     });
   }
@@ -53,43 +52,16 @@ export function buildTourSteps(hasTeamSwitcher) {
   steps.push(
     {
       target: '[data-tour="global-search"]',
-      title: 'Global search',
-      content:
-        'Search tickets, knowledge base articles, and people. On small screens, tap the magnifying glass if the field is hidden. Clear the field or press Escape to close results.',
-      disableBeacon: true,
-    },
-    {
-      target: '[data-tour="kb-tabs"]',
-      title: 'Knowledge Base',
-      content:
-        'Switch between Articles and Community Q&A. Browse publicly, but posting and voting requires sign-in.',
-      disableBeacon: true,
-    },
-    {
-      target: '[data-tour="kb-ask-question"]',
-      title: 'Ask a question',
-      content:
-        'Use “Ask question” to post issues for your workspace. Tip: type @ to mention teammates.',
-      disableBeacon: true,
-    },
-    {
-      target: '[data-tour="new-ticket"]',
-      title: 'Create a ticket',
-      content:
-        'When you need help, create a ticket. The AI assistant can walk through fixes and escalate to a human when needed.',
-      disableBeacon: true,
-    },
-    {
-      target: '[data-tour="header-account"]',
-      title: 'Header & account',
-      content: 'Theme, notifications, and your account menu live here. Click outside a menu to close it.',
+      title: 'Search',
+      content: 'Find requests, articles, and people in this workspace. Press Escape to close the results.',
       disableBeacon: true,
     },
     {
       target: 'body',
       placement: 'center',
-      title: 'You are all set',
-      content: 'Replay this tour anytime from Settings → Appearance.',
+      title: 'Two things to set up',
+      content:
+        'Connect a channel under Connect so requests can arrive. Then choose what the AI may do alone under Automation. Replay this tour from Workspace → Settings → Appearance.',
       disableBeacon: true,
     }
   );

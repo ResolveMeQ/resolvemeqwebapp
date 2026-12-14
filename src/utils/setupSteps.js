@@ -25,7 +25,7 @@ export function buildSetupSteps({
       detail: teamId
         ? `Using ${teamName || 'your workspace'}. Sign-up created this from your company name.`
         : 'Create a workspace on Teams. Sign-up does this when a company name is provided.',
-      href: '/teams',
+      href: '/workspace/teams',
       action: teamId ? 'Review workspace' : 'Create workspace',
     },
     {
@@ -33,7 +33,7 @@ export function buildSetupSteps({
       title: 'Client workspace',
       done: Boolean(mspEnabled && clientCount > 0),
       detail: 'MSP mode puts each customer on their own workspace, with their own tickets and connectors.',
-      href: '/teams',
+      href: '/workspace/teams',
       action: mspEnabled ? 'Add a client' : 'Enable MSP mode',
     },
     {
@@ -41,7 +41,7 @@ export function buildSetupSteps({
       title: 'Channel',
       done: Boolean(channelConnected),
       detail: 'Connect Slack, Microsoft Teams, or an email inbox so a request can arrive.',
-      href: '/settings/integrations',
+      href: '/connect',
       action: 'Connect a channel',
     },
     {
@@ -49,7 +49,7 @@ export function buildSetupSteps({
       title: 'Directory',
       done: Boolean(directoryConnected),
       detail: 'Connect Okta, Google Workspace, or Microsoft 365 before any account action can run.',
-      href: '/settings/integrations',
+      href: '/connect',
       action: 'Connect a directory',
     },
     {
@@ -57,7 +57,7 @@ export function buildSetupSteps({
       title: 'Autonomy',
       done: Boolean(autonomyReviewed),
       detail: modeLine,
-      href: '/settings/autonomy',
+      href: '/automation/autonomy',
       action: 'Review autonomy',
     },
   ];

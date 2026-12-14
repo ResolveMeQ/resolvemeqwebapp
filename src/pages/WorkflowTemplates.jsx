@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ListChecks,
@@ -9,7 +9,6 @@ import {
   ChevronUp,
   ChevronDown,
   X,
-  ArrowLeft,
   Search,
   Globe,
   Building2,
@@ -874,31 +873,11 @@ const WorkflowTemplates = ({ activeTeamId }) => {
   ];
 
   return (
-    <div className="p-4 md:p-6 max-w-6xl mx-auto pb-16">
+    <div className="max-w-6xl pb-16">
       {/* Hero */}
       <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm mb-6">
         <div className="p-6 md:p-8">
-          <Link
-            to="/workflows"
-            className="inline-flex items-center text-xs text-primary-600 dark:text-primary-400 hover:underline mb-4"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-            Back to active workflows
-          </Link>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <Badge variant="primary" className="mb-3 gap-1">
-                <LayoutTemplate className="w-3 h-3" />
-                Playbook library
-              </Badge>
-              <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">
-                Workflow templates
-              </h1>
-              <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 mt-2 max-w-xl">
-                Curated multi-step playbooks your team runs every day: onboarding, provisioning, offboarding.
-                Auto-start from ticket categories or launch manually.
-              </p>
-            </div>
+          <div className="flex flex-wrap items-start justify-end gap-4">
             {canManage && (
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => setShowStarters(true)}>
@@ -1094,7 +1073,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                           variant="outline"
                           size="sm"
                           type="button"
-                          onClick={() => navigate('/workflows', { state: { startTemplateId: tpl.id } })}
+                          onClick={() => navigate('/automation/running', { state: { startTemplateId: tpl.id } })}
                         >
                           <Play className="w-3.5 h-3.5 mr-1" />
                           Run
@@ -1466,7 +1445,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                           className="w-full"
                           onClick={() => {
                             setOnboardingPanelOpen(false);
-                            navigate('/workflows', { state: { startTemplateId: onboardingSku.template_id } });
+                            navigate('/automation/running', { state: { startTemplateId: onboardingSku.template_id } });
                           }}
                         >
                           <Play className="w-4 h-4 mr-1.5" />

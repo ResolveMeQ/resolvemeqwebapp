@@ -9,7 +9,6 @@ import {
   MessageSquare,
   Star,
   Download,
-  Filter,
   RefreshCw,
 } from 'lucide-react';
 import Card from '../components/ui/Card';
@@ -131,11 +130,7 @@ const Analytics = ({ activeTeamId }) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">Analytics</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Metrics for your workspace (active team and tickets you can access)</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-4">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => loadAnalytics(true)} loading={refreshLoading}>
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -144,9 +139,6 @@ const Analytics = ({ activeTeamId }) => {
           <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
             <Download className="w-4 h-4 mr-2" />
             Export
-          </Button>
-          <Button variant="ghost" size="sm" disabled title="Coming soon">
-            <Filter className="w-4 h-4" />
           </Button>
         </div>
       </div>

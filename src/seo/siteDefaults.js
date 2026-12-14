@@ -27,6 +27,10 @@ export const PRIVATE_PATH_PREFIXES = [
   "/teams",
   "/users",
   "/escalation-queue",
+  "/automation",
+  "/proof",
+  "/connect",
+  "/workspace",
 ];
 
 export function isPrivatePath(pathname) {

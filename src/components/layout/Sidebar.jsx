@@ -24,7 +24,8 @@ import {
   Monitor,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
-import { NAVIGATION_ITEMS, THEME_MODES } from '../../constants';
+import { THEME_MODES } from '../../constants';
+import { PRIMARY_NAV, SECONDARY_NAV } from '../../utils/navigation';
 import WorkspaceSwitcher from '../WorkspaceSwitcher';
 import BrandLogo from '../brand/BrandLogo';
 
@@ -102,24 +103,11 @@ const Sidebar = ({
 
   const navigationGroups = [
     {
-      label: 'Operations',
-      items: NAVIGATION_ITEMS.filter((item) => {
-        if (item.id === 'escalation-queue') return canAccessEscalationQueue;
-        return ['dashboard', 'tickets', 'escalation-queue', 'workflows', 'automation-rules', 'autonomy-policies'].includes(item.id);
-      }),
+      id: 'primary',
+      label: '',
+      items: PRIMARY_NAV.filter((item) => !item.staffOnly || canAccessEscalationQueue),
     },
-    {
-      label: 'Intelligence',
-      items: NAVIGATION_ITEMS.filter(item => ['analytics', 'reports', 'knowledge-base'].includes(item.id))
-    },
-    {
-      label: 'Management',
-      items: NAVIGATION_ITEMS.filter(item => ['teams', 'users'].includes(item.id))
-    },
-    {
-      label: 'Account',
-      items: NAVIGATION_ITEMS.filter(item => ['billing', 'integrations', 'settings'].includes(item.id))
-    }
+    { id: 'secondary', label: 'Help', items: SECONDARY_NAV },
   ];
 
   const SidebarContent = ({ hideHeader = false }) => {
@@ -169,8 +157,8 @@ const Sidebar = ({
       {/* Navigation Groups */}
       <nav data-tour="sidebar-nav" className="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
         {navigationGroups.map((group) => (
-          <div key={group.label}>
-            {!effectiveCollapsed && (
+          <div key={group.id}>
+            {!effectiveCollapsed && group.label && (
               <div className="px-3 mb-2">
                 <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   {group.label}

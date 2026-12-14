@@ -78,7 +78,7 @@ const AgentQuotaBanner = ({ user }) => {
           ) : null}
         </p>
         <Link
-          to="/billing"
+          to="/workspace/billing"
           className={`inline-block mt-2 font-medium underline underline-offset-2 ${
             isCritical ? 'text-red-800 dark:text-red-200' : 'text-amber-900 dark:text-amber-200'
           }`}
