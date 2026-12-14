@@ -22,10 +22,11 @@ import {
   Sun,
   Moon,
   Monitor,
+  Search,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { THEME_MODES } from '../../constants';
-import { PRIMARY_NAV, SECONDARY_NAV } from '../../utils/navigation';
+import { OPEN_COMMAND_PALETTE_EVENT, PRIMARY_NAV, SECONDARY_NAV } from '../../utils/navigation';
 import WorkspaceSwitcher from '../WorkspaceSwitcher';
 import BrandLogo from '../brand/BrandLogo';
 
@@ -92,8 +93,8 @@ const Sidebar = ({
   };
 
   const sidebarVariants = {
-    open: { width: 280, transition: { duration: 0.3, ease: 'easeOut' } },
-    closed: { width: 80, transition: { duration: 0.3, ease: 'easeOut' } },
+    open: { width: 248, transition: { duration: 0.25, ease: 'easeOut' } },
+    closed: { width: 68, transition: { duration: 0.25, ease: 'easeOut' } },
   };
 
   const itemVariants = {
@@ -117,7 +118,7 @@ const Sidebar = ({
     <div className="flex flex-col h-full min-h-0">
       {/* Header - only for desktop sidebar; mobile has its own header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-800">
+        <div className="flex h-14 items-center justify-between px-4">
           <AnimatePresence mode="wait">
             {!effectiveCollapsed ? (
               <motion.div
@@ -127,7 +128,7 @@ const Sidebar = ({
                 exit={{ opacity: 0 }}
                 className="flex items-center min-w-0"
               >
-                <BrandLogo adaptive variant="lockup" markClassName="h-7 w-7" wordmarkClassName="text-lg" />
+                <BrandLogo adaptive variant="lockup" markClassName="h-6 w-6" wordmarkClassName="text-[17px]" />
               </motion.div>
             ) : (
               <motion.div
@@ -145,7 +146,7 @@ const Sidebar = ({
           {!effectiveCollapsed && (
             <button
               onClick={onToggle}
-              className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-500 dark:text-gray-400"
+              className="p-1.5 rounded-md hover:bg-ink/5 transition-colors text-muted hover:text-ink"
               aria-label="Collapse sidebar"
             >
               <ChevronLeft size={18} />
@@ -154,18 +155,37 @@ const Sidebar = ({
         </div>
       )}
 
+      {/* Command palette trigger (Linear / Raycast pattern) */}
+      <div className="px-3 pb-2">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
+          className={cn(
+            'group flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-left text-[13px] text-muted transition-colors hover:border-ink/20 hover:text-ink',
+            effectiveCollapsed && 'justify-center px-0'
+          )}
+          title={effectiveCollapsed ? 'Search or jump to… (⌘K)' : undefined}
+        >
+          <Search size={14} className="shrink-0" />
+          {!effectiveCollapsed && (
+            <>
+              <span className="flex-1 truncate">Search or jump to…</span>
+              <kbd className="kbd">⌘K</kbd>
+            </>
+          )}
+        </button>
+      </div>
+
       {/* Navigation Groups */}
-      <nav data-tour="sidebar-nav" className="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
+      <nav data-tour="sidebar-nav" className="flex-1 px-3 py-2 space-y-5 overflow-y-auto">
         {navigationGroups.map((group) => (
           <div key={group.id}>
             {!effectiveCollapsed && group.label && (
-              <div className="px-3 mb-2">
-                <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  {group.label}
-                </span>
+              <div className="px-2.5 mb-1.5">
+                <span className="type-eyebrow text-[10.5px]">{group.label}</span>
               </div>
             )}
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = iconMap[item.icon];
                 const isActive = activeItem === item.id;
@@ -174,29 +194,27 @@ const Sidebar = ({
                   <button
                     key={item.id}
                     onClick={() => handleNavigate(item.href)}
+                    aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'w-full flex items-center px-3 py-2 rounded-lg transition-colors duration-150 text-left group',
+                      'w-full flex h-8 items-center px-2.5 rounded-lg transition-colors duration-150 text-left group',
+                      effectiveCollapsed && 'justify-center px-0',
                       isActive
-                        ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                        ? 'bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--line)),0_1px_2px_rgba(12,15,20,0.06)]'
+                        : 'text-ink/70 hover:bg-ink/[0.04] hover:text-ink'
                     )}
-                    title={effectiveCollapsed ? item.label : undefined}
+                    title={effectiveCollapsed ? item.label : item.shortcut ? `${item.label} · G then ${item.shortcut}` : undefined}
                   >
-                    <div className={cn(
-                      'flex-shrink-0 w-5 h-5 flex items-center justify-center',
-                      isActive ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'
+                    <span className={cn(
+                      'flex-shrink-0 w-4 h-4 flex items-center justify-center',
+                      isActive ? 'text-cobalt dark:text-cobalt-soft' : 'text-muted group-hover:text-ink'
                     )}>
-                      <Icon size={18} />
-                    </div>
-                    
+                      <Icon size={16} strokeWidth={isActive ? 2.25 : 2} />
+                    </span>
+
                     {!effectiveCollapsed && (
-                      <span className={cn('ml-3 text-sm font-medium', isActive && 'font-semibold')}>
+                      <span className={cn('ml-2.5 text-[13.5px]', isActive ? 'font-semibold' : 'font-medium')}>
                         {item.label}
                       </span>
-                    )}
-                    
-                    {isActive && !effectiveCollapsed && (
-                      <div className="ml-auto w-1 h-1 rounded-full bg-primary-600 dark:bg-primary-400" />
                     )}
                   </button>
                 );
@@ -216,18 +234,18 @@ const Sidebar = ({
       />
 
       {/* Theme Toggle */}
-      <div className="px-3 py-2 border-t border-gray-200 dark:border-gray-800 shrink-0">
+      <div className="px-3 py-2 border-t border-line shrink-0">
         <button
           onClick={handleThemeChange}
-          className="w-full flex items-center px-3 py-2 rounded-lg transition-colors duration-150 text-left group hover:bg-gray-100 dark:hover:bg-gray-800"
+          className="w-full flex h-8 items-center px-2.5 rounded-lg transition-colors duration-150 text-left group hover:bg-ink/[0.04]"
           title={effectiveCollapsed ? `${theme.charAt(0).toUpperCase() + theme.slice(1)} Mode` : undefined}
         >
-          <div className="flex-shrink-0 w-5 h-5 flex items-center justify-center text-gray-500 dark:text-gray-400">
-            {React.createElement(themeIcons[theme], { size: 18 })}
+          <div className="flex-shrink-0 w-4 h-4 flex items-center justify-center text-muted">
+            {React.createElement(themeIcons[theme], { size: 16 })}
           </div>
-          
+
           {!effectiveCollapsed && (
-            <span className="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span className="ml-2.5 text-[13.5px] font-medium text-ink/70">
               {theme.charAt(0).toUpperCase() + theme.slice(1)}
             </span>
           )}
@@ -236,10 +254,10 @@ const Sidebar = ({
 
       {/* Collapse button when collapsed - desktop only; mobile has its own close button */}
       {collapsed && !hideHeader && (
-        <div className="px-3 py-3 border-t border-gray-200 dark:border-gray-800">
+        <div className="px-3 py-3 border-t border-line">
           <button
             onClick={onToggle}
-            className="w-full flex items-center justify-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-500 dark:text-gray-400"
+            className="w-full flex items-center justify-center p-2 rounded-lg hover:bg-ink/[0.04] transition-colors text-muted"
             aria-label="Expand sidebar"
           >
             <ChevronRight size={18} />
@@ -257,7 +275,7 @@ const Sidebar = ({
         variants={sidebarVariants}
         animate={collapsed ? 'closed' : 'open'}
         className={cn(
-          'hidden lg:flex flex-col h-screen overflow-hidden bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800',
+          'hidden lg:flex flex-col h-screen overflow-hidden bg-paper border-r border-line',
           className
         )}
       >
@@ -267,7 +285,7 @@ const Sidebar = ({
       {/* Mobile Menu Button — align with Header row (header: pt safe-area + inner py-3) */}
       <button
         onClick={() => setIsMobileOpen(true)}
-        className="lg:hidden fixed z-50 h-10 w-10 min-w-[40px] min-h-[40px] p-0 flex items-center justify-center bg-white dark:bg-gray-900 rounded-lg shadow-md border border-gray-200 dark:border-gray-800 touch-manipulation"
+        className="lg:hidden fixed z-50 h-10 w-10 min-w-[40px] min-h-[40px] p-0 flex items-center justify-center bg-surface rounded-lg shadow-panel border border-line touch-manipulation"
         style={{
           top: 'calc(env(safe-area-inset-top) + 0.75rem)',
           left: 'max(1rem, env(safe-area-inset-left))',
@@ -298,10 +316,10 @@ const Sidebar = ({
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ type: 'tween', duration: 0.2, ease: 'easeOut' }}
-            className="lg:hidden fixed left-0 top-0 h-[100dvh] max-h-[100dvh] w-[min(18rem,85vw)] bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 shadow-xl z-50 flex flex-col"
+            className="lg:hidden fixed left-0 top-0 h-[100dvh] max-h-[100dvh] w-[min(18rem,85vw)] bg-paper border-r border-line shadow-float z-50 flex flex-col"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
           >
-            <div className="flex-shrink-0 flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-800">
+            <div className="flex-shrink-0 flex h-14 items-center justify-between px-4 border-b border-line">
               <div className="min-w-0">
                 <BrandLogo adaptive variant="lockup" markClassName="h-7 w-7" wordmarkClassName="text-lg" />
               </div>

@@ -3,18 +3,21 @@
  * Sections with more than one page show tabs (SECTION_TABS); old URLs redirect (LEGACY_REDIRECTS).
  */
 
+/** Window event that opens the ⌘K command palette from anywhere. */
+export const OPEN_COMMAND_PALETTE_EVENT = 'resolvemeq:open-command-palette';
+
 export const PRIMARY_NAV = [
-  { id: 'home', label: 'Home', href: '/', icon: 'Home' },
-  { id: 'requests', label: 'Requests', href: '/tickets', icon: 'Ticket' },
+  { id: 'home', label: 'Home', href: '/', icon: 'Home', shortcut: 'H' },
+  { id: 'requests', label: 'Requests', href: '/tickets', icon: 'Ticket', shortcut: 'R' },
   { id: 'support-queue', label: 'Support queue', href: '/escalation-queue', icon: 'AlertTriangle', staffOnly: true },
-  { id: 'automation', label: 'Automation', href: '/automation', icon: 'Zap' },
-  { id: 'proof', label: 'Proof', href: '/proof', icon: 'FileBarChart' },
-  { id: 'connect', label: 'Connect', href: '/connect', icon: 'Plug' },
-  { id: 'workspace', label: 'Workspace', href: '/workspace', icon: 'Users' },
+  { id: 'automation', label: 'Automation', href: '/automation', icon: 'Zap', shortcut: 'A' },
+  { id: 'proof', label: 'Proof', href: '/proof', icon: 'FileBarChart', shortcut: 'P' },
+  { id: 'connect', label: 'Connect', href: '/connect', icon: 'Plug', shortcut: 'C' },
+  { id: 'workspace', label: 'Workspace', href: '/workspace', icon: 'Users', shortcut: 'W' },
 ];
 
 export const SECONDARY_NAV = [
-  { id: 'knowledge-base', label: 'Knowledge base', href: '/knowledge-base', icon: 'BookOpen' },
+  { id: 'knowledge-base', label: 'Knowledge base', href: '/knowledge-base', icon: 'BookOpen', shortcut: 'K' },
 ];
 
 /** Section title shown above the tabs. */
@@ -127,4 +130,30 @@ export function activeSectionTab(section, pathname) {
 export function legacyRedirect(pathname, search = '', hash = '') {
   const target = LEGACY_REDIRECTS[trimPath(pathname)];
   return target ? `${target}${search || ''}${hash || ''}` : null;
+}
+
+/** "G then <key>" navigation, Linear style. Keys are single letters from PRIMARY_NAV / SECONDARY_NAV. */
+export function shortcutTarget(key, { staff = false } = {}) {
+  const k = String(key || '').toUpperCase();
+  const item = [...PRIMARY_NAV, ...SECONDARY_NAV].find(
+    (i) => i.shortcut === k && (!i.staffOnly || staff)
+  );
+  return item ? item.href : null;
+}
+
+/** Entries for the command palette: every page and section tab, with a group label. */
+export function commandEntries({ staff = false } = {}) {
+  const pages = [...PRIMARY_NAV, ...SECONDARY_NAV]
+    .filter((i) => !i.staffOnly || staff)
+    .map((i) => ({ id: `nav:${i.id}`, group: 'Go to', label: i.label, href: i.href, shortcut: i.shortcut }));
+  const tabs = Object.entries(SECTION_TABS).flatMap(([section, list]) =>
+    list.map((t) => ({
+      id: `tab:${section}:${t.id}`,
+      group: 'Go to',
+      label: `${SECTION_TITLES[section]} → ${t.label}`,
+      href: t.href,
+      hint: t.description,
+    }))
+  );
+  return [...pages, ...tabs];
 }

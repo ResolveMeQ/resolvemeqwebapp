@@ -66,10 +66,10 @@ function StepStatusIcon({ step }) {
     return <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />;
   }
   if (step.status === 'skipped') {
-    return <SkipForward className="w-4 h-4 text-gray-400 dark:text-gray-500" />;
+    return <SkipForward className="w-4 h-4 text-muted/80" />;
   }
   if (step.status === 'active') {
-    return <Clock className="w-4 h-4 text-primary-600 dark:text-primary-400" />;
+    return <Clock className="w-4 h-4 text-cobalt dark:text-cobalt-soft" />;
   }
   return <Circle className="w-4 h-4 text-gray-300 dark:text-gray-600" />;
 };
@@ -98,15 +98,15 @@ function WorkflowProgressStepper({ steps }) {
                 className={cn(
                   'w-3 h-3 rounded-full border-2 transition-colors',
                   isDone && 'bg-green-500 border-green-500',
-                  isSkipped && 'bg-gray-300 dark:bg-gray-600 border-gray-300 dark:border-gray-600',
+                  isSkipped && 'bg-gray-300 dark:bg-gray-600 border-line',
                   isActive && 'bg-primary-500 border-primary-500 ring-4 ring-primary-500/20',
-                  !isDone && !isSkipped && !isActive && 'bg-transparent border-gray-300 dark:border-gray-600'
+                  !isDone && !isSkipped && !isActive && 'bg-transparent border-line'
                 )}
               />
               <span
                 className={cn(
                   'mt-1 text-[10px] tabular-nums hidden sm:block max-w-[3rem] truncate text-center',
-                  isActive ? 'text-primary-600 dark:text-primary-400 font-medium' : 'text-gray-400 dark:text-gray-500'
+                  isActive ? 'text-cobalt dark:text-cobalt-soft font-medium' : 'text-muted/80'
                 )}
               >
                 {idx + 1}
@@ -181,9 +181,9 @@ function StepAssistantPanel({ workflowId, step, disabled, onAccepted }) {
       {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
       {data && (
         <>
-          <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{data.summary}</p>
+          <p className="text-xs text-ink leading-relaxed whitespace-pre-wrap">{data.summary}</p>
           {data.actions?.length > 0 && (
-            <ul className="text-xs text-gray-600 dark:text-gray-400 list-disc pl-4 space-y-0.5">
+            <ul className="text-xs text-muted list-disc pl-4 space-y-0.5">
               {data.actions.map((action) => (
                 <li key={action}>{action}</li>
               ))}
@@ -195,7 +195,7 @@ function StepAssistantPanel({ workflowId, step, disabled, onAccepted }) {
                 <Link
                   key={kb.kb_id || kb.title}
                   to={`/knowledge-base?kb=${encodeURIComponent(kb.kb_id)}`}
-                  className="inline-flex items-center gap-1 text-[10px] text-primary-600 dark:text-primary-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-[10px] text-cobalt dark:text-cobalt-soft hover:underline"
                 >
                   <BookOpen className="w-3 h-3" />
                   {kb.title}
@@ -236,7 +236,7 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
         'flex items-start gap-3 p-3 rounded-lg border',
         isActive
           ? 'border-2 border-primary-300 dark:border-primary-700 bg-primary-50/60 dark:bg-primary-950/30 shadow-sm'
-          : 'border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/30',
+          : 'border-line bg-paper/30',
         (isDone || isSkipped) && 'opacity-80'
       )}
     >
@@ -248,10 +248,10 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
           className={cn(
             'text-sm font-medium',
             isDone || isSkipped
-              ? 'text-gray-500 dark:text-gray-500 line-through'
+              ? 'text-muted line-through'
               : isActive
-                ? 'text-gray-900 dark:text-white'
-                : 'text-gray-700 dark:text-gray-200'
+                ? 'text-ink'
+                : 'text-ink'
           )}
         >
           {step.title}
@@ -278,10 +278,10 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
           </Badge>
         )}
         {step.description && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">{step.description}</p>
+          <p className="text-xs text-muted mt-0.5 leading-relaxed">{step.description}</p>
         )}
         {roleLabel && (
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{roleLabel}</p>
+          <p className="text-xs text-muted/80 mt-0.5">{roleLabel}</p>
         )}
         {step.kb_articles?.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-1.5">
@@ -289,7 +289,7 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
               <Link
                 key={kb.kb_id}
                 to={`/knowledge-base?kb=${encodeURIComponent(kb.kb_id)}`}
-                className="inline-flex items-center gap-1 text-[10px] text-primary-600 dark:text-primary-400 hover:underline"
+                className="inline-flex items-center gap-1 text-[10px] text-cobalt dark:text-cobalt-soft hover:underline"
               >
                 <BookOpen className="w-3 h-3" />
                 {kb.title}
@@ -308,7 +308,7 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
         )}
         {step.due_at && !isDone && !isSkipped && (
           <div className="flex flex-wrap items-center gap-2 mt-1.5">
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-muted">
               Due {formatDue(step.due_at)}
             </p>
             {step.is_overdue && (
@@ -356,7 +356,7 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
           />
         )}
         {isDone && (
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+          <p className="text-xs text-muted/80 mt-1">
             {step.claimed_by ? `Completed by ${step.claimed_by.name}` : 'Completed automatically'}
           </p>
         )}
@@ -383,7 +383,7 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
             </>
           ) : !step.claimed_by ? (
             step.can_claim === false ? (
-              <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 px-2 py-1">
+              <span className="inline-flex items-center gap-1 text-xs text-muted px-2 py-1">
                 <Lock className="w-3.5 h-3.5" />
                 {step.assignee_role_label || 'Restricted'}
               </span>
@@ -485,12 +485,12 @@ const WorkflowChecklist = ({ workflow, onUpdate, variant = 'standalone' }) => {
     <div>
       {!embedded && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+          <p className="text-xs font-semibold text-muted uppercase tracking-wide">
             {workflow.template_name || 'Workflow'}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {workflow.due_at && workflow.status === 'in_progress' && (
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-muted">
                 SLA due {formatDue(workflow.due_at)}
               </span>
             )}
@@ -500,7 +500,7 @@ const WorkflowChecklist = ({ workflow, onUpdate, variant = 'standalone' }) => {
                 SLA breached
               </Badge>
             )}
-            <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
+            <span className="text-xs text-muted tabular-nums">
               {workflow.steps_done}/{workflow.steps_total} done
             </span>
           </div>
@@ -527,11 +527,11 @@ const WorkflowChecklist = ({ workflow, onUpdate, variant = 'standalone' }) => {
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200 mb-1">
             One-time temporary password
           </p>
-          <p className="text-xs text-gray-700 dark:text-gray-300 mb-1.5">
+          <p className="text-xs text-ink mb-1.5">
             For "{revealedSecret.title}" — shown once, not stored. Share it with the user securely.
           </p>
           <div className="flex items-center gap-2">
-            <code className="text-sm font-mono bg-white dark:bg-gray-900 border border-amber-300 dark:border-amber-800 rounded px-2 py-1">
+            <code className="text-sm font-mono bg-surface border border-amber-300 dark:border-amber-800 rounded px-2 py-1">
               {revealedSecret.password}
             </code>
             <Button variant="ghost" size="sm" onClick={() => setRevealedSecret(null)}>

@@ -68,7 +68,7 @@ export function getTicketNextStep(ticket) {
     }
     const eta = formatEta(ticket.sla_due_at);
     return {
-      title: 'In review',
+      title: 'Waiting on a person',
       body: eta
         ? `A support specialist will review this, typically ${eta}. You can add more details below while you wait — it helps us move faster.`
         : 'A support specialist will review this. You can add more details below while you wait — it helps us move faster.',

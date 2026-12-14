@@ -8,8 +8,7 @@ import {
   Lock
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
-import AuthThemeToggle from '../../components/auth/AuthThemeToggle';
-import BrandLogo from '../../components/brand/BrandLogo';
+import AuthLayout from '../../components/auth/AuthLayout';
 import { api } from '../../services/api';
 
 /**
@@ -50,10 +49,9 @@ const ForgotPassword = ({ onNavigateToLogin }) => {
 
   if (success) {
     return (
-      <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-        <AuthThemeToggle />
-        <div className="w-full max-w-md">
-          <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8 text-center">
+      <AuthLayout>
+        <div className="w-full">
+          <div className="text-center">
             <div className="w-16 h-16 bg-green-50 dark:bg-green-900/20 rounded-lg flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
@@ -91,26 +89,22 @@ const ForgotPassword = ({ onNavigateToLogin }) => {
             </div>
           </div>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-      <AuthThemeToggle />
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex justify-center mb-6">
-            <BrandLogo adaptive variant="lockup" className="h-10" markClassName="h-10 w-10" wordmarkClassName="text-2xl" />
-          </div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Forgot password?</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">No worries, we'll send you reset instructions</p>
+    <AuthLayout>
+      <div className="w-full">
+        <div className="mb-8">
+          <h1 className="type-auth-title">Forgot password?</h1>
+          <p className="mt-2 text-[15px] text-muted">No worries, we'll send you reset instructions</p>
         </div>
 
-        <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8">
+        <div>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="email" className="block text-[13px] font-medium text-ink mb-1.5">
                 Email
               </label>
               <div className="relative">
@@ -125,7 +119,7 @@ const ForgotPassword = ({ onNavigateToLogin }) => {
                     setEmail(e.target.value);
                     if (error) setError('');
                   }}
-                  className="input-enterprise pl-10"
+                  className="input-enterprise h-11 pl-10"
                   placeholder="you@company.com"
                 />
               </div>
@@ -182,7 +176,7 @@ const ForgotPassword = ({ onNavigateToLogin }) => {
           </p>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

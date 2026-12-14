@@ -111,6 +111,42 @@
     --color-secondary-950: #020617;
   }
 
+  /* Ink & Cobalt semantic tokens as RGB channels, shared with the marketing site. */
+  :root {
+    --paper: 244 245 247;
+    --surface: 255 255 255;
+    --surface-raised: 255 255 255;
+    --surface-dark: 12 15 20;
+    --ink: 12 15 20;
+    --muted: 90 101 115;
+    --line: 223 227 234;
+  }
+
+  .dark {
+    --paper: 12 15 20;
+    --surface: 21 25 32;
+    --surface-raised: 27 32 41;
+    --surface-dark: 7 9 12;
+    --ink: 244 245 247;
+    --muted: 157 167 181;
+    --line: 39 45 56;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: rgb(31 75 255);
+  }
+
+  ::selection {
+    background: #c9d4ff;
+    color: #0c0f14;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1F4BFF;
+    outline-offset: 2px;
+  }
+
   .brand-auth-shell {
     background: #F4F5F7;
   }
@@ -120,9 +156,9 @@
   }
 
   body {
-    @apply bg-gray-50 text-gray-950 dark:bg-gray-950 dark:text-gray-100 font-sans antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
-    letter-spacing: -0.011em;
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "kern" 1, "liga" 1, "ss01" 1;
+    letter-spacing: -0.006em;
   }
 
   /* Avoid horizontal scroll from full-bleed mobile sections (e.g. global search) */
@@ -138,6 +174,51 @@
 }
 
 @layer components {
+  /* Type scale (matches the marketing site). */
+  .type-eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted;
+  }
+
+  .type-title {
+    @apply font-display font-semibold text-ink;
+    font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .type-auth-title {
+    @apply font-display font-semibold text-ink;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .type-metric {
+    @apply font-display font-semibold tabular-nums text-ink;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .panel {
+    @apply rounded-xl border border-line bg-surface shadow-panel;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-[20px] items-center justify-center rounded border border-line bg-surface px-1 font-mono text-[10.5px] font-medium text-muted;
+  }
+
+  .dot {
+    @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full;
+  }
+
+  /* Faint engineering grid used behind auth and hero surfaces. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(var(--line) / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--line) / 0.6) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
   /* Enterprise Button Components */
   .btn-primary {
     @apply bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-medium px-4 py-2 rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
@@ -179,12 +260,12 @@
   
   /* Enterprise Input */
   .input-enterprise {
-    @apply w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+    @apply w-full min-h-[40px] px-3 py-2 border border-line rounded-lg bg-surface text-ink placeholder:text-muted/70 transition-colors duration-150 focus:outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/25;
   }
   
   /* Enterprise Card */
   .card-enterprise {
-    @apply bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-sm;
+    @apply bg-surface border border-line rounded-xl shadow-panel;
   }
 
   /* Hide scrollbar but keep scroll behavior */

@@ -66,7 +66,7 @@ const ResolutionFeedback = ({ ticketId, onFeedbackSubmitted, feedbackAlreadySubm
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-6 dark:bg-gray-800 dark:border-gray-700">
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+      <h3 className="text-lg font-semibold text-ink mb-4">
         How did we do?
       </h3>
 
@@ -83,7 +83,7 @@ const ResolutionFeedback = ({ ticketId, onFeedbackSubmitted, feedbackAlreadySubm
         )}
         {/* Resolution confirmation */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label className="block text-sm font-medium text-ink mb-2">
             Was your issue resolved?
           </label>
           <div className="flex flex-wrap justify-center gap-2">
@@ -116,7 +116,7 @@ const ResolutionFeedback = ({ ticketId, onFeedbackSubmitted, feedbackAlreadySubm
 
         {/* Satisfaction rating */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <label className="block text-sm font-medium text-ink mb-3">
             Rate your experience (1-5 stars)
           </label>
           <div className="flex space-x-2">
@@ -138,7 +138,7 @@ const ResolutionFeedback = ({ ticketId, onFeedbackSubmitted, feedbackAlreadySubm
             ))}
           </div>
           {satisfaction > 0 && (
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+            <p className="text-sm text-muted mt-2">
               {satisfaction === 1 && 'Poor - Not satisfied'}
               {satisfaction === 2 && 'Fair - Below expectations'}
               {satisfaction === 3 && 'Good - Met expectations'}
@@ -150,7 +150,7 @@ const ResolutionFeedback = ({ ticketId, onFeedbackSubmitted, feedbackAlreadySubm
 
         {/* Additional feedback */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label className="block text-sm font-medium text-ink mb-2">
             Additional feedback (optional)
           </label>
           <textarea

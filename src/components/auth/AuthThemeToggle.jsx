@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { THEME_MODES } from '../../constants';
 import { applyThemeToDocument, getLocalTheme, normalizeTheme, setLocalTheme } from '../../utils/theme';
+import { cn } from '../../utils/cn';
 
 const THEME_CYCLE = {
   [THEME_MODES.LIGHT]: THEME_MODES.DARK,
@@ -17,8 +18,9 @@ const THEME_ICONS = {
 
 /**
  * Theme toggle for auth pages (no app Layout / sidebar).
+ * `inline` places it in the page flow (AuthLayout header) instead of fixed to the corner.
  */
-const AuthThemeToggle = () => {
+const AuthThemeToggle = ({ inline = false }) => {
   const [theme, setTheme] = useState(() => getLocalTheme());
 
   const handleToggle = () => {
@@ -36,11 +38,14 @@ const AuthThemeToggle = () => {
     <button
       type="button"
       onClick={handleToggle}
-      className="fixed top-4 right-4 z-50 inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-900/90 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 shadow-sm backdrop-blur hover:bg-gray-50 dark:hover:bg-gray-800"
+      className={cn(
+        'inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-muted transition-colors hover:text-ink hover:border-ink/25',
+        !inline && 'fixed top-4 right-4 z-50 shadow-panel'
+      )}
       aria-label={`Switch theme (${label})`}
       title={`Theme: ${label}. Click to change.`}
     >
-      <Icon className="h-4 w-4" />
+      <Icon className="h-3.5 w-3.5" />
       <span className="hidden sm:inline capitalize">{label}</span>
     </button>
   );

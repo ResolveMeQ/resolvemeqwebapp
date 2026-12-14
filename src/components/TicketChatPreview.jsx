@@ -66,9 +66,9 @@ const TicketChatPreview = ({ ticketId, ticket, refreshKey = 0, onOpenChat }) => 
   if (!showPanel) return null;
 
   return (
-    <div className="pt-6 border-t border-gray-200 dark:border-gray-800">
+    <div>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide flex items-center gap-1.5">
+        <p className="type-eyebrow flex items-center gap-1.5">
           <MessageCircle className="w-3.5 h-3.5" />
           Conversation
         </p>
@@ -78,20 +78,20 @@ const TicketChatPreview = ({ ticketId, ticket, refreshKey = 0, onOpenChat }) => 
           </Button>
         )}
       </div>
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+      <p className="mb-3 text-[13px] text-muted">
         {ticket?.is_internal_request
           ? 'Messages with your teammate about this ticket. Open AI Chat to read the full thread or reply.'
           : 'Messages with the person who reported this ticket. Open AI Chat to read the full thread or reply.'}
       </p>
 
       {loading && messages.length === 0 ? (
-        <div className="h-16 rounded-lg bg-gray-100 dark:bg-gray-900 animate-pulse" />
+        <div className="h-16 rounded-lg bg-ink/[0.05] animate-pulse" />
       ) : error ? (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       ) : messages.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-muted">
           No messages yet. Open AI Chat to continue this thread.
         </p>
       ) : (
@@ -109,14 +109,14 @@ const TicketChatPreview = ({ ticketId, ticket, refreshKey = 0, onOpenChat }) => 
                     ? 'border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/70 dark:bg-emerald-900/10'
                     : isUser
                       ? 'border-primary-200 dark:border-primary-800/40 bg-primary-50/50 dark:bg-primary-900/10 ml-6'
-                      : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900/40'
+                      : 'border-line bg-surface/40'
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide mb-1 text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide mb-1 text-muted">
                   {isAgent ? (
                     <UserCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                   ) : isAi ? (
-                    <Sparkles className="w-3 h-3 text-primary-600 dark:text-primary-400" />
+                    <Sparkles className="w-3 h-3 text-cobalt dark:text-cobalt-soft" />
                   ) : null}
                   <span>
                     {isAgent
@@ -126,12 +126,12 @@ const TicketChatPreview = ({ ticketId, ticket, refreshKey = 0, onOpenChat }) => 
                         : 'Requester'}
                   </span>
                   {msg.created_at && (
-                    <span className="font-normal normal-case text-gray-400 dark:text-gray-500 ml-auto">
+                    <span className="font-normal normal-case text-muted/80 ml-auto">
                       {formatWhen(msg.created_at)}
                     </span>
                   )}
                 </div>
-                <p className="text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
+                <p className="text-ink whitespace-pre-wrap leading-relaxed">
                   {msg.text}
                 </p>
               </div>

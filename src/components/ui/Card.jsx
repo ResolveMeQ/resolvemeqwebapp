@@ -17,15 +17,15 @@ const Card = React.forwardRef(({
   className,
   ...rest
 }, ref) => {
-  const baseClasses = 'rounded-lg transition-shadow duration-150';
-  
+  const baseClasses = 'rounded-xl transition-[box-shadow,border-color] duration-150';
+
   const variants = {
-    default: 'bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm',
-    elevated: 'bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-md',
-    interactive: 'bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md cursor-pointer',
+    default: 'bg-surface border border-line',
+    elevated: 'bg-surface border border-line shadow-panel',
+    interactive: 'bg-surface border border-line hover:border-ink/20 hover:shadow-panel cursor-pointer',
   };
-  
-  const hoverClasses = hover ? 'hover:shadow-md' : '';
+
+  const hoverClasses = hover ? 'hover:border-ink/20 hover:shadow-panel' : '';
   
   return (
     <div
