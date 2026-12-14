@@ -51,7 +51,7 @@ const MemberRowActions = ({ member, isOwner, showMemberActions, onAssignRoles, o
           variant="outline"
           size="sm"
           onClick={() => onAssignRoles(member)}
-          className="justify-center border-primary-300 dark:border-primary-600 bg-primary-50 dark:bg-primary-950/40 text-primary-800 dark:text-primary-200 hover:bg-primary-100 dark:hover:bg-primary-900/50 font-medium shadow-sm"
+          className="justify-center border-cobalt/30 dark:border-cobalt/40 bg-cobalt/[0.06] dark:bg-cobalt/10 text-cobalt dark:text-cobalt-soft hover:bg-cobalt/10 dark:hover:bg-cobalt/15 font-medium shadow-sm"
           title="Assign workspace permissions (playbooks, integrations, members, etc.)"
         >
           <Shield className="w-3.5 h-3.5 mr-1.5 shrink-0" />
@@ -581,7 +581,7 @@ const Teams = () => {
     );
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {toastNode}
       <ConfirmModal
         open={!!confirmModal}
@@ -595,8 +595,8 @@ const Teams = () => {
       />
 
       {activeTeamContext && (
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          Working in <strong className="text-gray-900 dark:text-white">{activeTeamContext.name}</strong>. Switch workspaces in the sidebar; usage counts against that workspace’s plan.
+        <p className="text-sm text-muted">
+          Working in <strong className="text-ink">{activeTeamContext.name}</strong>. Switch workspaces in the sidebar; usage counts against that workspace’s plan.
         </p>
       )}
 
@@ -607,17 +607,17 @@ const Teams = () => {
       )}
 
       {invitations.length > 0 && (
-        <Card className="p-4 border-l-4 border-l-blue-500 dark:border-l-blue-600">
+        <Card className="p-4 border-l-2 border-l-cobalt">
           <div className="flex items-center gap-2 mb-3">
             <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Team invitations</h2>
+            <h2 className="text-sm font-semibold text-ink">Team invitations</h2>
           </div>
           <ul className="space-y-2">
             {invitations.map((inv) => (
-              <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-2 px-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700">
+              <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-2 px-3 rounded-lg bg-paper border border-gray-100 dark:border-gray-700">
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white">{inv.team_name}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">From {inv.invited_by_name || inv.invited_by_email}</p>
+                  <p className="font-medium text-ink">{inv.team_name}</p>
+                  <p className="text-xs text-muted">From {inv.invited_by_name || inv.invited_by_email}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button variant="primary" size="sm" onClick={() => handleAcceptInvitation(inv.id)} loading={acceptLoadingId === inv.id} disabled={acceptLoadingId !== null || declineLoadingId !== null}>Accept</Button>
@@ -630,11 +630,11 @@ const Teams = () => {
       )}
 
       {mspStatus?.enabled && mspDashboard && (
-        <Card className="p-5 border border-primary-200 dark:border-primary-900/50 bg-primary-50/40 dark:bg-primary-950/20">
+        <Card className="p-5 border border-cobalt/30 dark:border-cobalt/40 bg-cobalt/[0.06] dark:bg-cobalt/10">
           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-sm font-semibold text-primary-900 dark:text-primary-200">MSP clients</h2>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+              <h2 className="text-sm font-semibold text-cobalt dark:text-cobalt-soft">MSP clients</h2>
+              <p className="text-xs text-muted mt-0.5">
                 Hub: {mspDashboard.msp_team?.name}. Each client has its own tickets, connectors, and templates. Open a client to work in that workspace.
               </p>
             </div>
@@ -656,7 +656,7 @@ const Teams = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs uppercase text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+                  <tr className="text-left text-xs uppercase text-muted border-b border-line">
                     <th className="py-2 pr-3">Client</th>
                     <th className="py-2 pr-3">Tickets (period)</th>
                     <th className="py-2 pr-3">Open</th>
@@ -667,8 +667,8 @@ const Teams = () => {
                 </thead>
                 <tbody>
                   {mspDashboard.clients.map((c) => (
-                    <tr key={c.id} className="border-b border-gray-100 dark:border-gray-800">
-                      <td className="py-2 pr-3 font-medium text-gray-900 dark:text-white">{c.name}</td>
+                    <tr key={c.id} className="border-b border-line">
+                      <td className="py-2 pr-3 font-medium text-ink">{c.name}</td>
                       <td className="py-2 pr-3 tabular-nums">{c.usage?.tickets_created_period ?? 0}</td>
                       <td className="py-2 pr-3 tabular-nums">{c.usage?.tickets_open ?? 0}</td>
                       <td className="py-2 pr-3 tabular-nums">{c.usage?.workflows_started_period ?? 0}</td>
@@ -684,14 +684,14 @@ const Teams = () => {
               </table>
             </div>
           ) : (
-            <p className="text-sm text-gray-600 dark:text-gray-400">No client workspaces yet. Add your first client above.</p>
+            <p className="text-sm text-muted">No client workspaces yet. Add your first client above.</p>
           )}
         </Card>
       )}
 
       {!mspStatus?.enabled && teams.some((t) => t.is_owner && t.team_kind !== 'msp_client') && (
-        <Card className="p-4 border border-gray-200 dark:border-gray-700">
-          <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+        <Card className="p-4 border border-line">
+          <p className="text-sm text-ink mb-2">
             Manage multiple customer workspaces as an MSP? Enable MSP mode on one of your owned teams.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -715,13 +715,13 @@ const Teams = () => {
           Create team
         </Button>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted/80" />
           <input
             type="text"
             placeholder="Search teams..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-800 w-56 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="pl-9 pr-4 py-2 border border-line rounded-lg text-sm bg-surface w-56 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
       </div>
@@ -734,49 +734,49 @@ const Teams = () => {
           exit={{ opacity: 0, height: 0 }}
           className="mb-6"
         >
-          <Card className="p-6 border border-primary-200 dark:border-primary-800">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Create new team</h2>
+          <Card className="p-6 border border-cobalt/30 dark:border-cobalt/40">
+            <h2 className="text-xl font-semibold text-ink mb-4">Create new team</h2>
             <form onSubmit={handleSubmitForm} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Team name *</label>
+                  <label className="block text-sm font-medium text-ink mb-1">Team name *</label>
                   <input
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2 border border-line rounded-lg bg-white dark:bg-gray-700 text-ink focus:ring-2 focus:ring-blue-500"
                     placeholder="e.g. Support Team"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+                  <label className="block text-sm font-medium text-ink mb-1">Department</label>
                   <input
                     type="text"
                     value={formData.department}
                     onChange={(e) => setFormData(prev => ({ ...prev, department: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2 border border-line rounded-lg bg-white dark:bg-gray-700 text-ink focus:ring-2 focus:ring-blue-500"
                     placeholder="e.g. IT Support"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                <label className="block text-sm font-medium text-ink mb-1">Description</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-line rounded-lg bg-white dark:bg-gray-700 text-ink focus:ring-2 focus:ring-blue-500"
                   placeholder="Brief description of the team"
                   rows={2}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location</label>
+                <label className="block text-sm font-medium text-ink mb-1">Location</label>
                 <input
                   type="text"
                   value={formData.location}
                   onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 max-w-xs"
+                  className="input-enterprise max-w-xs"
                   placeholder="e.g. New York"
                 />
               </div>
@@ -804,12 +804,12 @@ const Teams = () => {
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-muted shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-gray-900 dark:text-white truncate">{team.name}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{team.department || '—'}</p>
+                  <h3 className="font-semibold text-ink truncate">{team.name}</h3>
+                  <p className="text-sm text-muted truncate">{team.department || '—'}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -819,13 +819,13 @@ const Teams = () => {
                 {getStatusBadge(team.status)}
               </div>
             </div>
-            <div className="mt-3 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+            <div className="mt-3 flex items-center gap-4 text-sm text-muted">
               <span className="flex items-center gap-1">
                 <Users className="w-3.5 h-3.5" />
                 {team.totalMembers ?? 0} members
               </span>
             </div>
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{team.description || 'No description'}</p>
+            <p className="mt-2 text-sm text-muted line-clamp-2">{team.description || 'No description'}</p>
           </Card>
         ))}
       </div>
@@ -844,7 +844,7 @@ const Teams = () => {
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{selectedTeam.name}</h2>
+                    <h2 className="text-xl font-semibold text-ink">{selectedTeam.name}</h2>
                     {selectedTeam.is_owner && (
                       <span className="text-xs font-medium px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">Owner</span>
                     )}
@@ -853,13 +853,13 @@ const Teams = () => {
                     )}
                     {getStatusBadge(selectedTeam.status)}
                   </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{selectedTeam.department || '—'} {selectedTeam.location ? ` · ${selectedTeam.location}` : ''}</p>
+                  <p className="text-sm text-muted mt-0.5">{selectedTeam.department || '—'} {selectedTeam.location ? ` · ${selectedTeam.location}` : ''}</p>
                 </div>
                 {isDesktop && (
                   <button
                     type="button"
                     onClick={closePanel}
-                    className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-300 shrink-0"
+                    className="p-2 rounded-lg text-muted hover:bg-ink/[0.05] hover:text-gray-700 dark:hover:text-gray-300 shrink-0"
                     aria-label="Close"
                   >
                     <X className="w-5 h-5" />
@@ -870,42 +870,42 @@ const Teams = () => {
               {panelMode === 'edit' ? (
                 <form onSubmit={handleSubmitForm} className="space-y-4 max-w-xl">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Team name *</label>
+                    <label className="block text-sm font-medium text-ink mb-1">Team name *</label>
                     <input
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                      className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                       placeholder="e.g. Support Team"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                    <label className="block text-sm font-medium text-ink mb-1">Description</label>
                     <textarea
                       value={formData.description}
                       onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                      className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                       rows={2}
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+                      <label className="block text-sm font-medium text-ink mb-1">Department</label>
                       <input
                         type="text"
                         value={formData.department}
                         onChange={(e) => setFormData(prev => ({ ...prev, department: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                        className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location</label>
+                      <label className="block text-sm font-medium text-ink mb-1">Location</label>
                       <input
                         type="text"
                         value={formData.location}
                         onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                        className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                       />
                     </div>
                   </div>
@@ -917,17 +917,17 @@ const Teams = () => {
               ) : (
                 <>
                   {selectedTeam.description && (
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">{selectedTeam.description}</p>
+                    <p className="text-sm text-muted mb-6">{selectedTeam.description}</p>
                   )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
                         <Users className="w-4 h-4" />
                         Members ({(selectedTeam.members_details || selectedTeam.members || []).length})
                       </h3>
                       {selectedTeam.is_owner && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 rounded-lg border border-primary-200/80 dark:border-primary-900/50 bg-primary-50/50 dark:bg-primary-950/20 px-3 py-2">
-                          Use <span className="font-medium text-primary-800 dark:text-primary-200">Assign roles</span> on each member to grant access to playbooks, integrations, and more. Workflow step roles (IT/HR) are set under <span className="font-medium">Users</span>.
+                        <p className="text-xs text-muted mb-3 rounded-lg border border-cobalt/30 dark:border-cobalt/40 bg-cobalt/[0.06] dark:bg-cobalt/10 px-3 py-2">
+                          Use <span className="font-medium text-cobalt dark:text-cobalt-soft">Assign roles</span> on each member to grant access to playbooks, integrations, and more. Workflow step roles (IT/HR) are set under <span className="font-medium">Users</span>.
                         </p>
                       )}
                       <ul className="space-y-2">
@@ -935,14 +935,14 @@ const Teams = () => {
                           const isOwnerMember = member?.id && String(member.id) === String(selectedTeam.owner);
                           const showMemberActions = canManageMembers(selectedTeam) && member?.id && !isOwnerMember;
                           return (
-                          <li key={member?.id ?? member?.email} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3 px-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                          <li key={member?.id ?? member?.email} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3 px-3 rounded-lg border border-line bg-paper">
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-medium text-gray-600 dark:text-gray-300 shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-medium text-muted shrink-0">
                                 {(member?.name || member?.email || '?').toString().split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                               </div>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <p className="font-medium text-gray-900 dark:text-white truncate">{member?.name || member?.email || 'Member'}</p>
+                                  <p className="font-medium text-ink truncate">{member?.name || member?.email || 'Member'}</p>
                                   {isOwnerMember && <Badge variant="primary" size="sm">Owner</Badge>}
                                   {!isOwnerMember && !memberHasDelegatedPermissions(member) && selectedTeam.is_owner && (
                                     <Badge variant="default" size="sm">Member</Badge>
@@ -951,7 +951,7 @@ const Teams = () => {
                                     <Badge key={label} variant="secondary" size="sm">{label}</Badge>
                                   ))}
                                 </div>
-                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{member?.email}</p>
+                                <p className="text-xs text-muted truncate">{member?.email}</p>
                               </div>
                             </div>
                             <MemberRowActions
@@ -965,14 +965,14 @@ const Teams = () => {
                           );
                         })}
                         {((selectedTeam.members_details || selectedTeam.members || []).length === 0) && (
-                          <p className="text-sm text-gray-500 dark:text-gray-400 py-2">No members yet.</p>
+                          <p className="text-sm text-muted py-2">No members yet.</p>
                         )}
                       </ul>
                     </div>
                     <div>
                       {canManageMembers(selectedTeam) && (
                         <>
-                          <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                          <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
                             <UserPlus className="w-4 h-4" />
                             Invite by email
                           </h3>
@@ -988,28 +988,28 @@ const Teams = () => {
                               value={inviteEmail[selectedTeam.id] || ''}
                               onChange={(e) => setInviteEmail(prev => ({ ...prev, [selectedTeam.id]: e.target.value }))}
                               placeholder="colleague@example.com"
-                              className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                              className="flex-1 min-w-0 px-3 py-2 text-sm border border-line rounded-lg bg-surface"
                             />
                             <Button type="submit" variant="primary" size="sm" disabled={invitingTeamId === selectedTeam.id} loading={invitingTeamId === selectedTeam.id}>
                               Send invite
                             </Button>
                           </form>
                           <div className="mb-4">
-                            <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
+                            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
                               Pending invitations
                             </h4>
                             {sentInvitations.length === 0 ? (
-                              <p className="text-sm text-gray-500 dark:text-gray-400 py-1">No pending invites. People you invite appear here until they accept or you remove the invite.</p>
+                              <p className="text-sm text-muted py-1">No pending invites. People you invite appear here until they accept or you remove the invite.</p>
                             ) : (
                               <ul className="space-y-2">
                                 {sentInvitations.map((row) => (
                                   <li
                                     key={row.id}
-                                    className="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700"
+                                    className="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-lg bg-paper border border-gray-100 dark:border-gray-700"
                                   >
                                     <div className="min-w-0">
-                                      <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{row.email}</p>
-                                      <p className="text-xs text-gray-500 dark:text-gray-400">Invited {row.created_at ? new Date(row.created_at).toLocaleString() : '—'}</p>
+                                      <p className="text-sm font-medium text-ink truncate">{row.email}</p>
+                                      <p className="text-xs text-muted">Invited {row.created_at ? new Date(row.created_at).toLocaleString() : '—'}</p>
                                     </div>
                                     <div className="flex gap-1.5 shrink-0">
                                       <Button
@@ -1042,7 +1042,7 @@ const Teams = () => {
                           </div>
                         </>
                       )}
-                      <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-line">
                         {selectedTeam.is_owner && (
                           <>
                             <Button variant="outline" size="sm" onClick={() => openTeamPanel(selectedTeam, 'edit')}>
@@ -1081,7 +1081,7 @@ const Teams = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[60] bg-black/45 dark:bg-black/60"
+                className="fixed inset-0 z-[60] bg-ink/30 backdrop-blur-[2px] dark:bg-black/60"
                 onClick={closePanel}
                 aria-hidden
               />
@@ -1091,28 +1091,28 @@ const Teams = () => {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
-                className="fixed top-0 right-0 z-[70] flex h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] sm:max-w-xl flex-col overflow-hidden border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-2xl"
+                className="fixed top-0 right-0 z-[70] flex h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] sm:max-w-xl flex-col overflow-hidden border-l border-line bg-surface shadow-2xl"
               >
-                <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
+                <div className="px-4 py-3 border-b border-line flex items-center justify-between shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
                   <div className="min-w-0 pr-2">
-                    <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Team details</h2>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{selectedTeam.name}</p>
+                    <h2 className="text-sm font-semibold text-ink">Team details</h2>
+                    <p className="text-xs text-muted truncate">{selectedTeam.name}</p>
                   </div>
                   <button
                     type="button"
                     onClick={closePanel}
-                    className="p-2 rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
+                    className="p-2 rounded-md text-muted hover:bg-ink/[0.05] min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
                     aria-label="Close"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
                 <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                  <Card className="p-4 sm:p-6 border border-gray-200 dark:border-gray-800 shadow-sm">
+                  <Card className="p-4 sm:p-6 border border-line shadow-sm">
                     <div className="flex items-start justify-between gap-4 mb-6">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{selectedTeam.name}</h2>
+                          <h2 className="text-xl font-semibold text-ink">{selectedTeam.name}</h2>
                           {selectedTeam.is_owner && (
                             <span className="text-xs font-medium px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
                               Owner
@@ -1125,7 +1125,7 @@ const Teams = () => {
                           )}
                           {getStatusBadge(selectedTeam.status)}
                         </div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                        <p className="text-sm text-muted mt-0.5">
                           {selectedTeam.department || '—'}
                           {selectedTeam.location ? ` · ${selectedTeam.location}` : ''}
                         </p>
@@ -1135,42 +1135,42 @@ const Teams = () => {
                     {panelMode === 'edit' ? (
                       <form onSubmit={handleSubmitForm} className="space-y-4 max-w-xl">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Team name *</label>
+                          <label className="block text-sm font-medium text-ink mb-1">Team name *</label>
                           <input
                             type="text"
                             value={formData.name}
                             onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                            className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                             placeholder="e.g. Support Team"
                             required
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                          <label className="block text-sm font-medium text-ink mb-1">Description</label>
                           <textarea
                             value={formData.description}
                             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                            className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                             rows={2}
                           />
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+                            <label className="block text-sm font-medium text-ink mb-1">Department</label>
                             <input
                               type="text"
                               value={formData.department}
                               onChange={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                              className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location</label>
+                            <label className="block text-sm font-medium text-ink mb-1">Location</label>
                             <input
                               type="text"
                               value={formData.location}
                               onChange={(e) => setFormData((prev) => ({ ...prev, location: e.target.value }))}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                              className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                             />
                           </div>
                         </div>
@@ -1186,11 +1186,11 @@ const Teams = () => {
                     ) : (
                       <>
                         {selectedTeam.description && (
-                          <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">{selectedTeam.description}</p>
+                          <p className="text-sm text-muted mb-6">{selectedTeam.description}</p>
                         )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                            <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
                               Members ({(selectedTeam.members_details || selectedTeam.members || []).length})
                             </h3>
@@ -1201,10 +1201,10 @@ const Teams = () => {
                                 return (
                                 <li
                                   key={member?.id ?? member?.email}
-                                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3 px-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50"
+                                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3 px-3 rounded-lg border border-line bg-paper"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-medium text-gray-600 dark:text-gray-300 shrink-0">
+                                    <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-medium text-muted shrink-0">
                                       {(member?.name || member?.email || '?')
                                         .toString()
                                         .split(' ')
@@ -1215,7 +1215,7 @@ const Teams = () => {
                                     </div>
                                     <div className="min-w-0">
                                       <div className="flex flex-wrap items-center gap-1.5">
-                                        <p className="font-medium text-gray-900 dark:text-white truncate">
+                                        <p className="font-medium text-ink truncate">
                                           {member?.name || member?.email || 'Member'}
                                         </p>
                                         {isOwnerMember && <Badge variant="primary" size="sm">Owner</Badge>}
@@ -1226,7 +1226,7 @@ const Teams = () => {
                                           <Badge key={label} variant="secondary" size="sm">{label}</Badge>
                                         ))}
                                       </div>
-                                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{member?.email}</p>
+                                      <p className="text-xs text-muted truncate">{member?.email}</p>
                                     </div>
                                   </div>
                                   <MemberRowActions
@@ -1240,14 +1240,14 @@ const Teams = () => {
                                 );
                               })}
                               {(selectedTeam.members_details || selectedTeam.members || []).length === 0 && (
-                                <p className="text-sm text-gray-500 dark:text-gray-400 py-2">No members yet.</p>
+                                <p className="text-sm text-muted py-2">No members yet.</p>
                               )}
                             </ul>
                           </div>
                           <div>
                             {canManageMembers(selectedTeam) && (
                               <>
-                                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                                <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
                                   <UserPlus className="w-4 h-4" />
                                   Invite by email
                                 </h3>
@@ -1265,7 +1265,7 @@ const Teams = () => {
                                       setInviteEmail((prev) => ({ ...prev, [selectedTeam.id]: e.target.value }))
                                     }
                                     placeholder="colleague@example.com"
-                                    className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                                    className="flex-1 min-w-0 px-3 py-2 text-sm border border-line rounded-lg bg-surface"
                                   />
                                   <Button
                                     type="submit"
@@ -1278,11 +1278,11 @@ const Teams = () => {
                                   </Button>
                                 </form>
                                 <div className="mb-4">
-                                  <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
+                                  <h4 className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
                                     Pending invitations
                                   </h4>
                                   {sentInvitations.length === 0 ? (
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 py-1">
+                                    <p className="text-sm text-muted py-1">
                                       No pending invites. People you invite appear here until they accept or you remove the invite.
                                     </p>
                                   ) : (
@@ -1290,13 +1290,13 @@ const Teams = () => {
                                       {sentInvitations.map((row) => (
                                         <li
                                           key={row.id}
-                                          className="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700"
+                                          className="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-lg bg-paper border border-gray-100 dark:border-gray-700"
                                         >
                                           <div className="min-w-0">
-                                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                            <p className="text-sm font-medium text-ink truncate">
                                               {row.email}
                                             </p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            <p className="text-xs text-muted">
                                               Invited {row.created_at ? new Date(row.created_at).toLocaleString() : '—'}
                                             </p>
                                           </div>
@@ -1331,7 +1331,7 @@ const Teams = () => {
                                 </div>
                               </>
                             )}
-                            <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                            <div className="flex flex-wrap gap-2 pt-2 border-t border-line">
                               {selectedTeam.is_owner && (
                                 <>
                                   <Button variant="outline" size="sm" onClick={() => openTeamPanel(selectedTeam, 'edit')}>

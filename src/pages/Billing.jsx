@@ -310,35 +310,35 @@ const Billing = ({ onRefreshUserData }) => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {usage.teams_used != null && (
             <Card className="p-5">
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">Teams used</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">{usage.teams_used}{usage.teams_limit != null ? ` / ${usage.teams_limit}` : ''}</p>
+              <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Teams used</p>
+              <p className="text-2xl font-semibold text-ink">{usage.teams_used}{usage.teams_limit != null ? ` / ${usage.teams_limit}` : ''}</p>
             </Card>
           )}
           {usage.tickets_this_month != null && (
             <Card className="p-5">
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">Tickets this month</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">{usage.tickets_this_month}</p>
+              <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Tickets this month</p>
+              <p className="text-2xl font-semibold text-ink">{usage.tickets_this_month}</p>
             </Card>
           )}
           {usage.members_used != null && (
             <Card className="p-5">
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">Seats used</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">{usage.members_used}</p>
+              <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">Seats used</p>
+              <p className="text-2xl font-semibold text-ink">{usage.members_used}</p>
             </Card>
           )}
           {usage.agent_operations_unlimited ? (
             <Card className="p-5">
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">AI agent usage</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">Unlimited</p>
+              <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">AI agent usage</p>
+              <p className="text-2xl font-semibold text-ink">Unlimited</p>
             </Card>
           ) : usage.agent_operations_limit != null && usage.agent_operations_used != null ? (
             <Card className="p-5">
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">AI agent usage (this period)</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">
+              <p className="text-xs font-medium text-muted uppercase tracking-wide mb-2">AI agent usage (this period)</p>
+              <p className="text-2xl font-semibold text-ink">
                 {usage.agent_operations_used} / {usage.agent_operations_limit}
               </p>
               {usage.agent_period_ends_at && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <p className="text-xs text-muted mt-1">
                   Resets {new Date(usage.agent_period_ends_at).toLocaleDateString()}
                 </p>
               )}
@@ -348,15 +348,15 @@ const Billing = ({ onRefreshUserData }) => {
       )}
 
       <Card className="overflow-hidden">
-        <div className="p-6 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
+        <div className="p-6 bg-paper border-b border-line">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center">
-                {currentPlanDetail ? (currentPlanSlug === 'enterprise' ? <Crown size={24} className="text-white" /> : <Zap size={24} className="text-white" />) : <Users size={24} className="text-white" />}
+              <div className="w-11 h-11 rounded-xl border border-cobalt/20 bg-cobalt/[0.07] text-cobalt flex items-center justify-center">
+                {currentPlanDetail ? (currentPlanSlug === 'enterprise' ? <Crown size={20} /> : <Zap size={20} />) : <Users size={20} />}
               </div>
               <div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Current plan: {currentPlanDetail?.name || 'None'}</h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <h2 className="text-base font-semibold text-ink">Current plan: {currentPlanDetail?.name || 'None'}</h2>
+                <p className="text-sm text-muted">
                   {currentPlanDetail ? formatPrice(billingCycle === 'monthly' ? currentPlanDetail.price_monthly : currentPlanDetail.price_yearly) : '—'} / {billingCycle === 'monthly' ? 'month' : 'year'}
                 </p>
               </div>
@@ -379,21 +379,21 @@ const Billing = ({ onRefreshUserData }) => {
           </div>
         </div>
         <div className="p-6">
-          <h3 className="text-xs font-medium text-gray-700 dark:text-gray-300 uppercase tracking-wide mb-2">
+          <h3 className="text-xs font-medium text-ink uppercase tracking-wide mb-2">
             {subscription?.status === 'trial' ? 'Trial status' : 'Recurring payment'}
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-muted">
             {subscription?.status === 'trial' && subscription?.trial_ends_at ? (
-              <>Your free trial ends on <strong className="text-gray-900 dark:text-white">{formatDate(subscription.trial_ends_at)}</strong>. Upgrade to a paid plan to continue with full access.</>
+              <>Your free trial ends on <strong className="text-ink">{formatDate(subscription.trial_ends_at)}</strong>. Upgrade to a paid plan to continue with full access.</>
             ) : nextBillingDate ? (
               periodEndIsPast ? (
                 <>
-                  Your billing period ended on <strong className="text-gray-900 dark:text-white">{nextBillingDate}</strong>. To keep full access, please renew your subscription or update your payment method.
+                  Your billing period ended on <strong className="text-ink">{nextBillingDate}</strong>. To keep full access, please renew your subscription or update your payment method.
                 </>
               ) : (
                 <>
                   Your subscription {subscription?.status === 'active' ? 'renews' : 'renewed'} on{' '}
-                  <strong className="text-gray-900 dark:text-white">{nextBillingDate}</strong>.{' '}
+                  <strong className="text-ink">{nextBillingDate}</strong>.{' '}
                   {nextAmount != null && nextAmount > 0 && (
                     <>
                       You will be charged <strong>{formatPrice(nextAmount)}</strong>.
@@ -433,7 +433,7 @@ const Billing = ({ onRefreshUserData }) => {
             </div>
           )}
           {currentPlanDetail && (
-            <ul className="mt-4 space-y-2 text-sm text-gray-600 dark:text-gray-400">
+            <ul className="mt-4 space-y-2 text-sm text-muted">
               <li className="flex items-center gap-2"><Check size={14} className="text-green-600 shrink-0" /> Up to {currentPlanDetail.max_teams} teams</li>
               <li className="flex items-center gap-2"><Check size={14} className="text-green-600 shrink-0" /> Up to {currentPlanDetail.max_members} members per team</li>
             </ul>
@@ -443,8 +443,8 @@ const Billing = ({ onRefreshUserData }) => {
 
       <div className="flex justify-center">
         <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-1 inline-flex">
-          <button type="button" onClick={() => setBillingCycle('monthly')} className={cn('px-4 py-2 text-sm font-medium rounded-md transition-colors duration-150', billingCycle === 'monthly' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white')}>Monthly</button>
-          <button type="button" onClick={() => setBillingCycle('yearly')} className={cn('px-4 py-2 text-sm font-medium rounded-md transition-colors duration-150', billingCycle === 'yearly' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white')}>Yearly <span className="ml-1 text-xs text-green-600 dark:text-green-400">(Save 15%)</span></button>
+          <button type="button" onClick={() => setBillingCycle('monthly')} className={cn('px-4 py-2 text-sm font-medium rounded-md transition-colors duration-150', billingCycle === 'monthly' ? 'bg-white dark:bg-gray-700 text-ink shadow-sm' : 'text-muted hover:text-gray-900 dark:hover:text-white')}>Monthly</button>
+          <button type="button" onClick={() => setBillingCycle('yearly')} className={cn('px-4 py-2 text-sm font-medium rounded-md transition-colors duration-150', billingCycle === 'yearly' ? 'bg-white dark:bg-gray-700 text-ink shadow-sm' : 'text-muted hover:text-gray-900 dark:hover:text-white')}>Yearly <span className="ml-1 text-xs text-green-600 dark:text-green-400">(Save 15%)</span></button>
         </div>
       </div>
 
@@ -459,7 +459,7 @@ const Billing = ({ onRefreshUserData }) => {
           return (
             <Card
               key={plan.id}
-              className={cn('relative p-6 transition-all duration-150', isCurrent ? 'ring-2 ring-primary-500 shadow-md' : 'hover:shadow-md')}
+              className={cn('relative p-6 transition-all duration-150', isCurrent ? 'ring-2 ring-cobalt/30 shadow-md' : 'hover:shadow-md')}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -467,12 +467,12 @@ const Billing = ({ onRefreshUserData }) => {
                 </div>
               )}
               <div className="text-center mb-6">
-                <div className="w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center mx-auto mb-3"><Icon size={24} className="text-white" /></div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{plan.name}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">{plan.description}</p>
-                <div className="mt-4"><span className="text-3xl font-semibold text-gray-900 dark:text-white">{plan.is_trial ? 'Free' : formatPrice(price)}</span>{!plan.is_trial && <span className="text-sm text-gray-500 dark:text-gray-400">/{billingCycle === 'monthly' ? 'mo' : 'yr'}</span>}</div>
+                <div className="w-11 h-11 rounded-xl border border-cobalt/20 bg-cobalt/[0.07] text-cobalt flex items-center justify-center mx-auto mb-3"><Icon size={20} /></div>
+                <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
+                <p className="text-muted text-sm mt-1">{plan.description}</p>
+                <div className="mt-4"><span className="text-3xl font-semibold text-ink">{plan.is_trial ? 'Free' : formatPrice(price)}</span>{!plan.is_trial && <span className="text-sm text-muted">/{billingCycle === 'monthly' ? 'mo' : 'yr'}</span>}</div>
               </div>
-              <ul className="space-y-2 mb-6 text-sm text-gray-600 dark:text-gray-400">
+              <ul className="space-y-2 mb-6 text-sm text-muted">
                 <li className="flex items-center gap-2"><Check size={14} className="text-green-600 shrink-0" /> Up to {plan.max_teams} teams</li>
                 <li className="flex items-center gap-2"><Check size={14} className="text-green-600 shrink-0" /> Up to {plan.max_members} members</li>
               </ul>
@@ -492,27 +492,27 @@ const Billing = ({ onRefreshUserData }) => {
       </div>
 
       <Card className="overflow-hidden">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-800">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2"><Receipt size={18} /> Transaction History</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Invoices and payment history</p>
+        <div className="p-6 border-b border-line">
+          <h3 className="text-base font-semibold text-ink flex items-center gap-2"><Receipt size={18} /> Transaction History</h3>
+          <p className="text-sm text-muted mt-1">Invoices and payment history</p>
         </div>
         <div className="overflow-x-auto">
           {invoices.length === 0 ? (
             <div className="p-12 text-center">
-              <Receipt className="w-12 h-12 text-gray-300 dark:text-gray-700 mx-auto mb-3" />
-              <h4 className="text-base font-semibold text-gray-900 dark:text-white mb-1">No invoices yet</h4>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Invoices will appear here after your first billing cycle</p>
+              <Receipt className="w-10 h-10 text-muted/50 mx-auto mb-3" />
+              <h4 className="text-base font-semibold text-ink mb-1">No invoices yet</h4>
+              <p className="text-sm text-muted">Invoices will appear here after your first billing cycle</p>
             </div>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50">
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Date</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Period</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Amount</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Pricing Type</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Status</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide w-24">Receipt</th>
+                <tr className="border-b border-line bg-paper">
+                  <th className="text-left py-3 px-4 text-xs font-medium text-muted uppercase tracking-wide">Date</th>
+                  <th className="text-left py-3 px-4 text-xs font-medium text-muted uppercase tracking-wide">Period</th>
+                  <th className="text-left py-3 px-4 text-xs font-medium text-muted uppercase tracking-wide">Amount</th>
+                  <th className="text-left py-3 px-4 text-xs font-medium text-muted uppercase tracking-wide">Pricing Type</th>
+                  <th className="text-left py-3 px-4 text-xs font-medium text-muted uppercase tracking-wide">Status</th>
+                  <th className="text-left py-3 px-4 text-xs font-medium text-muted uppercase tracking-wide w-24">Receipt</th>
                 </tr>
               </thead>
               <tbody>
@@ -521,18 +521,18 @@ const Billing = ({ onRefreshUserData }) => {
                   const periodStr = [inv.period_start, inv.period_end].filter(Boolean).map((d) => formatDate(d)).join(' – ') || '—';
                   return (
                     <React.Fragment key={inv.id}>
-                      <tr className={cn('border-b border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors', isExpanded && 'bg-gray-50 dark:bg-gray-900/50')}>
-                        <td className="py-3 px-4 text-sm text-gray-900 dark:text-white">{formatDate(inv.created_at)}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">{periodStr}</td>
-                        <td className="py-3 px-4 text-sm font-medium text-gray-900 dark:text-white">{new Intl.NumberFormat('en-US', { style: 'currency', currency: inv.currency || 'USD' }).format(Number(inv.amount))}</td>
+                      <tr className={cn('border-b border-line hover:bg-ink/[0.03] transition-colors', isExpanded && 'bg-paper')}>
+                        <td className="py-3 px-4 text-sm text-ink">{formatDate(inv.created_at)}</td>
+                        <td className="py-3 px-4 text-sm text-muted">{periodStr}</td>
+                        <td className="py-3 px-4 text-sm font-medium text-ink">{new Intl.NumberFormat('en-US', { style: 'currency', currency: inv.currency || 'USD' }).format(Number(inv.amount))}</td>
                         <td className="py-3 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-800/50">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-cobalt/[0.06] dark:bg-cobalt/10 text-cobalt dark:text-cobalt-soft border border-cobalt/30 dark:border-cobalt/40">
                             {(inv.pricing_type || 'subscription').replace(/^\w/, (c) => c.toUpperCase())}
                           </span>
                         </td>
-                        <td className="py-3 px-4"><span className={cn('capitalize text-sm', inv.status === 'paid' && 'text-green-600 dark:text-green-400', inv.status === 'open' && 'text-amber-600 dark:text-amber-400', (inv.status === 'void' || inv.status === 'draft') && 'text-gray-500 dark:text-gray-500')}>{inv.status}</span></td>
+                        <td className="py-3 px-4"><span className={cn('capitalize text-sm', inv.status === 'paid' && 'text-green-600 dark:text-green-400', inv.status === 'open' && 'text-amber-600 dark:text-amber-400', (inv.status === 'void' || inv.status === 'draft') && 'text-muted')}>{inv.status}</span></td>
                         <td className="py-3 px-4">
-                          <button type="button" onClick={() => setExpandedInvoiceId(isExpanded ? null : inv.id)} className="inline-flex items-center gap-1 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
+                          <button type="button" onClick={() => setExpandedInvoiceId(isExpanded ? null : inv.id)} className="inline-flex items-center gap-1 text-sm text-cobalt dark:text-cobalt-soft hover:text-cobalt-hover dark:hover:text-cobalt-soft">
                             {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />} View
                           </button>
                         </td>
@@ -540,19 +540,19 @@ const Billing = ({ onRefreshUserData }) => {
                       <AnimatePresence>
                         {isExpanded && (
                           <motion.tr initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="border-b border-gray-100 dark:border-gray-700/50">
-                            <td colSpan={6} className="p-4 bg-gray-50 dark:bg-gray-800/80">
+                            <td colSpan={6} className="p-4 bg-paper/80">
                               <div className="flex flex-wrap items-center gap-6 text-sm">
-                                <div><span className="text-gray-500 dark:text-gray-400">Invoice ID</span><br /><span className="font-mono text-gray-900 dark:text-white text-xs">{String(inv.id).slice(0, 8)}…</span></div>
-                                <div><span className="text-gray-500 dark:text-gray-400">Period</span><br /><span className="text-gray-900 dark:text-white">{periodStr}</span></div>
-                                <div><span className="text-gray-500 dark:text-gray-400">Amount</span><br /><span className="text-gray-900 dark:text-white">{new Intl.NumberFormat('en-US', { style: 'currency', currency: inv.currency || 'USD' }).format(Number(inv.amount))}</span></div>
-                                <div><span className="text-gray-500 dark:text-gray-400">Status</span><br /><span className="capitalize text-gray-900 dark:text-white">{inv.status}</span></div>
+                                <div><span className="text-muted">Invoice ID</span><br /><span className="font-mono text-ink text-xs">{String(inv.id).slice(0, 8)}…</span></div>
+                                <div><span className="text-muted">Period</span><br /><span className="text-ink">{periodStr}</span></div>
+                                <div><span className="text-muted">Amount</span><br /><span className="text-ink">{new Intl.NumberFormat('en-US', { style: 'currency', currency: inv.currency || 'USD' }).format(Number(inv.amount))}</span></div>
+                                <div><span className="text-muted">Status</span><br /><span className="capitalize text-ink">{inv.status}</span></div>
                                 <div className="ml-auto">
                                   {inv.invoice_url ? (
-                                    <a href={inv.invoice_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    <a href={inv.invoice_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 text-sm border border-line rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
                                       <Download size={14} /> Download receipt
                                     </a>
                                   ) : (
-                                    <span className="text-xs text-gray-500 dark:text-gray-500">Receipt not available</span>
+                                    <span className="text-xs text-muted">Receipt not available</span>
                                   )}
                                 </div>
                               </div>
@@ -572,10 +572,10 @@ const Billing = ({ onRefreshUserData }) => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="p-6">
           <div className="flex items-center gap-3 mb-3">
-            <Mail className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Email Notifications</h3>
+            <Mail className="w-5 h-5 text-muted/80" />
+            <h3 className="text-base font-semibold text-ink">Email Notifications</h3>
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p className="text-sm text-muted mb-4">
             Receive emails for invoices, receipts, and subscription updates.
           </p>
           <label className="relative inline-flex items-center cursor-pointer">
@@ -600,21 +600,21 @@ const Billing = ({ onRefreshUserData }) => {
               className="sr-only peer"
             />
             <div className={cn(
-              'w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary-500 rounded-full peer-checked:bg-primary-600',
+              'w-11 h-6 bg-ink/15 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-cobalt/30 rounded-full peer-checked:bg-cobalt',
               'after:content-[""] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-gray-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white',
               emailSaving && 'opacity-50 pointer-events-none'
             )} />
-            <span className="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span className="ml-3 text-sm font-medium text-ink">
               {emailNotifications ? 'On' : 'Off'}
             </span>
           </label>
         </Card>
         <Card className="p-6">
           <div className="flex items-center gap-3 mb-3">
-            <CreditCard className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Payment Methods</h3>
+            <CreditCard className="w-5 h-5 text-muted/80" />
+            <h3 className="text-base font-semibold text-ink">Payment Methods</h3>
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p className="text-sm text-muted mb-4">
             {subscription?.gateway_customer_id
               ? 'Update your card, payment methods, and billing details in the secure payments portal.'
               : 'Card and payment methods are collected on the checkout page when you subscribe.'}
@@ -646,15 +646,15 @@ const Billing = ({ onRefreshUserData }) => {
               Manage payment methods <ArrowRight size={14} />
             </Button>
           ) : (
-            <p className="text-sm text-gray-500 dark:text-gray-500">Subscribe to a plan to add and manage payment methods.</p>
+            <p className="text-sm text-muted">Subscribe to a plan to add and manage payment methods.</p>
           )}
         </Card>
         <Card className="p-6">
           <div className="flex items-center gap-3 mb-3">
-            <Receipt className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Need Help?</h3>
+            <Receipt className="w-5 h-5 text-muted/80" />
+            <h3 className="text-base font-semibold text-ink">Need Help?</h3>
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Questions about your bill or plan? Send us a message and we’ll email you back.</p>
+          <p className="text-sm text-muted mb-4">Questions about your bill or plan? Send us a message and we’ll email you back.</p>
           <Button
             type="button"
             variant="outline"
@@ -689,28 +689,28 @@ const Billing = ({ onRefreshUserData }) => {
           <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="billing-support-title">
             <button
               type="button"
-              className="absolute inset-0 bg-black/50 dark:bg-black/60"
+              className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] dark:bg-black/60"
               aria-label="Close"
               onClick={() => !supportSubmitting && setSupportOpen(false)}
             />
-            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-2xl p-6">
+            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-line bg-surface shadow-2xl p-6">
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2">
-                  <Mail className="w-5 h-5 text-primary-600 dark:text-primary-400 shrink-0" />
-                  <h2 id="billing-support-title" className="text-lg font-semibold text-gray-900 dark:text-white">
+                  <Mail className="w-5 h-5 text-cobalt dark:text-cobalt-soft shrink-0" />
+                  <h2 id="billing-support-title" className="text-lg font-semibold text-ink">
                     Contact support
                   </h2>
                 </div>
                 <button
                   type="button"
-                  className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+                  className="p-1.5 rounded-lg text-muted hover:bg-ink/[0.05]"
                   onClick={() => !supportSubmitting && setSupportOpen(false)}
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              <p className="text-sm text-muted mb-4">
                 Describe your question (billing, plan, or invoice). We&apos;ll reply to your account email.
               </p>
               {supportFormError && (
@@ -760,7 +760,7 @@ const Billing = ({ onRefreshUserData }) => {
                 }}
               >
                 <div>
-                  <label htmlFor="support-subject" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                  <label htmlFor="support-subject" className="block text-xs font-medium text-muted mb-1">
                     Subject (optional)
                   </label>
                   <input
@@ -768,13 +768,13 @@ const Billing = ({ onRefreshUserData }) => {
                     type="text"
                     value={supportSubject}
                     onChange={(e) => setSupportSubject(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                    className="w-full px-3 py-2 text-sm border border-line rounded-lg bg-surface text-ink"
                     placeholder="e.g. Question about my invoice"
                     maxLength={200}
                   />
                 </div>
                 <div>
-                  <label htmlFor="support-message" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                  <label htmlFor="support-message" className="block text-xs font-medium text-muted mb-1">
                     Message
                   </label>
                   <textarea
@@ -783,7 +783,7 @@ const Billing = ({ onRefreshUserData }) => {
                     rows={5}
                     value={supportMessage}
                     onChange={(e) => setSupportMessage(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                    className="w-full px-3 py-2 text-sm border border-line rounded-lg bg-surface text-ink"
                     placeholder="How can we help?"
                   />
                 </div>

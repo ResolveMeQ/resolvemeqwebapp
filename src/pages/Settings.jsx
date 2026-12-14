@@ -268,15 +268,15 @@ const Settings = ({ onThemeChange, theme }) => {
   };
 
   const inputClass = 'input-enterprise';
-  const labelClass = 'block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide';
-  const toggleTrackClass = 'w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[""] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600';
+  const labelClass = 'block text-xs font-medium text-ink mb-1.5 uppercase tracking-wide';
+  const toggleTrackClass = 'w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-cobalt/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[""] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cobalt';
 
   const renderGeneralSettings = () => (
     <div className="space-y-4">
       <Card>
         <div className="p-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Profile</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">Update your personal information</p>
+          <h3 className="text-base font-semibold text-ink mb-1">Profile</h3>
+          <p className="text-sm text-muted mb-6">Update your personal information</p>
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -340,8 +340,8 @@ const Settings = ({ onThemeChange, theme }) => {
 
       <Card>
         <div className="p-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Regional Settings</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">Configure timezone and language preferences</p>
+          <h3 className="text-base font-semibold text-ink mb-1">Regional Settings</h3>
+          <p className="text-sm text-muted mb-6">Configure timezone and language preferences</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Timezone</label>
@@ -384,93 +384,93 @@ const Settings = ({ onThemeChange, theme }) => {
     <div className="space-y-4">
       <Card>
         <div className="p-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Notification Preferences</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">Manage how you receive notifications</p>
+          <h3 className="text-base font-semibold text-ink mb-1">Notification Preferences</h3>
+          <p className="text-sm text-muted mb-6">Manage how you receive notifications</p>
           <div className="space-y-5">
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Email notifications</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Receive notifications via email</p>
+                <h4 className="text-sm font-medium text-ink">Email notifications</h4>
+                <p className="text-xs text-muted mt-0.5">Receive notifications via email</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.emailNotifications} onChange={(e) => setNotificationSettings(prev => ({ ...prev, emailNotifications: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Push notifications</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Receive browser push notifications</p>
+                <h4 className="text-sm font-medium text-ink">Push notifications</h4>
+                <p className="text-xs text-muted mt-0.5">Receive browser push notifications</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.pushNotifications} onChange={(e) => setNotificationSettings(prev => ({ ...prev, pushNotifications: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Ticket updates</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Notify when tickets are updated</p>
+                <h4 className="text-sm font-medium text-ink">Ticket updates</h4>
+                <p className="text-xs text-muted mt-0.5">Notify when tickets are updated</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.ticketUpdates} onChange={(e) => setNotificationSettings(prev => ({ ...prev, ticketUpdates: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">System alerts</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Receive system-wide alerts</p>
+                <h4 className="text-sm font-medium text-ink">System alerts</h4>
+                <p className="text-xs text-muted mt-0.5">Receive system-wide alerts</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.systemAlerts} onChange={(e) => setNotificationSettings(prev => ({ ...prev, systemAlerts: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Daily digest</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Receive a daily summary email</p>
+                <h4 className="text-sm font-medium text-ink">Daily digest</h4>
+                <p className="text-xs text-muted mt-0.5">Receive a daily summary email</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.dailyDigest} onChange={(e) => setNotificationSettings(prev => ({ ...prev, dailyDigest: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Community: new questions</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Notify when teammates ask new community questions</p>
+                <h4 className="text-sm font-medium text-ink">Community: new questions</h4>
+                <p className="text-xs text-muted mt-0.5">Notify when teammates ask new community questions</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.communityNewQuestions} onChange={(e) => setNotificationSettings(prev => ({ ...prev, communityNewQuestions: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Community: answers</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Notify when your questions get answers or your answers are accepted</p>
+                <h4 className="text-sm font-medium text-ink">Community: answers</h4>
+                <p className="text-xs text-muted mt-0.5">Notify when your questions get answers or your answers are accepted</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.communityAnswers} onChange={(e) => setNotificationSettings(prev => ({ ...prev, communityAnswers: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Community: comments</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Notify when your community threads receive comments</p>
+                <h4 className="text-sm font-medium text-ink">Community: comments</h4>
+                <p className="text-xs text-muted mt-0.5">Notify when your community threads receive comments</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.communityComments} onChange={(e) => setNotificationSettings(prev => ({ ...prev, communityComments: e.target.checked }))} className="sr-only peer" />
                 <div className={toggleTrackClass} />
               </label>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 last:border-0">
+            <div className="flex items-center justify-between py-3 border-b border-line last:border-0">
               <div>
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">Community: mentions</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Notify when someone @mentions you in community Q&amp;A</p>
+                <h4 className="text-sm font-medium text-ink">Community: mentions</h4>
+                <p className="text-xs text-muted mt-0.5">Notify when someone @mentions you in community Q&amp;A</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={notificationSettings.communityMentions} onChange={(e) => setNotificationSettings(prev => ({ ...prev, communityMentions: e.target.checked }))} className="sr-only peer" />
@@ -487,8 +487,8 @@ const Settings = ({ onThemeChange, theme }) => {
     <div className="space-y-4">
       <Card>
         <div className="p-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Theme</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">Choose your preferred interface theme</p>
+          <h3 className="text-base font-semibold text-ink mb-1">Theme</h3>
+          <p className="text-sm text-muted mb-6">Choose your preferred interface theme</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {['light', 'dark', 'auto'].map((themeValue) => (
               <button
@@ -498,8 +498,8 @@ const Settings = ({ onThemeChange, theme }) => {
                 className={cn(
                   'border-2 rounded-lg p-4 text-center cursor-pointer transition-colors duration-150',
                   appearanceSettings.theme === themeValue
-                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                    ? 'border-cobalt bg-cobalt/[0.06] dark:bg-cobalt/10'
+                    : 'border-line hover:border-gray-300 dark:hover:border-gray-600'
                 )}
               >
                 <div className={cn(
@@ -508,7 +508,7 @@ const Settings = ({ onThemeChange, theme }) => {
                   themeValue === 'dark' && 'bg-gradient-to-br from-gray-700 to-gray-900',
                   themeValue === 'auto' && 'bg-gradient-to-br from-gray-100 via-gray-400 to-gray-900'
                 )} />
-                <span className="text-sm font-medium text-gray-900 dark:text-white capitalize">{themeValue}</span>
+                <span className="text-sm font-medium text-ink capitalize">{themeValue}</span>
               </button>
             ))}
           </div>
@@ -517,8 +517,8 @@ const Settings = ({ onThemeChange, theme }) => {
 
       <Card>
         <div className="p-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Setup checklist</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <h3 className="text-base font-semibold text-ink mb-1">Setup checklist</h3>
+          <p className="text-sm text-muted mb-4">
             Show the workspace setup steps on the dashboard again.
           </p>
           <Button
@@ -557,8 +557,8 @@ const Settings = ({ onThemeChange, theme }) => {
         <div className="p-6 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Compliance audit log</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 max-w-2xl">
+              <h3 className="text-base font-semibold text-ink">Compliance audit log</h3>
+              <p className="text-sm text-muted mt-1 max-w-2xl">
                 Append-only record of security-relevant actions for your workspace. Available to workspace owners for SOC2 and security reviews.
               </p>
             </div>
@@ -598,14 +598,14 @@ const Settings = ({ onThemeChange, theme }) => {
             </Button>
           </div>
           {!preferences?.active_team ? (
-            <p className="text-sm text-gray-600 dark:text-gray-400">Select an active workspace in Teams to view its audit log.</p>
+            <p className="text-sm text-muted">Select an active workspace in Teams to view its audit log.</p>
           ) : auditLoading ? (
-            <p className="text-sm text-gray-500">Loading audit events…</p>
+            <p className="text-sm text-muted">Loading audit events…</p>
           ) : auditEvents.length ? (
-            <div className="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+            <div className="overflow-x-auto border border-line rounded-lg">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs uppercase text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40">
+                  <tr className="text-left text-xs uppercase text-muted border-b border-line bg-paper/40">
                     <th className="py-2 px-3">Time</th>
                     <th className="py-2 px-3">Event</th>
                     <th className="py-2 px-3">Actor</th>
@@ -614,8 +614,8 @@ const Settings = ({ onThemeChange, theme }) => {
                 </thead>
                 <tbody>
                   {auditEvents.map((event) => (
-                    <tr key={event.id} className="border-b border-gray-100 dark:border-gray-800">
-                      <td className="py-2 px-3 text-xs text-gray-500 whitespace-nowrap">
+                    <tr key={event.id} className="border-b border-line">
+                      <td className="py-2 px-3 text-xs text-muted whitespace-nowrap">
                         {event.created_at ? new Date(event.created_at).toLocaleString() : '—'}
                       </td>
                       <td className="py-2 px-3 font-mono text-xs">{event.event_type}</td>
@@ -627,10 +627,10 @@ const Settings = ({ onThemeChange, theme }) => {
               </table>
             </div>
           ) : (
-            <p className="text-sm text-gray-600 dark:text-gray-400">No audit events yet for this workspace.</p>
+            <p className="text-sm text-muted">No audit events yet for this workspace.</p>
           )}
           {auditTotal > auditEvents.length && (
-            <p className="text-xs text-gray-500">Showing {auditEvents.length} of {auditTotal} events. Export CSV for the full set (up to 10,000).</p>
+            <p className="text-xs text-muted">Showing {auditEvents.length} of {auditTotal} events. Export CSV for the full set (up to 10,000).</p>
           )}
         </div>
       </Card>
@@ -660,7 +660,7 @@ const Settings = ({ onThemeChange, theme }) => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-gray-600 dark:text-gray-400">Channels and tools live under Connect.</p>
+        <p className="text-sm text-muted">Channels and tools live under Connect.</p>
         <div className="flex items-center gap-3">
           <AnimatePresence>
             {saved && (
@@ -688,28 +688,26 @@ const Settings = ({ onThemeChange, theme }) => {
         </div>
       </div>
 
-      <Card>
-        <div className="p-4">
-          <div className="flex flex-wrap gap-2">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150',
-                  activeTab === tab.id
-                    ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800'
-                )}
-              >
-                <tab.icon size={16} />
-                <span>{tab.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </Card>
+      <div className="flex w-fit max-w-full overflow-x-auto rounded-lg border border-line bg-paper p-0.5" role="tablist">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={cn(
+              'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150',
+              activeTab === tab.id
+                ? 'bg-surface text-ink shadow-panel ring-1 ring-line'
+                : 'text-muted hover:text-ink'
+            )}
+          >
+            <tab.icon size={15} />
+            <span>{tab.label}</span>
+          </button>
+        ))}
+      </div>
 
       <motion.div
         key={activeTab}

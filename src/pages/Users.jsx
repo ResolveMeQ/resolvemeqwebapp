@@ -243,14 +243,14 @@ const Users = ({ activeTeamId }) => {
       <>
         {showTitleRow && (
           <div className="flex items-start justify-between gap-4 mb-4">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white min-w-0 pr-2">
+            <h2 className="text-lg font-semibold text-ink min-w-0 pr-2">
               {panelMode === 'edit' ? 'Edit user' : selectedUser.name || selectedUser.email}
             </h2>
             {showHeaderClose && (
               <button
                 type="button"
                 onClick={closePanel}
-                className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 shrink-0"
+                className="p-2 rounded-lg text-muted hover:bg-ink/[0.05] shrink-0"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -262,48 +262,48 @@ const Users = ({ activeTeamId }) => {
         {panelMode === 'edit' ? (
           <form onSubmit={handleSaveEdit} className="space-y-4 max-w-md">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Name</label>
+              <label className="block text-sm font-medium text-ink mb-1">Name</label>
               <input
                 type="text"
                 value={editForm.name}
                 onChange={(e) => setEditForm((p) => ({ ...p, name: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+              <label className="block text-sm font-medium text-ink mb-1">Email</label>
               <input
                 type="email"
                 value={editForm.email}
                 onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+              <label className="block text-sm font-medium text-ink mb-1">Department</label>
               <input
                 type="text"
                 value={editForm.department}
                 onChange={(e) => setEditForm((p) => ({ ...p, department: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location</label>
+              <label className="block text-sm font-medium text-ink mb-1">Location</label>
               <input
                 type="text"
                 value={editForm.location}
                 onChange={(e) => setEditForm((p) => ({ ...p, location: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
               />
             </div>
             {canEditOpsRole && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Workflow ops role</label>
+                <label className="block text-sm font-medium text-ink mb-1">Workflow ops role</label>
                 <select
                   value={editForm.opsRole || ''}
                   onChange={(e) => setEditForm((p) => ({ ...p, opsRole: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
+                  className="w-full px-3 py-2 border border-line rounded-lg bg-surface"
                 >
                   {opsRoleOptions.map((r) => (
                     <option key={r.value || 'general'} value={r.value}>
@@ -311,7 +311,7 @@ const Users = ({ activeTeamId }) => {
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <p className="text-xs text-muted mt-1">
                   Controls which playbook steps this person can claim.
                 </p>
               </div>
@@ -329,35 +329,35 @@ const Users = ({ activeTeamId }) => {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-gray-500 dark:text-gray-400 block">Email</span>
-                <span className="text-gray-900 dark:text-white break-all">{selectedUser.email || '—'}</span>
+                <span className="text-muted block">Email</span>
+                <span className="text-ink break-all">{selectedUser.email || '—'}</span>
               </div>
               <div>
-                <span className="text-gray-500 dark:text-gray-400 block">Role</span>
+                <span className="text-muted block">Role</span>
                 {getRoleBadge(selectedUser.role)}
               </div>
               <div>
-                <span className="text-gray-500 dark:text-gray-400 block">Status</span>
+                <span className="text-muted block">Status</span>
                 {getStatusBadge(selectedUser.status)}
               </div>
               <div>
-                <span className="text-gray-500 dark:text-gray-400 block">Department</span>
-                <span className="text-gray-900 dark:text-white">{selectedUser.department || '—'}</span>
+                <span className="text-muted block">Department</span>
+                <span className="text-ink">{selectedUser.department || '—'}</span>
               </div>
               <div>
-                <span className="text-gray-500 dark:text-gray-400 block">Location</span>
-                <span className="text-gray-900 dark:text-white">{selectedUser.location || '—'}</span>
+                <span className="text-muted block">Location</span>
+                <span className="text-ink">{selectedUser.location || '—'}</span>
               </div>
               <div>
-                <span className="text-gray-500 dark:text-gray-400 block">Workflow ops role</span>
-                <span className="text-gray-900 dark:text-white">{opsRoleLabel(selectedUser.opsRole)}</span>
+                <span className="text-muted block">Workflow ops role</span>
+                <span className="text-ink">{opsRoleLabel(selectedUser.opsRole)}</span>
               </div>
               <div>
-                <span className="text-gray-500 dark:text-gray-400 block">Joined</span>
-                <span className="text-gray-900 dark:text-white">{formatDate(selectedUser.joinDate)}</span>
+                <span className="text-muted block">Joined</span>
+                <span className="text-ink">{formatDate(selectedUser.joinDate)}</span>
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex flex-col sm:flex-row gap-2 mt-4 pt-4 border-t border-line">
               <Button variant="outline" size="sm" onClick={() => setPanelMode('edit')}>
                 <Edit className="w-4 h-4 mr-1" />
                 Edit
@@ -395,20 +395,20 @@ const Users = ({ activeTeamId }) => {
       {/* Invite to team (only if user owns at least one team) */}
       {myTeamsAsOwner.length > 0 && (
         <Card className="p-4">
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UsersIcon className="w-4 h-4 text-gray-500" />
+          <h2 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
+            <UsersIcon className="w-4 h-4 text-muted" />
             Invite to team
           </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+          <p className="text-sm text-muted mb-3">
             Send an invitation by email. They will appear here after they accept and join the team.
           </p>
           <form onSubmit={handleInviteToTeam} className="flex flex-wrap items-end gap-3">
             <div className="min-w-[180px]">
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Team</label>
+              <label className="block text-xs font-medium text-muted mb-1">Team</label>
               <select
                 value={inviteTeamId}
                 onChange={(e) => setInviteTeamId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="w-full px-3 py-2 border border-line rounded-lg bg-surface text-sm"
                 required
               >
                 <option value="">Select team</option>
@@ -418,13 +418,13 @@ const Users = ({ activeTeamId }) => {
               </select>
             </div>
             <div className="min-w-[220px]">
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Email</label>
+              <label className="block text-xs font-medium text-muted mb-1">Email</label>
               <input
                 type="email"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="colleague@example.com"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="w-full px-3 py-2 border border-line rounded-lg bg-surface text-sm"
                 required
               />
             </div>
@@ -438,19 +438,19 @@ const Users = ({ activeTeamId }) => {
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-4">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted/80" />
           <input
             type="text"
             placeholder="Search users..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-9 pr-4 py-2 border border-line rounded-lg bg-surface text-sm focus:ring-2 focus:ring-blue-500"
           />
         </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+          className="px-3 py-2 border border-line rounded-lg bg-surface text-sm"
         >
           <option value="all">All roles</option>
           <option value={USER_ROLES.ADMIN}>Admin</option>
@@ -460,7 +460,7 @@ const Users = ({ activeTeamId }) => {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+          className="px-3 py-2 border border-line rounded-lg bg-surface text-sm"
         >
           <option value="all">All status</option>
           <option value="active">Active</option>
@@ -473,34 +473,34 @@ const Users = ({ activeTeamId }) => {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-gray-200 dark:border-gray-700">
-                <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">User</th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Role</th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Joined</th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+              <tr className="border-b border-line">
+                <th className="text-left py-3 px-4 text-xs font-semibold text-muted uppercase tracking-wider">User</th>
+                <th className="text-left py-3 px-4 text-xs font-semibold text-muted uppercase tracking-wider">Email</th>
+                <th className="text-left py-3 px-4 text-xs font-semibold text-muted uppercase tracking-wider">Role</th>
+                <th className="text-left py-3 px-4 text-xs font-semibold text-muted uppercase tracking-wider">Status</th>
+                <th className="text-left py-3 px-4 text-xs font-semibold text-muted uppercase tracking-wider">Joined</th>
+                <th className="text-left py-3 px-4 text-xs font-semibold text-muted uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody className="divide-y divide-line">
               {filteredUsers.map((user) => (
-                <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30">
+                <tr key={user.id} className="hover:bg-ink/[0.03]/30">
                   <td className="py-3 px-4">
                     <button
                       type="button"
                       onClick={() => openDetail(user)}
                       className="flex items-center gap-3 text-left"
                     >
-                      <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-gray-600 dark:text-gray-300 text-xs font-medium shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-muted text-xs font-medium shrink-0">
                         {(user.name || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                       </div>
-                      <span className="font-medium text-gray-900 dark:text-white">{user.name || '—'}</span>
+                      <span className="font-medium text-ink">{user.name || '—'}</span>
                     </button>
                   </td>
-                  <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">{user.email || '—'}</td>
+                  <td className="py-3 px-4 text-sm text-muted">{user.email || '—'}</td>
                   <td className="py-3 px-4">{getRoleBadge(user.role)}</td>
                   <td className="py-3 px-4">{getStatusBadge(user.status)}</td>
-                  <td className="py-3 px-4 text-sm text-gray-500 dark:text-gray-400">{formatDate(user.joinDate)}</td>
+                  <td className="py-3 px-4 text-sm text-muted">{formatDate(user.joinDate)}</td>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2">
                       <button
@@ -526,7 +526,7 @@ const Users = ({ activeTeamId }) => {
           </table>
         </div>
         {filteredUsers.length === 0 && !loading && (
-          <div className="py-12 text-center text-gray-500 dark:text-gray-400 text-sm">
+          <div className="py-12 text-center text-muted text-sm">
             {users.length === 0
               ? 'No users in your teams yet. Invite people from a workspace you manage above, or join a team to see members here.'
               : 'No users match your filters.'}
@@ -552,7 +552,7 @@ const Users = ({ activeTeamId }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[60] bg-black/45 dark:bg-black/60"
+                className="fixed inset-0 z-[60] bg-ink/30 backdrop-blur-[2px] dark:bg-black/60"
                 onClick={closePanel}
                 aria-hidden
               />
@@ -562,19 +562,19 @@ const Users = ({ activeTeamId }) => {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
-                className="fixed top-0 right-0 z-[70] flex h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] sm:max-w-lg flex-col overflow-hidden border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-2xl"
+                className="fixed top-0 right-0 z-[70] flex h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] sm:max-w-lg flex-col overflow-hidden border-l border-line bg-surface shadow-2xl"
               >
-                <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
+                <div className="px-4 py-3 border-b border-line flex items-center justify-between shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
                   <div className="min-w-0 pr-2">
-                    <h2 className="text-sm font-semibold text-gray-900 dark:text-white">User details</h2>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                    <h2 className="text-sm font-semibold text-ink">User details</h2>
+                    <p className="text-xs text-muted truncate">
                       {panelMode === 'edit' ? 'Editing profile' : selectedUser.name || selectedUser.email}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={closePanel}
-                    className="p-2 rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
+                    className="p-2 rounded-md text-muted hover:bg-ink/[0.05] min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
                     aria-label="Close"
                   >
                     <X className="w-5 h-5" />
