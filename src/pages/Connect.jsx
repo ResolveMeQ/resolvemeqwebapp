@@ -18,14 +18,22 @@ import { api } from '../services/api';
 import { cn } from '../utils/cn';
 import { SettingsPageSkeleton } from '../components/ui/Skeleton';
 
-function ConnectSectionHeader({ title, body }) {
+function ConnectSectionHeader({ index, title, body }) {
   return (
     <div>
-      <h2 className="text-base font-semibold text-gray-900 dark:text-white">{title}</h2>
-      <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{body}</p>
+      <p className="type-eyebrow">{index}</p>
+      <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-ink">{title}</h2>
+      <p className="mt-1 max-w-2xl text-sm text-muted">{body}</p>
     </div>
   );
 }
+
+const CONNECT_SECTIONS = [
+  { id: 'channels', index: '01', label: 'Where requests come in' },
+  { id: 'directory', index: '02', label: 'Tools the AI can act on' },
+  { id: 'ticketing', index: '03', label: 'Ticketing and PSA' },
+  { id: 'developers', index: '04', label: 'Developers' },
+];
 
 /**
  * Connect: where requests come in, the tools the AI acts on, and developer access.
@@ -999,54 +1007,77 @@ const Connect = () => {
       { id: 'ticketing', label: 'PSA', on: Boolean(psaStatus?.connected || jiraStatus?.connected) },
     ];
 
-    return (
-      <div className="space-y-8">
-        <Card className="p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Connections for <span className="font-medium text-gray-900 dark:text-white">{teamLabel}</span>
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {summary.map((item) => (
-              <li key={item.label}>
-                <a
-                  href={`#${item.id}`}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium',
-                    item.on
-                      ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-300'
-                      : 'border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-400'
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn('h-1.5 w-1.5 rounded-full', item.on ? 'bg-green-500' : 'bg-gray-400')}
-                  />
-                  {item.label} · {item.on ? 'Connected' : 'Not connected'}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Card>
+    const connectedCount = summary.filter((item) => item.on).length;
 
+    return (
+      <div className="grid gap-8 lg:grid-cols-[232px_minmax(0,1fr)]">
+        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+          <div className="panel p-4">
+            <p className="type-eyebrow">Connections</p>
+            <p className="mt-1 truncate text-sm font-medium text-ink">{teamLabel}</p>
+            <p className="mt-3 flex items-baseline gap-1.5">
+              <span className="type-metric text-[2rem] leading-none">{connectedCount}</span>
+              <span className="text-sm text-muted">of {summary.length} connected</span>
+            </p>
+            <div className="mt-3 flex gap-1" aria-hidden>
+              {summary.map((item) => (
+                <span key={item.label} className={cn('h-1.5 flex-1 rounded-full', item.on ? 'bg-emerald-500' : 'bg-ink/10')} />
+              ))}
+            </div>
+            <ul className="mt-4 space-y-0.5">
+              {summary.map((item) => (
+                <li key={item.label}>
+                  <a
+                    href={`#${item.id}`}
+                    className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors hover:bg-ink/[0.04]"
+                  >
+                    <span aria-hidden className={cn('dot', item.on ? 'bg-emerald-500' : 'bg-ink/20')} />
+                    <span className="flex-1 text-ink">{item.label}</span>
+                    <span className={cn('font-mono text-[10px] uppercase tracking-[0.06em]', item.on ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted')}>
+                      {item.on ? 'On' : 'Off'}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <nav aria-label="Connect sections" className="hidden lg:block">
+            <ul className="space-y-0.5">
+              {CONNECT_SECTIONS.map((sec) => (
+                <li key={sec.id}>
+                  <a
+                    href={`#${sec.id}`}
+                    className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink"
+                  >
+                    <span className="font-mono text-[11px] text-muted/70">{sec.index}</span>
+                    {sec.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+
+        <div className="min-w-0 space-y-12">
         {!preferences?.active_team && (
-          <Card className="p-4 border-amber-200 dark:border-amber-900/50 bg-amber-50/80 dark:bg-amber-950/30">
-            <p className="text-sm text-amber-900 dark:text-amber-200">
+          <Card className="border-amber-500/30 bg-amber-500/[0.07] p-4 shadow-none">
+            <p className="text-sm text-ink">
               Select a workspace from the sidebar before connecting Slack.
             </p>
           </Card>
         )}
 
         {preferences?.active_team && permissionsLoadError && (
-          <Card className="p-4 border-red-200 dark:border-red-900/50 bg-red-50/80 dark:bg-red-950/30">
-            <p className="text-sm text-red-900 dark:text-red-200">
-              Could not load workspace permissions. Refresh the page or try again — integration controls stay disabled until permissions load.
+          <Card className="border-red-500/25 bg-red-500/[0.06] p-4 shadow-none">
+            <p className="text-sm text-ink">
+              Workspace permissions could not be loaded. Refresh the page; connection controls stay off until they load.
             </p>
           </Card>
         )}
 
         {preferences?.active_team && !permissionsLoadError && !canManageIntegrations && (
-          <Card className="p-4 border-amber-200 dark:border-amber-900/50 bg-amber-50/80 dark:bg-amber-950/30">
-            <p className="text-sm text-amber-900 dark:text-amber-200">
+          <Card className="border-amber-500/30 bg-amber-500/[0.07] p-4 shadow-none">
+            <p className="text-sm text-ink">
               You can view integration status here. Connecting or disconnecting requires the Integrations permission from your workspace owner.
             </p>
           </Card>
@@ -1054,40 +1085,41 @@ const Connect = () => {
 
         <section id="channels" className="space-y-4 scroll-mt-24">
           <ConnectSectionHeader
+            index="01"
             title="Where requests come in"
             body="People ask for help here. Each message becomes a request in this workspace."
           />
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-emerald-700">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel bg-emerald-700">
                   <MessageSquare className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  <h4 className="text-[15px] font-semibold text-ink">
                     Email intake (Postmark)
                   </h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     Give this workspace an inbound address on{' '}
                     {emailStatus?.inbound_domain || 'inbound.resolvemeq.net'}. Mail creates
                     tickets with source=email.
                   </p>
                   {emailStatus?.inbox?.inbound_address && (
-                    <p className="text-xs text-gray-500 mt-2 font-mono">
+                    <p className="text-xs text-muted mt-2 font-mono">
                       {emailStatus.inbox.inbound_address}
                     </p>
                   )}
                 </div>
               </div>
               {emailLoading ? (
-                <Badge variant="warning">Checking…</Badge>
+                <Badge variant="default">Checking…</Badge>
               ) : emailStatus?.inbox?.enabled ? (
                 <Badge variant="success">Enabled</Badge>
               ) : emailStatus?.configured ? (
                 <Badge variant="warning">Disabled</Badge>
               ) : (
-                <Badge variant="warning">Not configured</Badge>
+                <Badge variant="default">Not configured</Badge>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1122,7 +1154,7 @@ const Connect = () => {
                 onChange={(e) => setEmailForm((p) => ({ ...p, allowlist_domains: e.target.value }))}
               />
             </div>
-            <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <label className="inline-flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={emailForm.enabled}
@@ -1131,7 +1163,7 @@ const Connect = () => {
               Inbox enabled
             </label>
             {emailStatus?.inbox?.webhook_url && (
-              <p className="text-xs text-gray-500 break-all font-mono">
+              <p className="text-xs text-muted break-all font-mono">
                 Postmark webhook: {emailStatus.inbox.webhook_url}
               </p>
             )}
@@ -1161,23 +1193,23 @@ const Connect = () => {
           </div>
         </Card>
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div
-                  className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel"
                   style={{ backgroundColor: '#4A154B' }}
                 >
                   <MessageSquare className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Slack</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <h4 className="text-[15px] font-semibold text-ink">Slack</h4>
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     Install the ResolveMeQ app in Slack so your team can open tickets from channels and DMs. Tokens are
                     stored per workspace.
                   </p>
                   {slackStatusLoading && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">Checking connection…</p>
+                    <p className="text-xs text-muted mt-2">Checking connection…</p>
                   )}
                   {!slackStatusLoading && statusError && (
                     <p className="text-xs text-red-600 dark:text-red-400 mt-2">
@@ -1185,12 +1217,12 @@ const Connect = () => {
                     </p>
                   )}
                   {connected && slackStatus?.slack_team_id && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-2 font-mono">
+                    <p className="text-xs text-muted mt-2 font-mono">
                       Workspace {slackStatus.slack_team_id}
                     </p>
                   )}
                   {connected && slackStatus?.updated_at && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                    <p className="text-xs text-muted mt-1">
                       Last linked {new Date(slackStatus.updated_at).toLocaleString()}
                     </p>
                   )}
@@ -1198,11 +1230,11 @@ const Connect = () => {
               </div>
               <div className="flex flex-col items-end gap-2">
                 {slackStatusLoading ? (
-                  <Badge variant="warning">Checking…</Badge>
+                  <Badge variant="default">Checking…</Badge>
                 ) : connected ? (
                   <Badge variant="success">Connected</Badge>
                 ) : (
-                  <Badge variant="warning">Not connected</Badge>
+                  <Badge variant="default">Not connected</Badge>
                 )}
                 <div className="flex flex-wrap gap-2 justify-end">
                   <Button
@@ -1234,7 +1266,7 @@ const Connect = () => {
             {connected && (
               <div className="flex flex-wrap items-end gap-2">
                 <div className="flex-1 min-w-[220px]">
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="mb-1.5 block text-[13px] font-medium text-ink">
                     Escalation channel ID
                   </label>
                   <input
@@ -1258,11 +1290,11 @@ const Connect = () => {
               </div>
             )}
 
-            <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-900/40 p-4 space-y-2">
-              <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 uppercase tracking-wide">
+            <div className="rounded-xl border border-line bg-paper/60 p-4 space-y-2">
+              <p className="type-eyebrow">
                 Using Slack
               </p>
-              <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1.5 list-disc pl-4">
+              <ul className="text-xs text-muted space-y-1.5 list-disc pl-4">
                 <li>
                   In any channel or DM, run <code className="font-mono text-[11px]">/resolvemeq</code> to open a ticket
                   form.
@@ -1277,23 +1309,23 @@ const Connect = () => {
           </div>
         </Card>
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div
-                  className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel"
                   style={{ backgroundColor: '#464EB8' }}
                 >
                   <MessageSquare className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Microsoft Teams</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <h4 className="text-[15px] font-semibold text-ink">Microsoft Teams</h4>
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     Add the ResolveMeQ bot to Teams and link it with a one-time code. Ticket updates and workflow
                     alerts are sent to connected users via Teams DM.
                   </p>
                   {teamsStatusLoading && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">Checking connection…</p>
+                    <p className="text-xs text-muted mt-2">Checking connection…</p>
                   )}
                   {!teamsStatusLoading && teamsStatusError && (
                     <p className="text-xs text-red-600 dark:text-red-400 mt-2">
@@ -1301,12 +1333,12 @@ const Connect = () => {
                     </p>
                   )}
                   {teamsConnected && teamsStatus?.tenant_id && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-2 font-mono">
+                    <p className="text-xs text-muted mt-2 font-mono">
                       Tenant {teamsStatus.tenant_id}
                     </p>
                   )}
                   {teamsConnected && teamsStatus?.updated_at && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                    <p className="text-xs text-muted mt-1">
                       Last linked {new Date(teamsStatus.updated_at).toLocaleString()}
                     </p>
                   )}
@@ -1314,11 +1346,11 @@ const Connect = () => {
               </div>
               <div className="flex flex-col items-end gap-2">
                 {teamsStatusLoading ? (
-                  <Badge variant="warning">Checking…</Badge>
+                  <Badge variant="default">Checking…</Badge>
                 ) : teamsConnected ? (
                   <Badge variant="success">Connected</Badge>
                 ) : (
-                  <Badge variant="warning">Not connected</Badge>
+                  <Badge variant="default">Not connected</Badge>
                 )}
                 <div className="flex flex-wrap gap-2 justify-end">
                   <Button
@@ -1348,14 +1380,14 @@ const Connect = () => {
             </div>
 
             {teamsLinkInfo?.code && (
-              <div className="rounded-lg border border-primary-200 dark:border-primary-900/50 bg-primary-50/60 dark:bg-primary-950/20 p-4 space-y-2">
-                <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 uppercase tracking-wide">
+              <div className="rounded-xl border border-cobalt/20 bg-cobalt/[0.05] p-4 space-y-2">
+                <p className="type-eyebrow">
                   Link code (expires in ~15 minutes)
                 </p>
-                <p className="text-2xl font-mono font-bold text-primary-700 dark:text-primary-300 tracking-widest">
+                <p className="text-2xl font-mono font-bold text-cobalt dark:text-cobalt-soft tracking-widest">
                   {teamsLinkInfo.code}
                 </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400 whitespace-pre-line">
+                <p className="text-xs text-muted whitespace-pre-line">
                   {teamsLinkInfo.instructions ||
                     'Add the ResolveMeQ bot to your Teams team, then message it: link CODE'}
                 </p>
@@ -1365,11 +1397,11 @@ const Connect = () => {
               </div>
             )}
 
-            <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-900/40 p-4 space-y-2">
-              <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 uppercase tracking-wide">
+            <div className="rounded-xl border border-line bg-paper/60 p-4 space-y-2">
+              <p className="type-eyebrow">
                 Using Teams
               </p>
-              <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1.5 list-disc pl-4">
+              <ul className="text-xs text-muted space-y-1.5 list-disc pl-4">
                 <li>Message the bot to open tickets and check status from Teams.</li>
                 <li>AI replies, escalations, and workflow step alerts arrive in Teams DM when linked.</li>
                 <li>Use the link code above once per workspace to attach your Teams tenant.</li>
@@ -1381,37 +1413,38 @@ const Connect = () => {
 
         <section id="directory" className="space-y-4 scroll-mt-24">
           <ConnectSectionHeader
+            index="02"
             title="Tools the AI can act on"
             body="Directory access for password resets, unlocks, and group changes. What may run without a person is set under Automation → Autonomy."
           />
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-sky-700">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel bg-sky-700">
                   <Shield className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Okta</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <h4 className="text-[15px] font-semibold text-ink">Okta</h4>
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     OAuth read access for workflow auto_check steps (user exists, group membership).
                     Requires an Okta OIDC app with redirect URI pointing to this API.
                   </p>
                   {oktaStatusLoading && (
-                    <p className="text-xs text-gray-500 mt-2">Checking connection…</p>
+                    <p className="text-xs text-muted mt-2">Checking connection…</p>
                   )}
                   {oktaStatus?.connected && oktaStatus?.okta_domain && (
-                    <p className="text-xs text-gray-500 mt-2 font-mono">{oktaStatus.okta_domain}.okta.com</p>
+                    <p className="text-xs text-muted mt-2 font-mono">{oktaStatus.okta_domain}.okta.com</p>
                   )}
                 </div>
               </div>
               <div className="flex flex-col items-end gap-2">
                 {oktaStatusLoading ? (
-                  <Badge variant="warning">Checking…</Badge>
+                  <Badge variant="default">Checking…</Badge>
                 ) : oktaStatus?.connected ? (
                   <Badge variant="success">Connected</Badge>
                 ) : (
-                  <Badge variant="warning">Not connected</Badge>
+                  <Badge variant="default">Not connected</Badge>
                 )}
               </div>
             </div>
@@ -1455,18 +1488,18 @@ const Connect = () => {
             <div className="p-6 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Google Workspace</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                  <h4 className="text-[15px] font-semibold text-ink">Google Workspace</h4>
+                  <p className="text-xs text-muted mt-0.5">
                     Directory + licensing read for auto_check steps.
                   </p>
                   {googleStatus?.admin_email && (
-                    <p className="text-xs text-gray-500 mt-1 font-mono">{googleStatus.admin_email}</p>
+                    <p className="text-xs text-muted mt-1 font-mono">{googleStatus.admin_email}</p>
                   )}
                 </div>
                 {googleLoading ? <Badge variant="warning">…</Badge> : googleStatus?.connected ? (
                   <Badge variant="success">Connected</Badge>
                 ) : (
-                  <Badge variant="warning">Not connected</Badge>
+                  <Badge variant="default">Not connected</Badge>
                 )}
               </div>
               <div className="flex gap-2 justify-end">
@@ -1486,18 +1519,18 @@ const Connect = () => {
             <div className="p-6 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Microsoft 365</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                  <h4 className="text-[15px] font-semibold text-ink">Microsoft 365</h4>
+                  <p className="text-xs text-muted mt-0.5">
                     Graph read for user + license auto_check steps.
                   </p>
                   {microsoftStatus?.tenant_id && (
-                    <p className="text-xs text-gray-500 mt-1 font-mono">Tenant {microsoftStatus.tenant_id}</p>
+                    <p className="text-xs text-muted mt-1 font-mono">Tenant {microsoftStatus.tenant_id}</p>
                   )}
                 </div>
                 {microsoftLoading ? <Badge variant="warning">…</Badge> : microsoftStatus?.connected ? (
                   <Badge variant="success">Connected</Badge>
                 ) : (
-                  <Badge variant="warning">Not connected</Badge>
+                  <Badge variant="default">Not connected</Badge>
                 )}
               </div>
               <div className="flex gap-2 justify-end">
@@ -1517,37 +1550,38 @@ const Connect = () => {
 
         <section id="ticketing" className="space-y-4 scroll-mt-24">
           <ConnectSectionHeader
+            index="03"
             title="Ticketing and PSA"
             body="Keep requests in step with the system your technicians already use."
           />
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-slate-800">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel bg-slate-800">
                   <Database className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  <h4 className="text-[15px] font-semibold text-ink">
                     ConnectWise Manage (PSA)
                   </h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     Two-way sync of tickets, notes, and status for MSP client workspaces.
                     Autotask, HaloPSA, and NinjaOne are reserved but not implemented yet.
                   </p>
                   {psaStatus?.connection?.api_host && (
-                    <p className="text-xs text-gray-500 mt-2 font-mono">
+                    <p className="text-xs text-muted mt-2 font-mono">
                       {psaStatus.connection.company_id} @ {psaStatus.connection.api_host}
                     </p>
                   )}
                 </div>
               </div>
               {psaLoading ? (
-                <Badge variant="warning">Checking…</Badge>
+                <Badge variant="default">Checking…</Badge>
               ) : psaStatus?.connected ? (
                 <Badge variant="success">Connected</Badge>
               ) : (
-                <Badge variant="warning">Not connected</Badge>
+                <Badge variant="default">Not connected</Badge>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1618,7 +1652,7 @@ const Connect = () => {
                 onChange={(e) => setPsaForm((p) => ({ ...p, map_status_resolved: e.target.value }))}
               />
             </div>
-            <div className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap gap-4 text-sm text-ink">
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -1663,31 +1697,31 @@ const Connect = () => {
           </div>
         </Card>
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-indigo-600">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel bg-indigo-600">
                   <ExternalLink className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Jira Cloud</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <h4 className="text-[15px] font-semibold text-ink">Jira Cloud</h4>
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     Create a Jira issue when tickets escalate and transition it when resolved.
                     Uses API token auth (Atlassian account email + token).
                   </p>
                   {jiraStatus?.installation?.site_url && (
-                    <p className="text-xs text-gray-500 mt-2 font-mono">
+                    <p className="text-xs text-muted mt-2 font-mono">
                       {jiraStatus.installation.project_key} @ {jiraStatus.installation.site_url}
                     </p>
                   )}
                 </div>
               </div>
               {jiraLoading ? (
-                <Badge variant="warning">Checking…</Badge>
+                <Badge variant="default">Checking…</Badge>
               ) : jiraStatus?.connected ? (
                 <Badge variant="success">Connected</Badge>
               ) : (
-                <Badge variant="warning">Not connected</Badge>
+                <Badge variant="default">Not connected</Badge>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1728,7 +1762,7 @@ const Connect = () => {
                 onChange={(e) => setJiraForm((p) => ({ ...p, resolve_transition: e.target.value }))}
               />
             </div>
-            <div className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
+            <div className="flex flex-wrap gap-4 text-sm text-ink">
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -1776,19 +1810,20 @@ const Connect = () => {
 
         <section id="developers" className="space-y-4 scroll-mt-24">
           <ConnectSectionHeader
+            index="04"
             title="Developers"
             body="API keys for partners and webhooks that notify your own systems."
           />
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-primary-600">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel bg-cobalt">
                   <Key className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Partner API</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <h4 className="text-[15px] font-semibold text-ink">Partner API</h4>
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     Issue API keys for external intake (Make, n8n, custom portals). Base URL: <code className="text-xs">/api/public/v1/</code>
                   </p>
                   {!canManagePartnerApi && preferences?.active_team && (
@@ -1800,7 +1835,7 @@ const Connect = () => {
                     href="https://github.com/ResolveMeQ/ResolveMeQ/blob/main/docs/PUBLIC_API.md"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 mt-2"
+                    className="inline-flex items-center gap-1 text-xs text-cobalt dark:text-cobalt-soft mt-2"
                   >
                     API docs <ExternalLink className="w-3 h-3" />
                   </a>
@@ -1834,10 +1869,10 @@ const Connect = () => {
             {partnerKeys.length > 0 ? (
               <ul className="space-y-2 text-sm">
                 {partnerKeys.map((k) => (
-                  <li key={k.id} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-gray-100 dark:border-gray-800">
+                  <li key={k.id} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-line">
                     <div>
-                      <p className="font-medium text-gray-900 dark:text-white">{k.name}</p>
-                      <p className="text-xs text-gray-500 font-mono">{k.key_prefix}… · {k.is_active ? 'active' : 'revoked'}</p>
+                      <p className="font-medium text-ink">{k.name}</p>
+                      <p className="text-xs text-muted font-mono">{k.key_prefix}… · {k.is_active ? 'active' : 'revoked'}</p>
                     </div>
                     {k.is_active && canManagePartnerApi && (
                       <Button variant="outline" size="sm" type="button" onClick={() => handleRevokePartnerKey(k.id)}>
@@ -1849,21 +1884,21 @@ const Connect = () => {
               </ul>
             ) : (
               !partnerKeysLoading && (
-                <p className="text-xs text-gray-500">No partner API keys yet.</p>
+                <p className="text-xs text-muted">No partner API keys yet.</p>
               )
             )}
           </div>
         </Card>
         <Card>
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 bg-emerald-600">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-panel bg-emerald-600">
                   <Webhook className="w-5 h-5 text-white" aria-hidden />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Outbound webhooks</h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 max-w-md">
+                  <h4 className="text-[15px] font-semibold text-ink">Outbound webhooks</h4>
+                  <p className="text-xs text-muted mt-0.5 max-w-md">
                     HMAC-signed POSTs to Make, n8n, or your own endpoint when tickets and workflows change.
                     Verify with headers <code className="font-mono text-[11px]">X-ResolveMeq-Signature</code> and{' '}
                     <code className="font-mono text-[11px]">X-ResolveMeq-Timestamp</code>.
@@ -1875,7 +1910,7 @@ const Connect = () => {
 
             {webhookSecret && (
               <div className="rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/80 dark:bg-amber-950/30 p-4">
-                <p className="text-xs font-semibold text-amber-900 dark:text-amber-200 uppercase tracking-wide">
+                <p className="type-eyebrow text-amber-700 dark:text-amber-300">
                   Signing secret (copy now)
                 </p>
                 <p className="text-sm font-mono break-all mt-1 text-amber-950 dark:text-amber-100">{webhookSecret}</p>
@@ -1886,8 +1921,8 @@ const Connect = () => {
             )}
 
             {webhookCanManage && (
-              <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 space-y-3">
-                <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 uppercase tracking-wide">
+              <div className="rounded-lg border border-line p-4 space-y-3">
+                <p className="type-eyebrow">
                   Add endpoint
                 </p>
                 <input
@@ -1913,14 +1948,14 @@ const Connect = () => {
                       className={cn(
                         'px-2 py-1 rounded text-xs border',
                         webhookForm.events.includes(ev)
-                          ? 'bg-primary-50 border-primary-300 text-primary-800 dark:bg-primary-900/30 dark:border-primary-700 dark:text-primary-300'
-                          : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                          ? 'border-cobalt/40 bg-cobalt/[0.08] text-cobalt dark:text-cobalt-soft'
+                          : 'border-line text-muted'
                       )}
                     >
                       {ev}
                     </button>
                   ))}
-                  <span className="text-xs text-gray-500 self-center">Leave empty for all events</span>
+                  <span className="text-xs text-muted self-center">Leave empty for all events</span>
                 </div>
                 <Button
                   variant="primary"
@@ -1940,14 +1975,14 @@ const Connect = () => {
                 {webhooks.map((wh) => (
                   <li
                     key={wh.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 dark:border-gray-800 p-3"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      <p className="text-sm font-medium text-ink truncate">
                         {wh.name || wh.url}
                       </p>
-                      <p className="text-xs text-gray-500 font-mono truncate">{wh.url}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <p className="text-xs text-muted font-mono truncate">{wh.url}</p>
+                      <p className="text-xs text-muted mt-0.5">
                         {(wh.events?.length ? wh.events.join(', ') : 'All events')}
                         {wh.is_active ? '' : ' · paused'}
                       </p>
@@ -1967,16 +2002,16 @@ const Connect = () => {
               </ul>
             ) : (
               !webhooksLoading && (
-                <p className="text-xs text-gray-500">No webhook endpoints yet.</p>
+                <p className="text-xs text-muted">No webhook endpoints yet.</p>
               )
             )}
 
             {webhookDeliveries.length > 0 && (
-              <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-900/40 p-4">
-                <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 uppercase tracking-wide mb-2">
+              <div className="rounded-xl border border-line bg-paper/60 p-4">
+                <p className="type-eyebrow mb-2">
                   Recent deliveries
                 </p>
-                <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1 max-h-32 overflow-y-auto">
+                <ul className="text-xs text-muted space-y-1 max-h-32 overflow-y-auto">
                   {webhookDeliveries.slice(0, 8).map((d) => (
                     <li key={d.id} className="font-mono">
                       {d.event_type} → {d.status}
@@ -1990,6 +2025,7 @@ const Connect = () => {
           </div>
         </Card>
         </section>
+        </div>
       </div>
     );
   };
@@ -2020,7 +2056,7 @@ const Connect = () => {
   const canManageIntegrations = Boolean(workspacePermissions?.manage_integrations);
   const canManagePartnerApi = Boolean(workspacePermissions?.manage_partner_api);
 
-  const inputClass = 'input-enterprise';
+  const inputClass = 'input-enterprise text-sm';
 
   if (loading && preferences === null) {
     return <SettingsPageSkeleton />;
@@ -2038,25 +2074,24 @@ const Connect = () => {
         cancelLabel={confirmModal?.cancelLabel}
         onConfirm={confirmModal?.onConfirm}
       />
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">Connect</h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+      <header>
+        <p className="type-eyebrow">Integrations</p>
+        <h1 className="type-title mt-2">Connect</h1>
+        <p className="mt-2 max-w-xl text-[15px] text-muted">
           Where requests come in, and the tools the AI can act on.
         </p>
-      </div>
+      </header>
 
       {renderIntegrations()}
 
       {toast && (
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
+          exit={{ opacity: 0, y: 8 }}
           className={cn(
-            'fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg shadow-lg text-sm font-medium',
-            toast.type === 'error'
-              ? 'bg-red-50 dark:bg-red-900/80 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-800'
-              : 'bg-green-50 dark:bg-green-900/80 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-800'
+            'fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium shadow-float',
+            toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-ink text-paper'
           )}
         >
           {toast.message}
