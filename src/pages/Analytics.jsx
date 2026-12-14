@@ -1,22 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  BarChart3, 
-  Activity,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  MessageSquare,
-  Star,
-  Download,
-  RefreshCw,
-} from 'lucide-react';
-import Card from '../components/ui/Card';
+import { Activity, AlertTriangle, BarChart3, Clock, Download, RefreshCw } from 'lucide-react';
 import Button from '../components/ui/Button';
 import ResolutionAnalytics from '../components/ResolutionAnalytics';
 import { api } from '../services/api';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { AnalyticsPageSkeleton } from '../components/ui/Skeleton';
+import { cn } from '../utils/cn';
 
 /**
  * Analytics page with clean data visualization
@@ -128,26 +118,48 @@ const Analytics = ({ activeTeamId }) => {
     URL.revokeObjectURL(url);
   };
 
+  const weeks = analytics.tickets_per_week
+    .map((w) => ({ week: w.week, count: Number(w.count) || 0 }))
+    .filter((w) => w.week);
+  const weekMax = Math.max(1, ...weeks.map((w) => w.count));
+  const weekTotal = weeks.reduce((sum, w) => sum + w.count, 0);
+  const weekLabel = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+  const metrics = [
+    { label: 'Requests', value: totalTickets.toLocaleString(), note: `${analytics.open_tickets} open · ${analytics.closed_tickets} closed` },
+    { label: 'Resolution rate', value: `${resolutionRate}%`, note: `${analytics.closed_tickets} resolved` },
+    { label: 'Average time to resolve', value: formatResolutionTime(analytics.avg_resolution_time_seconds), note: 'Created to resolved' },
+    { label: 'Satisfaction', value: satisfactionScore != null ? `${satisfactionScore}/5` : '—', note: satisfactionScore != null ? 'From requester feedback' : 'No feedback yet' },
+  ];
+
+  const panelHead = (Icon, title, note) => (
+    <div className="border-b border-line px-5 py-3.5">
+      <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+        <Icon className="h-4 w-4 text-muted" />
+        {title}
+      </h3>
+      {note && <p className="mt-0.5 text-[13px] text-muted">{note}</p>}
+    </div>
+  );
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => loadAnalytics(true)} loading={refreshLoading}>
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => loadAnalytics(true)} loading={refreshLoading}>
+          <RefreshCw className="h-4 w-4" />
+          Refresh
+        </Button>
+        <Button variant="secondary" size="sm" className="gap-1.5" onClick={handleExport} disabled={loading}>
+          <Download className="h-4 w-4" />
+          Export CSV
+        </Button>
       </div>
 
       {error && (
-        <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4 flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-          <p className="text-amber-800 dark:text-amber-200 text-sm">{error}</p>
-          <Button variant="outline" size="sm" onClick={() => loadAnalytics()}>Retry</Button>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3" role="alert">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />
+          <p className="flex-1 text-sm text-ink">{error}</p>
+          <Button variant="secondary" size="sm" onClick={() => loadAnalytics()}>Retry</Button>
         </div>
       )}
 
@@ -155,183 +167,144 @@ const Analytics = ({ activeTeamId }) => {
         <AnalyticsPageSkeleton />
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0 }}>
-              <Card>
-                <div className="p-6">
-                  <MessageSquare className="w-5 h-5 text-gray-400 dark:text-gray-500 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {totalTickets.toLocaleString()}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    Total Tickets
-                  </div>
-                  <div className="flex items-center text-xs text-gray-500 dark:text-gray-500 mt-2">
-                    <Activity className="w-3.5 h-3.5 mr-1" />
-                    {analytics.open_tickets} open · {analytics.closed_tickets} closed
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
+          <motion.section
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="panel grid grid-cols-2 overflow-hidden lg:grid-cols-4"
+          >
+            {metrics.map((m, i) => (
+              <div
+                key={m.label}
+                className={cn(
+                  'px-5 py-4',
+                  i % 2 === 1 && 'border-l border-line',
+                  i > 1 && 'border-t border-line lg:border-t-0',
+                  i === 2 && 'lg:border-l'
+                )}
+              >
+                <p className="text-[13px] text-muted">{m.label}</p>
+                <p className="type-metric mt-2 text-[1.75rem] leading-none">{m.value}</p>
+                <p className="mt-2 font-mono text-[11px] text-muted">{m.note}</p>
+              </div>
+            ))}
+          </motion.section>
 
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.05 }}>
-              <Card>
-                <div className="p-6">
-                  <CheckCircle className="w-5 h-5 text-gray-400 dark:text-gray-500 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {resolutionRate}%
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    Resolution Rate
-                  </div>
-                  <div className="flex items-center text-xs text-gray-500 dark:text-gray-500 mt-2">
-                    {analytics.closed_tickets} resolved
-                  </div>
+          <section className="panel overflow-hidden">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line px-5 py-3.5">
+              <div>
+                <h3 className="text-[15px] font-semibold text-ink">Requests per week</h3>
+                <p className="mt-0.5 text-[13px] text-muted">Last 8 weeks, by the week a request arrived.</p>
+              </div>
+              <p className="font-mono text-[12px] text-muted">{weekTotal} total</p>
+            </div>
+            {weeks.length === 0 ? (
+              <p className="px-5 py-10 text-center text-sm text-muted">No requests in the last 8 weeks.</p>
+            ) : (
+              <div className="px-5 pb-4 pt-6">
+                <div className="flex h-40 items-end gap-2 sm:gap-3" role="img" aria-label={weeks.map((w) => `${weekLabel(w.week)}: ${w.count}`).join(', ')}>
+                  {weeks.map((w) => (
+                    <div key={w.week} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+                      <span className="font-mono text-[11px] tabular-nums text-muted opacity-0 transition-opacity group-hover:opacity-100">
+                        {w.count}
+                      </span>
+                      <div
+                        className="w-full max-w-[48px] rounded-t-md bg-cobalt/80 transition-colors group-hover:bg-cobalt"
+                        style={{ height: `${Math.max(2, (w.count / weekMax) * 100)}%` }}
+                      />
+                    </div>
+                  ))}
                 </div>
-              </Card>
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.1 }}>
-              <Card>
-                <div className="p-6">
-                  <Clock className="w-5 h-5 text-gray-400 dark:text-gray-500 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {formatResolutionTime(analytics.avg_resolution_time_seconds)}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    Resolution Time
-                  </div>
-                  <div className="text-xs text-gray-500 dark:text-gray-500 mt-2">
-                    Average duration
-                  </div>
+                <div className="mt-2 flex gap-2 border-t border-line pt-2 sm:gap-3">
+                  {weeks.map((w) => (
+                    <span key={w.week} className="flex-1 text-center font-mono text-[10px] text-muted">
+                      {weekLabel(w.week)}
+                    </span>
+                  ))}
                 </div>
-              </Card>
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.15 }}>
-              <Card>
-                <div className="p-6">
-                  <Star className="w-5 h-5 text-gray-400 dark:text-gray-500 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {satisfactionScore != null ? `${satisfactionScore}/5` : 'N/A'}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    Satisfaction
-                  </div>
-                  <div className="text-xs text-gray-500 dark:text-gray-500 mt-2">
-                    {satisfactionScore != null ? 'From feedback' : 'No data yet'}
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          </div>
+              </div>
+            )}
+          </section>
 
           <ResolutionAnalytics />
 
           {advancedAnalytics && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <Card>
-                <div className="p-6">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-gray-400" />
-                    Deflection by category
-                  </h3>
-                  {advancedAnalytics.deflection_by_category?.length ? (
-                    <ul className="mt-4 space-y-2">
-                      {advancedAnalytics.deflection_by_category.slice(0, 8).map((row) => (
-                        <li key={row.category} className="flex justify-between text-sm">
-                          <span className="text-gray-600 dark:text-gray-400 capitalize">{row.category}</span>
-                          <span className="font-medium text-gray-900 dark:text-white">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <section className="panel overflow-hidden">
+                {panelHead(BarChart3, 'Deflection by category', 'Share the AI handled without a person, then how many it processed.')}
+                {advancedAnalytics.deflection_by_category?.length ? (
+                  <ul className="space-y-3 px-5 py-4">
+                    {advancedAnalytics.deflection_by_category.slice(0, 8).map((row) => (
+                      <li key={row.category}>
+                        <div className="flex items-baseline justify-between gap-2 text-sm">
+                          <span className="capitalize text-ink">{row.category}</span>
+                          <span className="font-mono text-[12px] tabular-nums text-ink">
                             {row.deflection_rate_percent != null ? `${row.deflection_rate_percent}%` : '—'}
-                            <span className="text-xs text-gray-500 ml-1">({row.agent_processed_count})</span>
+                            <span className="ml-1 text-muted">· {row.agent_processed_count}</span>
                           </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">No agent-processed tickets yet</p>
-                  )}
-                </div>
-              </Card>
+                        </div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/[0.06]">
+                          <div className="h-full rounded-full bg-cobalt" style={{ width: `${Math.min(100, Number(row.deflection_rate_percent) || 0)}%` }} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-5 py-8 text-center text-[13px] text-muted">No AI-processed requests yet.</p>
+                )}
+              </section>
 
-              <Card>
-                <div className="p-6">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-gray-400" />
-                    Confidence calibration
-                  </h3>
-                  {advancedAnalytics.confidence_calibration?.length ? (
-                    <ul className="mt-4 space-y-2">
-                      {advancedAnalytics.confidence_calibration.map((row) => (
-                        <li key={row.confidence_bucket} className="text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">{row.confidence_bucket}</span>
-                            <span className="text-xs text-gray-500">{row.samples} samples</span>
-                          </div>
-                          <div className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">
-                            Resolved w/o escalation: {row.resolved_without_escalation_rate_percent ?? '—'}%
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">No confidence logs yet</p>
-                  )}
-                </div>
-              </Card>
+              <section className="panel overflow-hidden">
+                {panelHead(Activity, 'Confidence calibration', 'Resolved without escalation, by AI confidence. The number after the dot is the sample size.')}
+                {advancedAnalytics.confidence_calibration?.length ? (
+                  <ul className="space-y-3 px-5 py-4">
+                    {advancedAnalytics.confidence_calibration.map((row) => (
+                      <li key={row.confidence_bucket}>
+                        <div className="flex items-baseline justify-between gap-2 text-sm">
+                          <span className="font-mono text-[12px] text-ink">{row.confidence_bucket}</span>
+                          <span className="font-mono text-[12px] tabular-nums text-ink">
+                            {row.resolved_without_escalation_rate_percent ?? '—'}%
+                            <span className="ml-1 text-muted">· {row.samples}</span>
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/[0.06]">
+                          <div
+                            className="h-full rounded-full bg-emerald-500"
+                            style={{ width: `${Math.min(100, Number(row.resolved_without_escalation_rate_percent) || 0)}%` }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-5 py-8 text-center text-[13px] text-muted">No confidence logs yet.</p>
+                )}
+              </section>
 
-              <Card>
-                <div className="p-6">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-gray-400" />
-                    Workflow bottlenecks
-                  </h3>
-                  {advancedAnalytics.workflow_bottlenecks?.length ? (
-                    <ul className="mt-4 space-y-2">
-                      {advancedAnalytics.workflow_bottlenecks.slice(0, 6).map((row) => (
-                        <li key={row.step_title} className="text-sm">
-                          <div className="flex justify-between gap-2">
-                            <span className="text-gray-600 dark:text-gray-400 truncate">{row.step_title}</span>
-                            <span className="text-xs text-amber-600 dark:text-amber-400 shrink-0">
-                              {row.overdue_now > 0 ? `${row.overdue_now} overdue` : `${row.active_now} active`}
-                            </span>
-                          </div>
+              <section className="panel overflow-hidden">
+                {panelHead(Clock, 'Workflow bottlenecks', 'Steps where playbooks wait longest.')}
+                {advancedAnalytics.workflow_bottlenecks?.length ? (
+                  <ul className="divide-y divide-line">
+                    {advancedAnalytics.workflow_bottlenecks.slice(0, 6).map((row) => (
+                      <li key={row.step_title} className="flex items-start gap-3 px-5 py-3">
+                        <span aria-hidden className={cn('dot mt-1.5', row.overdue_now > 0 ? 'bg-red-500' : 'bg-cobalt')} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm text-ink">{row.step_title}</p>
                           {row.median_hours_from_workflow_start != null && (
-                            <div className="text-xs text-gray-500 dark:text-gray-500">
-                              Median {row.median_hours_from_workflow_start}h from start
-                            </div>
+                            <p className="font-mono text-[11px] text-muted">median {row.median_hours_from_workflow_start}h from start</p>
                           )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">No workflow steps yet</p>
-                  )}
-                </div>
-              </Card>
+                        </div>
+                        <span className={cn('shrink-0 font-mono text-[11px]', row.overdue_now > 0 ? 'text-red-600 dark:text-red-400' : 'text-muted')}>
+                          {row.overdue_now > 0 ? `${row.overdue_now} overdue` : `${row.active_now} active`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-5 py-8 text-center text-[13px] text-muted">No playbook steps yet.</p>
+                )}
+              </section>
             </div>
           )}
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="border border-dashed border-gray-300 dark:border-gray-600">
-              <div className="p-6">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Performance Tracking</h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-                  Real-time metrics and KPIs for resolution times and agent performance
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">Coming soon</p>
-              </div>
-            </Card>
-            <Card className="border border-dashed border-gray-300 dark:border-gray-600">
-              <div className="p-6">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Trend Analysis</h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-                  Historical trends to identify patterns and optimize support
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">Coming soon</p>
-              </div>
-            </Card>
-          </div>
         </>
       )}
     </div>

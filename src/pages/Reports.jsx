@@ -1,19 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  Download,
-  FileBarChart,
-  RefreshCw,
-  RotateCcw,
-  ShieldCheck,
-} from 'lucide-react';
-import Card from '../components/ui/Card';
+import { AlertTriangle, Download, RefreshCw, ShieldCheck } from 'lucide-react';
 import Button from '../components/ui/Button';
 import { api } from '../services/api';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
+import { proofBreakdown } from '../utils/proofReport';
+import { cn } from '../utils/cn';
 
 const SOURCE_OPTIONS = [
   { value: '', label: 'All sources' },
@@ -155,37 +147,17 @@ const Reports = ({ activeTeamId }) => {
     ? new Date(report.ledger_start_at).toLocaleString()
     : null;
 
+  const breakdown = proofBreakdown(report);
+  const fieldClass = 'input-enterprise !min-h-0 h-9 py-0 text-[13px]';
+  const labelClass = 'block text-[12px] font-medium text-muted';
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={loadReport} loading={loading}>
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleExport} loading={exporting} disabled={loading}>
-            <Download className="w-4 h-4 mr-2" />
-            Export CSV
-          </Button>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-900/20 px-4 py-3 text-sm text-sky-900 dark:text-sky-100">
-        {ledgerStart
-          ? `Ledger events since ${ledgerStart}. Tickets closed before the ledger shipped have no historical events.`
-          : 'No ledger events yet for this workspace. Metrics will populate as tickets are closed, escalated, or reopened.'}
-        {' '}Silence closes the ticket after the verification window. It is not an explicit confirmation, and it is counted on its own.
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3">
+      <section className="panel flex flex-wrap items-end gap-3 p-4">
         {clients.length > 0 && (
-          <label className="text-sm text-gray-600 dark:text-gray-400">
-            Proof report for
-            <select
-              value={reportTeamId}
-              onChange={(e) => setReportTeamId(e.target.value)}
-              className="mt-1 block rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm min-w-[10rem]"
-            >
+          <label className={labelClass}>
+            Report for
+            <select value={reportTeamId} onChange={(e) => setReportTeamId(e.target.value)} className={cn(fieldClass, 'mt-1.5 min-w-[10rem]')}>
               <option value="">This workspace</option>
               {clients.map((client) => (
                 <option key={client.id} value={client.id}>{client.name}</option>
@@ -193,156 +165,151 @@ const Reports = ({ activeTeamId }) => {
             </select>
           </label>
         )}
-        <label className="text-sm text-gray-600 dark:text-gray-400">
+        <label className={labelClass}>
           From
-          <input
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className="mt-1 block rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
-          />
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={cn(fieldClass, 'mt-1.5')} />
         </label>
-        <label className="text-sm text-gray-600 dark:text-gray-400">
+        <label className={labelClass}>
           To
-          <input
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className="mt-1 block rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
-          />
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={cn(fieldClass, 'mt-1.5')} />
         </label>
-        <label className="text-sm text-gray-600 dark:text-gray-400">
+        <label className={labelClass}>
           Source
-          <select
-            value={source}
-            onChange={(e) => setSource(e.target.value)}
-            className="mt-1 block rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm min-w-[8rem]"
-          >
+          <select value={source} onChange={(e) => setSource(e.target.value)} className={cn(fieldClass, 'mt-1.5 min-w-[8rem]')}>
             {SOURCE_OPTIONS.map((o) => (
               <option key={o.value || 'all'} value={o.value}>{o.label}</option>
             ))}
           </select>
         </label>
-        <label className="text-sm text-gray-600 dark:text-gray-400">
+        <label className={labelClass}>
           Category
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="mt-1 block rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm min-w-[8rem]"
-          >
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className={cn(fieldClass, 'mt-1.5 min-w-[8rem]')}>
             <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c.value} value={c.value}>{c.label}</option>
             ))}
           </select>
         </label>
-      </div>
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={loadReport} loading={loading}>
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </Button>
+          <Button variant="secondary" size="sm" className="gap-1.5" onClick={handleExport} loading={exporting} disabled={loading}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
+      </section>
 
       {error && (
-        <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4 flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-          <p className="text-amber-800 dark:text-amber-200 text-sm">{error}</p>
-          <Button variant="outline" size="sm" onClick={loadReport}>Retry</Button>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3" role="alert">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />
+          <p className="flex-1 text-sm text-ink">{error}</p>
+          <Button variant="secondary" size="sm" onClick={loadReport}>Retry</Button>
         </div>
       )}
 
       {loading && !report ? (
-        <div className="text-sm text-gray-500 dark:text-gray-400">Loading proof report…</div>
+        <div className="space-y-4">
+          <div className="panel h-56 animate-pulse" />
+          <div className="panel h-28 animate-pulse" />
+        </div>
       ) : report ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-              <Card>
-                <div className="p-6">
-                  <FileBarChart className="w-5 h-5 text-gray-400 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {report.received ?? 0}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Received</div>
-                  <div className="text-xs text-gray-500 mt-2">
-                    {report.no_ledger_data ?? 0} with no ledger data
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-              <Card>
-                <div className="p-6">
-                  <ShieldCheck className="w-5 h-5 text-gray-400 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {strictRate != null ? `${Number(strictRate).toFixed(1)}%` : 'N/A'}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    AI closed & stayed closed
-                  </div>
-                  <div className="text-xs text-gray-500 mt-2">
-                    {report.ai_closed_stayed_closed ?? 0} / {report.received ?? 0} received
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <Card>
-                <div className="p-6">
-                  <CheckCircle className="w-5 h-5 text-gray-400 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {report.ai_closed ?? 0}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">AI closed</div>
-                  <div className="text-xs text-gray-500 mt-2">
-                    Explicit confirm: {report.ai_closed_and_confirmed ?? 0}
-                    {' · '}
-                    Silence close: {report.ai_closed_auto_confirmed_by_silence ?? 0}
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-              <Card>
-                <div className="p-6">
-                  <RotateCcw className="w-5 h-5 text-gray-400 mb-3" />
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {report.ai_closed_then_reopened ?? 0}
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">AI closed then reopened</div>
-                  <div className="text-xs text-gray-500 mt-2">
-                    Escalated: {report.escalated ?? 0} · Human closed: {report.human_closed ?? 0}
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card>
-              <div className="p-6 flex items-start gap-3">
-                <Clock className="w-5 h-5 text-gray-400 mt-0.5" />
-                <div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Median time to first AI</div>
-                  <div className="text-xl font-semibold text-gray-900 dark:text-white mt-1">
-                    {formatSeconds(report.median_seconds_to_first_ai)}
-                  </div>
-                </div>
+          <motion.section
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="panel grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
+          >
+            <div className="flex flex-col justify-between gap-6 border-b border-line p-6 lg:border-b-0 lg:border-r">
+              <div>
+                <p className="type-eyebrow flex items-center gap-2">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  AI closed and stayed closed
+                </p>
+                <p className="type-metric mt-4 text-[3.5rem] leading-none">
+                  {strictRate != null ? `${Number(strictRate).toFixed(1)}%` : '—'}
+                </p>
+                <p className="mt-3 text-sm text-muted">
+                  <span className="font-medium text-ink">{report.ai_closed_stayed_closed ?? 0}</span> of{' '}
+                  <span className="font-medium text-ink">{report.received ?? 0}</span> requests received in this period.
+                </p>
               </div>
-            </Card>
-            <Card>
-              <div className="p-6 flex items-start gap-3">
-                <Clock className="w-5 h-5 text-gray-400 mt-0.5" />
-                <div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Median time to first close</div>
-                  <div className="text-xl font-semibold text-gray-900 dark:text-white mt-1">
-                    {formatSeconds(report.median_seconds_to_resolution)}
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </div>
+              <p className="font-mono text-[11px] text-muted">
+                {ledgerStart ? `Ledger since ${ledgerStart}` : 'No ledger events yet'}
+              </p>
+            </div>
 
-          <p className="text-xs text-gray-500 dark:text-gray-500">
-            Legacy deflection lives on Analytics / outcome-metrics and is not a proof metric.
+            <div className="p-6">
+              <p className="type-eyebrow">Where every request ended up</p>
+              <div
+                className="mt-4 flex h-3 overflow-hidden rounded-full bg-ink/[0.06]"
+                role="img"
+                aria-label={breakdown.segments.map((seg) => `${seg.label}: ${seg.count}`).join(', ')}
+              >
+                {breakdown.segments.map((seg) =>
+                  seg.count > 0 ? (
+                    <span key={seg.id} className={cn('h-full', seg.tone)} style={{ width: `${seg.percent}%` }} />
+                  ) : null
+                )}
+              </div>
+              <ul className="mt-5 divide-y divide-line">
+                {breakdown.segments.map((seg) => (
+                  <li key={seg.id} className="flex items-center gap-3 py-2 text-sm">
+                    <span aria-hidden className={cn('dot', seg.tone)} />
+                    <span className="flex-1 text-ink">{seg.label}</span>
+                    <span className="w-12 text-right font-mono text-[12px] tabular-nums text-ink">{seg.count}</span>
+                    <span className="w-14 text-right font-mono text-[11px] tabular-nums text-muted">
+                      {breakdown.total ? `${seg.percent.toFixed(1)}%` : '—'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[13px] text-muted">
+                Silence closes a request after the verification window. It is counted on its own, never as a confirmation.
+              </p>
+            </div>
+          </motion.section>
+
+          <section className="panel grid grid-cols-2 overflow-hidden lg:grid-cols-4">
+            {[
+              {
+                label: 'Received',
+                value: report.received ?? 0,
+                note: `${report.escalated ?? 0} escalated · ${report.human_closed ?? 0} closed by a person`,
+              },
+              {
+                label: 'Closed by the AI',
+                value: report.ai_closed ?? 0,
+                note: `${report.ai_closed_then_reopened ?? 0} reopened afterwards`,
+              },
+              { label: 'Median time to first AI reply', value: formatSeconds(report.median_seconds_to_first_ai), note: 'From request to first AI action' },
+              { label: 'Median time to first close', value: formatSeconds(report.median_seconds_to_resolution), note: 'By the AI or a person' },
+            ].map((m, i) => (
+              <div
+                key={m.label}
+                className={cn(
+                  'px-5 py-4',
+                  i % 2 === 1 && 'border-l border-line',
+                  i > 1 && 'border-t border-line lg:border-t-0',
+                  i === 2 && 'lg:border-l'
+                )}
+              >
+                <p className="text-[13px] text-muted">{m.label}</p>
+                <p className="type-metric mt-2 text-[1.75rem] leading-none">{m.value}</p>
+                <p className="mt-2 font-mono text-[11px] text-muted">{m.note}</p>
+              </div>
+            ))}
+          </section>
+
+          {!ledgerStart && (
+            <p className="text-[13px] text-muted">
+              Metrics fill in as requests are closed, escalated or reopened. Requests closed before the ledger existed have no history.
+            </p>
+          )}
+          <p className="text-[12px] text-muted/80">
+            {report.no_ledger_data ?? 0} requests in this period have no ledger events. Legacy deflection lives under Analytics and is not a proof metric.
           </p>
         </>
       ) : null}
