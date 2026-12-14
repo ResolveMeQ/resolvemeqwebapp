@@ -230,7 +230,7 @@ const Header = ({
 
   return (
     <header className={cn(
-      'sticky top-0 z-30 bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 pt-[env(safe-area-inset-top)]',
+      'sticky top-0 z-30 bg-paper/80 backdrop-blur-md supports-[backdrop-filter]:bg-paper/70 border-b border-line pt-[env(safe-area-inset-top)]',
       className
     )}>
       {user && replyNeededCount > 0 && (
@@ -253,7 +253,7 @@ const Header = ({
       {/* Mobile: search icon groups with theme/notifications (not centered). Desktop: search field flexes. */}
       <div
         className={cn(
-          'flex items-center gap-2 sm:gap-3 pl-16 lg:pl-6 pr-4 sm:pr-6 py-3 flex-nowrap w-full min-w-0',
+          'flex h-14 items-center gap-2 sm:gap-3 pl-16 lg:pl-10 pr-4 sm:pr-8 lg:pr-10 flex-nowrap w-full min-w-0',
           mobileSearchOpen && 'max-md:gap-2'
         )}
       >
@@ -261,15 +261,15 @@ const Header = ({
           data-tour="global-search"
           className={cn(
             'min-w-0 flex items-center',
-            mobileSearchOpen ? 'flex-1 w-full min-w-0' : 'hidden md:flex md:flex-1'
+            mobileSearchOpen ? 'flex-1 w-full min-w-0' : 'hidden md:flex md:flex-1 md:max-w-md'
           )}
         >
           <form data-global-search-field onSubmit={handleSearch} className="relative w-full min-w-0">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={18} />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted pointer-events-none" size={15} />
             <input
               ref={mobileSearchInputRef}
               type="text"
-              placeholder="Search tickets, users, knowledge base..."
+              placeholder="Search requests, people, articles…"
               value={searchQuery}
               onChange={(e) => {
                 const v = e.target.value;
@@ -293,7 +293,7 @@ const Header = ({
                   }
                 }
               }}
-              className="w-full min-w-0 pl-10 pr-10 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder-gray-500 dark:placeholder-gray-500 text-gray-900 dark:text-gray-100 text-sm transition-colors duration-150"
+              className="w-full min-w-0 h-9 pl-9 pr-10 bg-surface border border-line rounded-lg text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
             />
             <button
               type="button"
@@ -362,9 +362,9 @@ const Header = ({
                   </span>
                 </span>
               </div>
-              <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/20">
+              <div className="hidden md:flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-line bg-surface">
                 <Gem className="w-3.5 h-3.5 text-primary-600 dark:text-primary-300" />
-                <span className="text-xs font-semibold text-primary-700 dark:text-primary-200 uppercase tracking-[0.08em]">{planName}</span>
+                <span className="font-mono text-[10.5px] font-medium text-muted uppercase tracking-[0.08em]">{planName}</span>
               </div>
             </>
           )}
@@ -377,7 +377,7 @@ const Header = ({
                 setIsNotificationsOpen(false);
                 setIsUserMenuOpen(false);
               }}
-              className="p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-150"
+              className="p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg hover:bg-ink/5 transition-colors duration-150"
               aria-label="Theme options"
             >
               {themeOptions.find(option => option.value === theme)?.icon && 
@@ -394,7 +394,7 @@ const Header = ({
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
-                  className="absolute right-0 mt-2 w-44 max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-lg z-50"
+                  className="absolute right-0 mt-2 w-44 max-w-[calc(100vw-2rem)] bg-surface border border-line rounded-xl shadow-float z-50"
                 >
                   <div className="p-1">
                     {themeOptions.map((option) => (
@@ -429,7 +429,7 @@ const Header = ({
                 setIsUserMenuOpen(false);
                 setIsThemeMenuOpen(false);
               }}
-              className="p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-150 relative"
+              className="p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg hover:bg-ink/5 transition-colors duration-150 relative"
               aria-label="Notifications"
             >
               <Bell size={18} className="text-gray-600 dark:text-gray-400" />
@@ -444,9 +444,9 @@ const Header = ({
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
-                  className="absolute right-0 mt-2 w-80 max-w-[min(20rem,calc(100vw-2rem))] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-lg z-50"
+                  className="absolute right-0 mt-2 w-80 max-w-[min(20rem,calc(100vw-2rem))] bg-surface border border-line rounded-xl shadow-float z-50"
                 >
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+                  <div className="px-4 py-3 border-b border-line flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
                     {unreadCount > 0 && (
                       <button
@@ -522,10 +522,10 @@ const Header = ({
                   setIsNotificationsOpen(false);
                   setIsThemeMenuOpen(false);
                 }}
-                className="flex items-center space-x-2.5 px-1.5 sm:px-2 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-150"
+                className="flex items-center space-x-2.5 px-1.5 sm:px-2 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg hover:bg-ink/5 transition-colors duration-150"
                 aria-label="User menu"
               >
-                <div className="w-7 h-7 bg-primary-600 rounded-full flex items-center justify-center">
+                <div className="w-7 h-7 bg-gradient-to-br from-cobalt to-cobalt-soft rounded-full flex items-center justify-center ring-2 ring-surface">
                   {user?.avatar || user?.profile_image_url ? (
                     <img src={user.avatar || user.profile_image_url} alt={accountMenuName} className="w-full h-full rounded-full object-cover" />
                   ) : (
@@ -567,14 +567,14 @@ const Header = ({
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
-                  className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-lg z-50"
+                  className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-surface border border-line rounded-xl shadow-float z-50"
                 >
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-800">
+                  <div className="px-4 py-3 border-b border-line">
                     <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{accountMenuName}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-500 truncate mt-0.5">{accountMenuEmail}</p>
                   </div>
                   {userTeams.length > 0 && (
-                    <div className="p-1 border-b border-gray-200 dark:border-gray-800">
+                    <div className="p-1 border-b border-line">
                       <p className="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">
                         Workspace
                       </p>

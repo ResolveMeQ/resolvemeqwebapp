@@ -10,8 +10,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
-import AuthThemeToggle from '../../components/auth/AuthThemeToggle';
-import BrandLogo from '../../components/brand/BrandLogo';
+import AuthLayout from '../../components/auth/AuthLayout';
 import CodeEntrySection from '../../components/auth/CodeEntrySection';
 import { api } from '../../services/api';
 
@@ -127,20 +126,16 @@ const ResetPassword = ({ onNavigateToLogin }) => {
   const passwordStrength = getPasswordStrength(formData.password);
 
   return (
-    <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-      <AuthThemeToggle />
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex justify-center mb-6">
-            <BrandLogo adaptive variant="lockup" className="h-10" markClassName="h-10 w-10" wordmarkClassName="text-2xl" />
-          </div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Reset password</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+    <AuthLayout>
+      <div className="w-full">
+        <div className="mb-8">
+          <h1 className="type-auth-title">Reset password</h1>
+          <p className="mt-2 text-[15px] text-muted">
             {fromLink ? 'Enter your new password below' : 'Enter your email and the 6-digit code from your reset email, then choose a new password.'}
           </p>
         </div>
 
-        <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8">
+        <div>
           <form onSubmit={handleSubmit} className="space-y-5">
             {!fromLink && (
               <>
@@ -164,7 +159,7 @@ const ResetPassword = ({ onNavigateToLogin }) => {
               </>
             )}
             <div>
-              <label htmlFor="password" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="password" className="block text-[13px] font-medium text-ink mb-1.5">
                 New Password
               </label>
               <div className="relative">
@@ -177,7 +172,7 @@ const ResetPassword = ({ onNavigateToLogin }) => {
                   type={showPassword ? 'text' : 'password'}
                   value={formData.password}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 pr-10 ${errors.password ? 'border-red-300 dark:border-red-600' : ''}`}
+                  className={`input-enterprise h-11 pl-10 pr-10 ${errors.password ? 'border-red-300 dark:border-red-600' : ''}`}
                   placeholder="Enter new password"
                 />
                 <button
@@ -219,7 +214,7 @@ const ResetPassword = ({ onNavigateToLogin }) => {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="confirmPassword" className="block text-[13px] font-medium text-ink mb-1.5">
                 Confirm Password
               </label>
               <div className="relative">
@@ -232,7 +227,7 @@ const ResetPassword = ({ onNavigateToLogin }) => {
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 pr-10 ${errors.confirmPassword ? 'border-red-300 dark:border-red-600' : ''}`}
+                  className={`input-enterprise h-11 pl-10 pr-10 ${errors.confirmPassword ? 'border-red-300 dark:border-red-600' : ''}`}
                   placeholder="Confirm new password"
                 />
                 <button
@@ -323,7 +318,7 @@ const ResetPassword = ({ onNavigateToLogin }) => {
           </p>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import GlobalSearchPanel from '../GlobalSearchPanel';
+import CommandPalette from '../CommandPalette';
 import AgentQuotaBanner from '../AgentQuotaBanner';
 import { cn } from '../../utils/cn';
 import { activeNavId } from '../../utils/navigation';
@@ -58,7 +59,8 @@ const Layout = ({
   }, [searchQuery, onSearch]);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-paper">
+      <CommandPalette staff={userCanAccessEscalationQueue(user)} />
       {/* Sidebar */}
       <Sidebar
         collapsed={sidebarCollapsed}
@@ -78,8 +80,8 @@ const Layout = ({
       {/* Main Content Area */}
       <div
         className={cn(
-          'min-h-screen transition-[margin] duration-300 ease-out',
-          sidebarCollapsed ? 'lg:ml-[80px]' : 'lg:ml-[280px]'
+          'min-h-screen transition-[margin] duration-[250ms] ease-out',
+          sidebarCollapsed ? 'lg:ml-[68px]' : 'lg:ml-[248px]'
         )}
       >
         {/* Header */}
@@ -111,7 +113,7 @@ const Layout = ({
         />
 
         {/* Page Content */}
-        <main className="p-4 sm:p-6 pb-[max(5rem,calc(env(safe-area-inset-bottom)+4.5rem))] sm:pb-6">
+        <main className="px-4 pt-6 sm:px-8 lg:px-10 lg:pt-8 pb-[max(5rem,calc(env(safe-area-inset-bottom)+4.5rem))] sm:pb-10">
           <div className="max-w-7xl mx-auto w-full min-w-0">
             {React.Children.map(children, (child) =>
               React.isValidElement(child) && onRefreshUserData

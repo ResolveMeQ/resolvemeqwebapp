@@ -12,8 +12,7 @@ import {
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
-import AuthThemeToggle from '../../components/auth/AuthThemeToggle';
-import BrandLogo from '../../components/brand/BrandLogo';
+import AuthLayout from '../../components/auth/AuthLayout';
 import { isGoogleAuthEnabled } from '../../utils/googleAuth';
 import { api } from '../../services/api';
 
@@ -142,10 +141,9 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
 
   if (success) {
     return (
-      <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-        <AuthThemeToggle />
-        <div className="w-full max-w-md">
-          <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8 text-center">
+      <AuthLayout>
+        <div className="w-full">
+          <div className="text-center">
             <div className="w-16 h-16 bg-green-50 dark:bg-green-900/20 rounded-lg flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
@@ -179,27 +177,23 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
             </div>
           </div>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-      <AuthThemeToggle />
+    <AuthLayout>
       <div className="w-full max-w-lg">
-        <div className="text-center mb-8">
-          <div className="inline-flex justify-center mb-6">
-            <BrandLogo adaptive variant="lockup" className="h-10" markClassName="h-10 w-10" wordmarkClassName="text-2xl" />
-          </div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Create your account</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">Get started with enterprise IT support</p>
+        <div className="mb-8">
+          <h1 className="type-auth-title">Create your account</h1>
+          <p className="mt-2 text-[15px] text-muted">Set up a workspace in a few minutes. The AI stays supervised until you choose otherwise.</p>
         </div>
 
-        <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8">
+        <div>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="firstName" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+                <label htmlFor="firstName" className="block text-[13px] font-medium text-ink mb-1.5">
                   First Name
                 </label>
                 <div className="relative">
@@ -212,7 +206,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
                     type="text"
                     value={formData.firstName}
                     onChange={handleInputChange}
-                    className={`input-enterprise pl-10 ${errors.firstName ? 'border-red-300 dark:border-red-600' : ''}`}
+                    className={`input-enterprise h-11 pl-10 ${errors.firstName ? 'border-red-300 dark:border-red-600' : ''}`}
                     placeholder="John"
                   />
                 </div>
@@ -220,7 +214,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
               </div>
 
               <div>
-                <label htmlFor="lastName" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+                <label htmlFor="lastName" className="block text-[13px] font-medium text-ink mb-1.5">
                   Last Name
                 </label>
                 <div className="relative">
@@ -233,7 +227,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
                     type="text"
                     value={formData.lastName}
                     onChange={handleInputChange}
-                    className={`input-enterprise pl-10 ${errors.lastName ? 'border-red-300 dark:border-red-600' : ''}`}
+                    className={`input-enterprise h-11 pl-10 ${errors.lastName ? 'border-red-300 dark:border-red-600' : ''}`}
                     placeholder="Doe"
                   />
                 </div>
@@ -242,7 +236,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="email" className="block text-[13px] font-medium text-ink mb-1.5">
                 Email
               </label>
               <div className="relative">
@@ -255,7 +249,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
                   type="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 ${errors.email ? 'border-red-300 dark:border-red-600' : ''}`}
+                  className={`input-enterprise h-11 pl-10 ${errors.email ? 'border-red-300 dark:border-red-600' : ''}`}
                   placeholder="you@company.com"
                 />
               </div>
@@ -263,7 +257,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
             </div>
 
             <div>
-              <label htmlFor="company" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="company" className="block text-[13px] font-medium text-ink mb-1.5">
                 Company
               </label>
               <div className="relative">
@@ -276,7 +270,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
                   type="text"
                   value={formData.company}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 ${errors.company ? 'border-red-300 dark:border-red-600' : ''}`}
+                  className={`input-enterprise h-11 pl-10 ${errors.company ? 'border-red-300 dark:border-red-600' : ''}`}
                   placeholder="Acme Inc."
                 />
               </div>
@@ -284,7 +278,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="password" className="block text-[13px] font-medium text-ink mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -297,7 +291,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
                   type={showPassword ? 'text' : 'password'}
                   value={formData.password}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 pr-10 ${errors.password ? 'border-red-300 dark:border-red-600' : ''}`}
+                  className={`input-enterprise h-11 pl-10 pr-10 ${errors.password ? 'border-red-300 dark:border-red-600' : ''}`}
                   placeholder="Create a strong password"
                 />
                 <button
@@ -339,7 +333,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="confirmPassword" className="block text-[13px] font-medium text-ink mb-1.5">
                 Confirm Password
               </label>
               <div className="relative">
@@ -352,7 +346,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 pr-10 ${errors.confirmPassword ? 'border-red-300 dark:border-red-600' : ''}`}
+                  className={`input-enterprise h-11 pl-10 pr-10 ${errors.confirmPassword ? 'border-red-300 dark:border-red-600' : ''}`}
                   placeholder="Confirm your password"
                 />
                 <button
@@ -425,10 +419,10 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
               <div className="mt-6">
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
+                    <div className="w-full border-t border-line"></div>
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="px-2 bg-white dark:bg-gray-900 text-gray-500">Or continue with</span>
+                    <span className="px-3 bg-paper text-muted">Or continue with</span>
                   </div>
                 </div>
               </div>
@@ -456,7 +450,7 @@ const Signup = ({ onSignup, onNavigateToLogin, onGoogleSignedIn }) => {
           </div>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

@@ -11,14 +11,15 @@ export default function GoogleSignInButton({ onSignedIn, onError, disabled }) {
   const containerRef = useRef(null);
   // GoogleLogin only accepts a fixed pixel width (no responsive/% units), so we
   // measure the container and clamp it — otherwise it overflows narrow phone screens.
-  const [width, setWidth] = useState(384);
+  // 0 until measured: Google draws the button once, so render only after we know the width.
+  const [width, setWidth] = useState(0);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => {
       const measured = entry.contentRect.width;
-      if (measured > 0) setWidth(Math.round(Math.min(384, measured)));
+      if (measured > 0) setWidth(Math.round(Math.min(400, measured)));
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -47,10 +48,12 @@ export default function GoogleSignInButton({ onSignedIn, onError, disabled }) {
   return (
     <div
       ref={containerRef}
-      className={`flex w-full justify-center ${disabled ? 'pointer-events-none opacity-50' : ''}`}
+      className={`flex min-h-[44px] w-full min-w-0 max-w-full justify-center overflow-hidden ${disabled ? 'pointer-events-none opacity-50' : ''}`}
       aria-busy={disabled}
     >
+      {width > 0 && (
       <GoogleLogin
+        key={width}
         onSuccess={handleSuccess}
         onError={() => onError?.(new Error('Google sign-in was interrupted'))}
         text="continue_with"
@@ -59,6 +62,7 @@ export default function GoogleSignInButton({ onSignedIn, onError, disabled }) {
         width={width}
         locale="en"
       />
+      )}
     </div>
   );
 }

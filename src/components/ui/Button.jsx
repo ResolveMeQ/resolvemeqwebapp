@@ -21,21 +21,24 @@ const Button = React.forwardRef(({
   className,
   ...rest
 }, ref) => {
-  const baseClasses = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors duration-150 focus-visible-ring disabled:opacity-50 disabled:cursor-not-allowed';
-  
+  const baseClasses =
+    'inline-flex items-center justify-center gap-0 whitespace-nowrap font-semibold rounded-lg transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0';
+
+  // Ink & Cobalt, matching the marketing site's btn-primary / btn-secondary / btn-ink.
   const variants = {
-    primary: 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white shadow-sm',
-    secondary: 'bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200',
-    ghost: 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800',
-    outline: 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800',
-    danger: 'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white shadow-sm',
+    primary: 'bg-cobalt text-white hover:bg-cobalt-hover shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]',
+    ink: 'bg-ink text-paper hover:bg-ink/85',
+    secondary: 'bg-surface border border-line text-ink hover:border-ink/25 hover:bg-ink/[0.03]',
+    ghost: 'text-ink/80 hover:bg-ink/5 hover:text-ink',
+    outline: 'border border-ink/15 text-ink hover:border-ink/30 hover:bg-ink/[0.03]',
+    danger: 'bg-red-600 hover:bg-red-700 text-white',
   };
-  
+
   const sizes = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-base',
-    xl: 'px-6 py-3 text-base',
+    sm: 'h-8 px-3 text-[13px]',
+    md: 'h-9 px-3.5 text-sm',
+    lg: 'h-11 px-5 text-[15px]',
+    xl: 'h-12 px-6 text-[15px]',
   };
   
   const loadingSpinner = (

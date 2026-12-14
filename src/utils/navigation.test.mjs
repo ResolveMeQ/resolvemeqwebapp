@@ -7,6 +7,8 @@ import {
   activeNavId,
   activeSectionTab,
   legacyRedirect,
+  shortcutTarget,
+  commandEntries,
 } from './navigation.js';
 
 test('six places for everyone, plus the staff support queue', () => {
@@ -55,4 +57,24 @@ test('every tab has a description for the section header', () => {
 test('old workflow URLs land on the right automation tab', () => {
   assert.equal(legacyRedirect('/workflows'), '/automation/running');
   assert.equal(legacyRedirect('/workflows/templates'), '/automation/playbooks');
+});
+
+test('G-shortcuts resolve to places, staff-only ones only for staff', () => {
+  assert.equal(shortcutTarget('h'), '/');
+  assert.equal(shortcutTarget('R'), '/tickets');
+  assert.equal(shortcutTarget('c'), '/connect');
+  assert.equal(shortcutTarget('z'), null);
+});
+
+test('shortcut letters are unique', () => {
+  const keys = [...PRIMARY_NAV].map((i) => i.shortcut).filter(Boolean);
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('command entries include section tabs and hide staff pages for others', () => {
+  const ids = commandEntries().map((e) => e.id);
+  assert.ok(ids.includes('tab:automation:rules'));
+  assert.ok(ids.includes('nav:connect'));
+  assert.ok(!ids.includes('nav:support-queue'));
+  assert.ok(commandEntries({ staff: true }).some((e) => e.id === 'nav:support-queue'));
 });

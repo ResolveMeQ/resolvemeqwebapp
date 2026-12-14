@@ -3,8 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import CodeEntrySection from '../../components/auth/CodeEntrySection';
-import AuthThemeToggle from '../../components/auth/AuthThemeToggle';
-import BrandLogo from '../../components/brand/BrandLogo';
+import AuthLayout from '../../components/auth/AuthLayout';
 import { api } from '../../services/api';
 
 /**
@@ -66,10 +65,9 @@ const Verify = ({ onVerified, onNavigateToLogin }) => {
 
   if (success) {
     return (
-      <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-        <AuthThemeToggle />
-        <div className="w-full max-w-md">
-          <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8 text-center">
+      <AuthLayout>
+        <div className="w-full">
+          <div className="text-center">
             <div className="w-16 h-16 bg-green-50 dark:bg-green-900/20 rounded-lg flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
@@ -83,23 +81,19 @@ const Verify = ({ onVerified, onNavigateToLogin }) => {
             </Button>
           </div>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-      <AuthThemeToggle />
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex justify-center mb-6">
-            <BrandLogo adaptive variant="lockup" className="h-10" markClassName="h-10 w-10" wordmarkClassName="text-2xl" />
-          </div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Verify your email</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">Enter the verification code from your email</p>
+    <AuthLayout>
+      <div className="w-full">
+        <div className="mb-8">
+          <h1 className="type-auth-title">Verify your email</h1>
+          <p className="mt-2 text-[15px] text-muted">Enter the verification code from your email</p>
         </div>
 
-        <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8">
+        <div>
           <form onSubmit={handleSubmit} className="space-y-5">
             <CodeEntrySection
               email={email}
@@ -135,7 +129,7 @@ const Verify = ({ onVerified, onNavigateToLogin }) => {
           </div>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

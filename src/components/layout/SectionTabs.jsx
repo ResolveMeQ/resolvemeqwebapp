@@ -15,12 +15,12 @@ const SectionTabs = ({ section }) => {
 
   return (
     <header className="mb-6">
-      <h1 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">{title}</h1>
+      <h1 className="type-title">{title}</h1>
       {activeTab?.description && (
-        <p className="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">{activeTab.description}</p>
+        <p className="mt-2 max-w-2xl text-[15px] text-muted">{activeTab.description}</p>
       )}
-      <nav aria-label={`${title} pages`} className="mt-4 border-b border-gray-200 dark:border-gray-800">
-        <div className="-mb-px flex flex-wrap gap-1">
+      <nav aria-label={`${title} pages`} className="mt-5 border-b border-line">
+        <div className="flex flex-wrap">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -28,10 +28,10 @@ const SectionTabs = ({ section }) => {
               aria-current={active === tab.id ? 'page' : undefined}
               onClick={() => navigate(tab.href)}
               className={cn(
-                'border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                '-mb-px border-b-2 px-1 mr-5 py-2.5 text-sm font-medium transition-colors',
                 active === tab.id
-                  ? 'border-primary-600 text-primary-700 dark:border-primary-400 dark:text-primary-300'
-                  : 'border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                  ? 'border-ink text-ink'
+                  : 'border-transparent text-muted hover:text-ink'
               )}
             >
               {tab.label}

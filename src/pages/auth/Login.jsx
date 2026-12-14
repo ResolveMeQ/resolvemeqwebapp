@@ -9,8 +9,7 @@ import {
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
-import AuthThemeToggle from '../../components/auth/AuthThemeToggle';
-import BrandLogo from '../../components/brand/BrandLogo';
+import AuthLayout from '../../components/auth/AuthLayout';
 import { isGoogleAuthEnabled } from '../../utils/googleAuth';
 import { api, TokenService } from '../../services/api';
 
@@ -121,21 +120,17 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
   const showResendOption = errors.general && isUnverifiedError(errors.general);
 
   return (
-    <div className="min-h-screen brand-auth-shell flex items-center justify-center p-4">
-      <AuthThemeToggle />
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex justify-center mb-6">
-            <BrandLogo adaptive variant="lockup" className="h-10" markClassName="h-10 w-10" wordmarkClassName="text-2xl" />
-          </div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Welcome back</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">Sign in to your account</p>
+    <AuthLayout>
+      <div className="w-full">
+        <div className="mb-8">
+          <h1 className="type-auth-title">Welcome back</h1>
+          <p className="mt-2 text-[15px] text-muted">Sign in to your workspace.</p>
         </div>
 
-        <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl shadow-sm border border-blue-900/5 dark:border-blue-400/10 p-8">
+        <div>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="email" className="block text-[13px] font-medium text-ink mb-1.5">
                 Email
               </label>
               <div className="relative">
@@ -148,7 +143,7 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
                   type="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 ${
+                  className={`input-enterprise h-11 pl-10 ${
                     errors.email 
                       ? 'border-red-300 dark:border-red-600' 
                       : ''
@@ -164,7 +159,7 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+              <label htmlFor="password" className="block text-[13px] font-medium text-ink mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -177,7 +172,7 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
                   type={showPassword ? 'text' : 'password'}
                   value={formData.password}
                   onChange={handleInputChange}
-                  className={`input-enterprise pl-10 pr-10 ${
+                  className={`input-enterprise h-11 pl-10 pr-10 ${
                     errors.password 
                       ? 'border-red-300 dark:border-red-600' 
                       : ''
@@ -246,7 +241,7 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
 
             {showCodeEntry && (
               <div>
-                <label htmlFor="verification-code" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
+                <label htmlFor="verification-code" className="block text-[13px] font-medium text-ink mb-1.5">
                   Verification code
                 </label>
                 <input
@@ -257,7 +252,7 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
                   maxLength={6}
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
-                  className="input-enterprise font-mono text-center text-lg tracking-widest"
+                  className="input-enterprise h-11 font-mono text-center text-lg tracking-widest"
                   placeholder="6-digit code from email"
                 />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Enter the 6-digit code from your verification email, then click Sign in.</p>
@@ -290,10 +285,10 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
               <div className="mt-6">
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
+                    <div className="w-full border-t border-line"></div>
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="px-2 bg-white dark:bg-gray-900 text-gray-500">Or continue with</span>
+                    <span className="px-3 bg-paper text-muted">Or continue with</span>
                   </div>
                 </div>
               </div>
@@ -325,7 +320,7 @@ const Login = ({ onLogin, onNavigateToSignup, onNavigateToForgotPassword }) => {
           </div>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

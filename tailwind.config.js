@@ -1,4 +1,8 @@
 /** @type {import('tailwindcss').Config} */
+// Semantic tokens are RGB channels in index.css so opacity modifiers work in both themes.
+// They match the marketing site (resolvemeqWeb) so the app and the site read as one product.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: [
     "./index.html",
@@ -95,11 +99,37 @@ export default {
           900: '#7f1d1d',
           950: '#450a0a',
         },
+        // Ink neutrals, built on the marketing tokens: 50 paper, 200 line, 600 muted,
+        // 800 dark line, 900 dark surface, 950 ink. Every gray-* class in the app uses these.
         gray: {
           50: '#F4F5F7',
+          100: '#ECEEF1',
+          200: '#DFE3EA',
+          300: '#C5CBD5',
+          400: '#9DA7B5',
+          500: '#78828F',
+          600: '#5A6573',
+          700: '#3A424E',
+          800: '#272D38',
           900: '#151920',
           950: '#0C0F14',
         },
+        paper: v('paper'),
+        surface: {
+          DEFAULT: v('surface'),
+          raised: v('surface-raised'),
+          dark: v('surface-dark'),
+        },
+        ink: v('ink'),
+        muted: v('muted'),
+        line: v('line'),
+        cobalt: {
+          DEFAULT: '#1F4BFF',
+          hover: '#1A3FD9',
+          soft: '#6B8AFF',
+          tint: '#E8EDFF',
+        },
+        signal: '#FF5A1F',
         neutral: {
           50: '#f9fafb',
           100: '#f3f4f6',
@@ -128,6 +158,7 @@ export default {
         },
       },
       fontFamily: {
+        display: ['Schibsted Grotesk', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         sans: ['Schibsted Grotesk', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
       },
@@ -135,9 +166,9 @@ export default {
         'sm': '6px',
         'DEFAULT': '8px',
         'md': '8px',
-        'lg': '12px',
-        'xl': '12px',
-        '2xl': '12px',
+        'lg': '10px',
+        'xl': '14px',
+        '2xl': '20px',
       },
       boxShadow: {
         'xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
@@ -147,6 +178,9 @@ export default {
         'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04)',
         'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03)',
         '2xl': '0 25px 50px -12px rgba(0, 0, 0, 0.15)',
+        panel: '0 1px 0 rgba(12,15,20,0.04), 0 12px 32px -18px rgba(12,15,20,0.22)',
+        float: '0 1px 0 rgba(12,15,20,0.04), 0 28px 64px -16px rgba(12,15,20,0.32)',
+        ring: '0 0 0 1px rgb(var(--line))',
       },
       spacing: {
         '0': '0px',
