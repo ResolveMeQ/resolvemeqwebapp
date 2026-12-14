@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ListChecks,
   Plus,
   Pencil,
   Trash2,
@@ -30,7 +29,7 @@ import Card from '../components/ui/Card';
 import WorkspaceRequiredBanner from '../components/WorkspaceRequiredBanner';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
-import StatCard from '../components/ui/StatCard';
+import { createPortal } from 'react-dom';
 import EmptyState from '../components/ui/EmptyState';
 import { api } from '../services/api';
 import { cn } from '../utils/cn';
@@ -73,7 +72,7 @@ const STEP_TYPE_META = {
   auto_check: {
     label: 'Auto check',
     icon: Bot,
-    color: 'text-gray-600 dark:text-gray-400',
+    color: 'text-muted',
     bg: 'bg-gray-100 dark:bg-gray-800',
     hint: 'Connector verifies automatically (Okta user exists, etc.).',
   },
@@ -140,9 +139,8 @@ const STARTER_PLAYBOOKS = [
   },
 ];
 
-const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500';
-const labelClass = 'block text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5';
+const inputClass = 'input-enterprise text-sm';
+const labelClass = 'mb-1.5 block text-[13px] font-medium text-ink';
 
 function categoryLabel(categories, value) {
   if (!value) return 'Manual start';
@@ -156,7 +154,7 @@ function PipelinePreview({ steps, compact = false, maxVisible = 5 }) {
   const overflow = (steps?.length || 0) - visible.length;
 
   if (!visible.length) {
-    return <p className="text-xs text-gray-400 italic">No steps yet</p>;
+    return <p className="text-xs text-muted italic">No steps yet</p>;
   }
 
   return (
@@ -173,34 +171,34 @@ function PipelinePreview({ steps, compact = false, maxVisible = 5 }) {
                   'flex items-center justify-center rounded-full border',
                   compact ? 'w-6 h-6' : 'w-7 h-7',
                   meta.bg,
-                  'border-gray-200 dark:border-gray-700'
+                  'border-line'
                 )}
               >
                 <Icon className={cn(compact ? 'w-3 h-3' : 'w-3.5 h-3.5', meta.color)} />
               </span>
               {!isLast && (
-                <span className="w-px flex-1 min-h-[10px] bg-gray-200 dark:bg-gray-700 my-0.5" aria-hidden />
+                <span className="w-px flex-1 min-h-[10px] bg-line my-0.5" aria-hidden />
               )}
             </div>
             <div className={cn('min-w-0 pb-1', !isLast && (compact ? 'pb-2' : 'pb-3'))}>
-              <p className={cn('font-medium text-gray-900 dark:text-white truncate', compact ? 'text-xs' : 'text-sm')}>
+              <p className={cn('font-medium text-ink truncate', compact ? 'text-xs' : 'text-sm')}>
                 {step.title || 'Untitled step'}
               </p>
               {!compact && step.description && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">{step.description}</p>
+                <p className="text-xs text-muted mt-0.5 line-clamp-2">{step.description}</p>
               )}
               <div className="flex flex-wrap gap-1.5 mt-1">
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
                   {meta.label}
                 </Badge>
                 {step.due_days != null && (
-                  <span className="text-[10px] text-gray-400 flex items-center gap-0.5">
+                  <span className="text-[10px] text-muted flex items-center gap-0.5">
                     <Clock className="w-3 h-3" />
                     {step.due_days}d SLA
                   </span>
                 )}
                 {step.assignee_team && (
-                  <span className="text-[10px] text-gray-400 flex items-center gap-0.5">
+                  <span className="text-[10px] text-muted flex items-center gap-0.5">
                     <Users className="w-3 h-3" />
                     {step.assignee_team}
                   </span>
@@ -211,7 +209,7 @@ function PipelinePreview({ steps, compact = false, maxVisible = 5 }) {
         );
       })}
       {overflow > 0 && (
-        <li className="text-xs text-gray-400 pl-9">+{overflow} more step{overflow === 1 ? '' : 's'}</li>
+        <li className="text-xs text-muted pl-9">+{overflow} more step{overflow === 1 ? '' : 's'}</li>
       )}
     </ol>
   );
@@ -245,7 +243,7 @@ function StepEditorCard({
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900/60 shadow-sm overflow-hidden"
+      className="rounded-xl border border-line bg-surface/60 shadow-sm overflow-hidden"
     >
       <button
         type="button"
@@ -256,10 +254,10 @@ function StepEditorCard({
           <Icon className={cn('w-4 h-4', meta.color)} />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+          <p className="text-sm font-medium text-ink truncate">
             {step.title.trim() || `Step ${index + 1}`}
           </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{meta.label} · due in {step.due_days || 2} days</p>
+          <p className="text-xs text-muted">{meta.label} · due in {step.due_days || 2} days</p>
         </div>
         <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
           <button
@@ -283,7 +281,7 @@ function StepEditorCard({
           <button
             type="button"
             onClick={onDuplicate}
-            className="p-1.5 rounded-md text-gray-400 hover:text-primary-600"
+            className="p-1.5 rounded-md text-gray-400 hover:text-cobalt"
             aria-label="Duplicate step"
           >
             <Copy className="w-4 h-4" />
@@ -309,7 +307,7 @@ function StepEditorCard({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 pt-1 space-y-3 border-t border-gray-100 dark:border-gray-800">
+            <div className="px-4 pb-4 pt-1 space-y-3 border-t border-line">
               <div>
                 <label className={labelClass}>Title</label>
                 <input
@@ -388,21 +386,21 @@ function StepEditorCard({
                         className={cn(
                           'rounded-lg border p-3 text-left transition-all',
                           selected
-                            ? 'border-primary-500 bg-primary-50/60 dark:bg-primary-900/20 ring-1 ring-primary-500/30'
-                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                            ? 'border-cobalt bg-cobalt/[0.06] dark:bg-cobalt/10 ring-1 ring-cobalt/30'
+                            : 'border-line hover:border-gray-300 dark:hover:border-gray-600'
                         )}
                       >
                         <TypeIcon className={cn('w-4 h-4 mb-1.5', m.color)} />
-                        <p className="text-xs font-semibold text-gray-900 dark:text-white">{m.label}</p>
-                        <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">{m.hint}</p>
+                        <p className="text-xs font-semibold text-ink">{m.label}</p>
+                        <p className="text-[10px] text-muted mt-0.5 leading-snug">{m.hint}</p>
                       </button>
                     );
                   })}
                 </div>
               </div>
               {step.step_type === 'auto_check' && (
-                <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3 space-y-3">
-                  <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
+                <div className="rounded-lg border border-line bg-paper/40 p-3 space-y-3">
+                  <p className="text-xs font-semibold text-ink uppercase tracking-wide">
                     Auto check (connector)
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -462,22 +460,22 @@ function StepEditorCard({
                       />
                     </div>
                   )}
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                  <p className="text-[10px] text-muted">
                     Uses ticket reporter email. Connect the IdP in Settings → Integrations.
                   </p>
                 </div>
               )}
-              <details className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/30">
-                <summary className="px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-400 cursor-pointer select-none">
+              <details className="rounded-lg border border-line bg-gray-50/50 dark:bg-gray-900/30">
+                <summary className="px-3 py-2 text-xs font-medium text-muted cursor-pointer select-none">
                   Advanced automation
                 </summary>
                 <div className="px-3 pb-3 pt-1 space-y-3">
-                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={Boolean(step.auto_complete)}
                       onChange={(e) => onChange({ auto_complete: e.target.checked })}
-                      className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                      className="rounded border-gray-300 text-cobalt focus:ring-cobalt/30"
                     />
                     Auto-complete when step becomes active
                   </label>
@@ -495,8 +493,8 @@ function StepEditorCard({
                       ))}
                     </select>
                   </div>
-                  <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
-                    <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Branching (skip when ticket matches)</p>
+                  <div className="pt-2 border-t border-line">
+                    <p className="text-xs font-medium text-muted mb-2">Branching (skip when ticket matches)</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className={labelClass}>Ticket field</label>
@@ -511,7 +509,7 @@ function StepEditorCard({
                             <button
                               type="button"
                               onClick={() => onChange({ skip_field: conditionFields[0]?.value || 'category', skip_equals: '' })}
-                              className="text-[11px] text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap"
+                              className="text-[11px] text-cobalt dark:text-cobalt-soft hover:underline whitespace-nowrap"
                             >
                               Pick from list
                             </button>
@@ -544,7 +542,7 @@ function StepEditorCard({
                               <button
                                 type="button"
                                 onClick={() => onChange({ skip_equals: '' })}
-                                className="text-[11px] text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap"
+                                className="text-[11px] text-cobalt dark:text-cobalt-soft hover:underline whitespace-nowrap"
                               >
                                 Pick from list
                               </button>
@@ -873,58 +871,90 @@ const WorkflowTemplates = ({ activeTeamId }) => {
   ];
 
   return (
-    <div className="max-w-6xl pb-16">
-      {/* Hero */}
-      <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm mb-6">
-        <div className="p-6 md:p-8">
-          <div className="flex flex-wrap items-start justify-end gap-4">
-            {canManage && (
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => setShowStarters(true)}>
-                  <Copy className="w-4 h-4 mr-1.5" />
-                  Start from template
-                </Button>
-                <Button variant="primary" size="sm" onClick={openCreateBlank}>
-                  <Plus className="w-4 h-4 mr-1.5" />
-                  New playbook
-                </Button>
-              </div>
-            )}
+    <div className="space-y-5 pb-16">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search playbooks or categories…"
+              aria-label="Search playbooks"
+              className="input-enterprise !min-h-0 h-9 pl-9 text-[13px]"
+            />
           </div>
-          {!loading && (
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatCard label="Total playbooks" value={stats.total} icon={ListChecks} tone="primary" />
-              <StatCard label="Team-owned" value={stats.team} icon={Building2} tone="blue" />
-              <StatCard label="Auto-triggered" value={stats.auto} icon={Zap} tone="amber" />
-              <StatCard label="You can edit" value={stats.editable} icon={Pencil} tone="gray" />
-            </div>
-          )}
+          <div role="tablist" aria-label="Filter playbooks" className="inline-flex w-fit rounded-lg border border-line bg-paper p-0.5">
+            {scopeFilters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={scopeFilter === f.id}
+                onClick={() => setScopeFilter(f.id)}
+                className={cn(
+                  'h-7 rounded-md px-3 text-[13px] font-medium transition-colors',
+                  scopeFilter === f.id ? 'bg-surface text-ink shadow-panel ring-1 ring-line' : 'text-muted hover:text-ink'
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
+        {canManage && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" size="sm" className="gap-1.5" onClick={() => setShowStarters(true)}>
+              <Copy className="h-4 w-4" />
+              Start from template
+            </Button>
+            <Button variant="primary" size="sm" className="gap-1.5" onClick={openCreateBlank}>
+              <Plus className="h-4 w-4" />
+              New playbook
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {!loading && (
+        <section className="panel grid grid-cols-2 divide-line overflow-hidden sm:grid-cols-4 sm:divide-x">
+          {[
+            { label: 'Playbooks', value: stats.total, dot: 'bg-ink' },
+            { label: 'Team-owned', value: stats.team, dot: 'bg-cobalt' },
+            { label: 'Start automatically', value: stats.auto, dot: 'bg-amber-500' },
+            { label: 'You can edit', value: stats.editable, dot: 'bg-emerald-500' },
+          ].map((m, i) => (
+            <div key={m.label} className={cn('px-5 py-4', i > 1 && 'border-t border-line sm:border-t-0', i % 2 === 1 && 'border-l border-line sm:border-l-0')}>
+              <p className="flex items-center gap-2 text-[13px] text-muted">
+                <span aria-hidden className={cn('dot', m.dot)} />
+                {m.label}
+              </p>
+              <p className="type-metric mt-3 text-[2rem] leading-none">{m.value}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section className="panel grid gap-px overflow-hidden bg-line md:grid-cols-3">
+        {[
+          ['01', 'Define the steps', 'Tasks in order, each with an owner, a due time and, if needed, an approval.'],
+          ['02', 'Start it', 'By hand from Running, or automatically when a request lands in a category.'],
+          ['03', 'Track it', 'Slack or Teams alerts, overdue flags, and the request closes when the last step does.'],
+        ].map(([n, title, body]) => (
+          <div key={n} className="bg-surface px-5 py-4">
+            <p className="type-eyebrow">{n}</p>
+            <p className="mt-1.5 text-sm font-medium text-ink">{title}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">{body}</p>
+          </div>
+        ))}
       </section>
 
-      {/* How it works */}
-      <Card className="p-4 mb-6 bg-gray-50 dark:bg-gray-900/30">
-        <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide mb-3">
-          How playbooks work
-        </p>
-        <ol className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-gray-600 dark:text-gray-400 list-none">
-          <li>
-            <strong className="text-gray-800 dark:text-gray-200">1. Define steps</strong> — sequential tasks with owners, SLAs, and approval gates.
-          </li>
-          <li>
-            <strong className="text-gray-800 dark:text-gray-200">2. Auto-start or manual</strong> — match a ticket category or start from Workflows.
-          </li>
-          <li>
-            <strong className="text-gray-800 dark:text-gray-200">3. Notify & track</strong> — Slack/Teams alerts, overdue badges, ticket resolves on completion.
-          </li>
-        </ol>
-      </Card>
-
       {error && (
-        <Card className="p-4 mb-4 border-red-200 dark:border-red-900/50 text-sm text-red-700 dark:text-red-400 flex gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div className="flex gap-2 rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3 text-sm text-ink" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
           {error}
-        </Card>
+        </div>
       )}
 
       {!activeTeamId && !loading && (
@@ -932,50 +962,20 @@ const WorkflowTemplates = ({ activeTeamId }) => {
       )}
 
       {activeTeamId && !canManage && !loading && (
-        <Card className="p-4 mb-4 border-amber-200 dark:border-amber-900/40 bg-amber-50/60 dark:bg-amber-950/20 text-sm text-amber-900 dark:text-amber-200">
-          View-only: workspace owners and admins create team playbooks. Global templates are maintained by ResolveMeQ.
-        </Card>
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-sm text-ink">
+          View-only. Workspace owners and admins create team playbooks; global ones come from ResolveMeQ.
+        </div>
       )}
-
-      {/* Search + filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search playbooks or categories…"
-            className={cn(inputClass, 'pl-9')}
-          />
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {scopeFilters.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setScopeFilter(f.id)}
-              className={cn(
-                'px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-                scopeFilter === f.id
-                  ? 'bg-primary-600 text-white shadow-sm'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Template grid */}
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <Card key={i} className="p-5 animate-pulse h-44" />
+            <div key={i} className="panel h-44 animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card className="p-10">
+        <div className="panel p-10">
           <EmptyState
             icon={LayoutTemplate}
             title={search || scopeFilter !== 'all' ? 'No playbooks match your filters' : 'No playbooks yet'}
@@ -999,7 +999,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
               )
             }
           />
-        </Card>
+        </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           <AnimatePresence initial={false}>
@@ -1014,17 +1014,17 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                 >
-                  <Card
+                  <div
                     className={cn(
-                      'overflow-hidden transition-shadow hover:shadow-md',
-                      isExpanded && 'ring-1 ring-primary-500/30'
+                      'panel overflow-hidden transition-shadow hover:shadow-float',
+                      isExpanded && 'ring-2 ring-cobalt/25'
                     )}
                   >
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
-                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                            <h3 className="truncate text-[15px] font-semibold text-ink">
                               {tpl.name}
                             </h3>
                             {tpl.is_global ? (
@@ -1039,11 +1039,11 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                          <p className="font-mono text-[11px] text-muted">
                             {tpl.step_count} step{tpl.step_count === 1 ? '' : 's'}
                             <span className="mx-1.5">·</span>
                             {tpl.trigger_category ? (
-                              <span className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400">
+                              <span className="inline-flex items-center gap-1 text-cobalt dark:text-cobalt-soft">
                                 <Zap className="w-3 h-3" />
                                 Auto on {catLabel}
                               </span>
@@ -1055,8 +1055,9 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                         <button
                           type="button"
                           onClick={() => setExpandedId(isExpanded ? null : tpl.id)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-ink/[0.05] hover:text-ink"
                           aria-expanded={isExpanded}
+                          aria-label={isExpanded ? 'Show fewer steps' : 'Show all steps'}
                         >
                           <ChevronRight
                             className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-90')}
@@ -1068,9 +1069,9 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                         <PipelinePreview steps={tpl.steps} compact maxVisible={isExpanded ? 12 : 3} />
                       </div>
 
-                      <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                      <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-line">
                         <Button
-                          variant="outline"
+                          variant="primary"
                           size="sm"
                           type="button"
                           onClick={() => navigate('/automation/running', { state: { startTemplateId: tpl.id } })}
@@ -1086,7 +1087,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                         )}
                         {tpl.can_edit && (
                           <>
-                            <Button variant="outline" size="sm" type="button" onClick={() => openEdit(tpl)}>
+                            <Button variant="secondary" size="sm" type="button" onClick={() => openEdit(tpl)}>
                               <Pencil className="w-3.5 h-3.5 mr-1" />
                               Edit
                             </Button>
@@ -1095,7 +1096,8 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                               size="sm"
                               type="button"
                               onClick={() => setDeleteTarget(tpl)}
-                              className="text-red-600 hover:text-red-700 dark:text-red-400"
+                              className="ml-auto text-muted hover:bg-red-500/10 hover:text-red-600"
+                              aria-label="Delete playbook"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </Button>
@@ -1103,7 +1105,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                         )}
                       </div>
                     </div>
-                  </Card>
+                  </div>
                 </motion.div>
               );
             })}
@@ -1111,6 +1113,8 @@ const WorkflowTemplates = ({ activeTeamId }) => {
         </div>
       )}
 
+      {createPortal(
+        <>
       {/* Starter picker */}
       <AnimatePresence>
         {showStarters && (
@@ -1118,7 +1122,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 backdrop-blur-[2px] dark:bg-black/60 p-4"
             onClick={() => setShowStarters(false)}
           >
             <motion.div
@@ -1130,12 +1134,12 @@ const WorkflowTemplates = ({ activeTeamId }) => {
             >
               <Card className="p-6">
                 <div className="flex items-center justify-between mb-1">
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Start from a proven playbook</h2>
+                  <h2 className="text-lg font-semibold text-ink">Start from a proven playbook</h2>
                   <button type="button" onClick={() => setShowStarters(false)} aria-label="Close">
                     <X className="w-5 h-5 text-gray-400" />
                   </button>
                 </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
+                <p className="text-sm text-muted mb-5">
                   Pre-built step sequences you can customize before saving to your workspace.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -1145,19 +1149,19 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                       type="button"
                       onClick={() => openCreateFromStarter(starter)}
                       className={cn(
-                        'rounded-xl border border-l-4 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 text-left hover:shadow-sm transition-shadow',
+                        'rounded-xl border border-l-4 border-line bg-surface p-4 text-left hover:shadow-sm transition-shadow',
                         starter.accent
                       )}
                     >
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">{starter.name}</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">{starter.description}</p>
-                      <p className="text-[10px] text-primary-600 dark:text-primary-400 mt-3 font-medium">
+                      <p className="text-sm font-semibold text-ink">{starter.name}</p>
+                      <p className="text-xs text-muted mt-1 leading-relaxed">{starter.description}</p>
+                      <p className="text-[10px] text-cobalt dark:text-cobalt-soft mt-3 font-medium">
                         {starter.steps.length} steps · customize →
                       </p>
                     </button>
                   ))}
                 </div>
-                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-between items-center">
+                <div className="mt-4 pt-4 border-t border-line flex justify-between items-center">
                   <button
                     type="button"
                     className="text-sm text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
@@ -1185,21 +1189,21 @@ const WorkflowTemplates = ({ activeTeamId }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/50"
+            className="fixed inset-0 z-50 bg-ink/30 backdrop-blur-[2px] dark:bg-black/60"
           >
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="absolute inset-y-0 right-0 w-full max-w-4xl bg-white dark:bg-gray-950 shadow-2xl flex flex-col"
+              className="absolute inset-y-0 right-0 w-full max-w-4xl bg-surface shadow-float flex flex-col"
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800 shrink-0">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-line shrink-0">
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  <p className="text-xs text-muted uppercase tracking-wide">
                     {editorMode === 'edit' ? 'Edit playbook' : 'New playbook'}
                   </p>
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  <h2 className="text-lg font-semibold text-ink">
                     {form.name.trim() || 'Untitled playbook'}
                   </h2>
                 </div>
@@ -1242,7 +1246,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                           </option>
                         ))}
                       </select>
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1.5">
+                      <p className="text-[11px] text-muted mt-1.5">
                         Auto-start attaches this playbook when someone opens a ticket in that category.
                       </p>
                     </div>
@@ -1292,13 +1296,13 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                   </div>
 
                   <div className="lg:col-span-2 mt-6 lg:mt-0">
-                    <div className="lg:sticky lg:top-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-900/50 p-4">
-                      <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-3 flex items-center gap-1.5">
+                    <div className="lg:sticky lg:top-4 rounded-xl border border-line bg-gray-50/80 dark:bg-gray-900/50 p-4">
+                      <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-3 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
                         Live preview
                       </p>
                       <PipelinePreview steps={form.steps} maxVisible={20} />
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-4 leading-relaxed">
+                      <p className="text-[11px] text-muted mt-4 leading-relaxed">
                         Steps run strictly in order. Completing the last step resolves any linked ticket and notifies the requester.
                       </p>
                     </div>
@@ -1306,8 +1310,8 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                 </div>
               </div>
 
-              <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950">
-                <p className="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">
+              <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-t border-line bg-surface">
+                <p className="text-xs text-muted hidden sm:block">
                   {form.steps.length} step{form.steps.length === 1 ? '' : 's'}
                   {form.trigger_category
                     ? ` · auto on ${categoryLabel(categories, form.trigger_category)}`
@@ -1334,11 +1338,11 @@ const WorkflowTemplates = ({ activeTeamId }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/30 backdrop-blur-[2px] dark:bg-black/60 p-4"
           >
             <Card className="w-full max-w-sm p-6">
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Delete playbook?</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+              <h3 className="text-base font-semibold text-ink">Delete playbook?</h3>
+              <p className="text-sm text-muted mt-2">
                 &ldquo;{deleteTarget.name}&rdquo; will be removed. Active workflows already started are not affected.
               </p>
               <div className="flex justify-end gap-2 mt-6">
@@ -1365,7 +1369,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[55] bg-black/30"
+                  className="fixed inset-0 z-[55] bg-ink/20"
                   aria-label="Close onboarding panel"
                   onClick={() => setOnboardingPanelOpen(false)}
                 />
@@ -1374,33 +1378,33 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.98 }}
                   transition={{ duration: 0.2 }}
-                  className="fixed z-[56] w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-2xl overflow-hidden"
+                  className="fixed z-[56] w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface shadow-float overflow-hidden"
                   style={{
                     bottom: 'calc(5.5rem + env(safe-area-inset-bottom, 0px))',
                     right: 'max(1.5rem, env(safe-area-inset-right, 0px))',
                   }}
                 >
-                  <div className="p-4 border-b border-gray-100 dark:border-gray-800 flex items-start justify-between gap-2">
+                  <div className="p-4 border-b border-line flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">
                         Featured playbook
                       </p>
-                      <h3 className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">
+                      <h3 className="text-sm font-semibold text-ink mt-0.5">
                         {onboardingSku.name}
                       </h3>
                     </div>
                     <button
                       type="button"
                       onClick={() => setOnboardingPanelOpen(false)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 shrink-0"
+                      className="p-1.5 rounded-lg text-gray-400 hover:bg-ink/[0.05] shrink-0"
                       aria-label="Close"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="p-4 space-y-3">
-                    <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">{onboardingSku.tagline}</p>
-                    <div className="flex flex-wrap gap-1.5 text-[11px] text-gray-600 dark:text-gray-400">
+                    <p className="text-xs text-muted leading-relaxed">{onboardingSku.tagline}</p>
+                    <div className="flex flex-wrap gap-1.5 text-[11px] text-muted">
                       <span className="rounded-full px-2 py-0.5 bg-gray-100 dark:bg-gray-800">
                         {onboardingSku.step_count} steps
                       </span>
@@ -1425,15 +1429,15 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                       </p>
                     )}
                     {onboardingSku.resolution_templates?.length > 0 && (
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                      <p className="text-xs text-muted">
                         Resolution template:{' '}
-                        <span className="font-medium text-gray-800 dark:text-gray-200">
+                        <span className="font-medium text-ink">
                           {onboardingSku.resolution_templates[0].name}
                         </span>
                       </p>
                     )}
                     {onboardingSku.install_command && (
-                      <p className="text-[10px] font-mono text-gray-500 dark:text-gray-500 break-all">
+                      <p className="text-[10px] font-mono text-muted break-all">
                         {onboardingSku.install_command}
                       </p>
                     )}
@@ -1497,13 +1501,16 @@ const WorkflowTemplates = ({ activeTeamId }) => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-medium shadow-lg flex items-center gap-2"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-ink text-paper text-sm font-medium shadow-float flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4 text-green-400 dark:text-green-600" />
             {toast.message}
           </motion.div>
         )}
       </AnimatePresence>
+        </>,
+        document.body
+      )}
     </div>
   );
 };

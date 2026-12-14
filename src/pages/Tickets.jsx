@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
   Search,
-  Zap,
   Sparkles,
   X,
   Lightbulb,

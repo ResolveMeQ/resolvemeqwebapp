@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, RefreshCw, Shield } from 'lucide-react';
-import Card from '../components/ui/Card';
+import { AlertTriangle, Check, Minus, RefreshCw, Shield } from 'lucide-react';
 import Button from '../components/ui/Button';
-import Badge from '../components/ui/Badge';
+import { cn } from '../utils/cn';
 import { api } from '../services/api';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { AUTONOMY_REVIEWED_KEY } from '../components/SetupChecklist';
@@ -13,6 +12,8 @@ import {
   autonomousConfirmCopy,
   killSwitchCopy,
 } from '../utils/autonomyCopy';
+
+const MODE_DOT = { off: 'bg-gray-400', supervised: 'bg-amber-500', autonomous: 'bg-emerald-500' };
 
 const AutonomyPolicies = ({ activeTeamId }) => {
   const gateRef = useRef(null);
@@ -115,130 +116,163 @@ const AutonomyPolicies = ({ activeTeamId }) => {
 
   const kill = killSwitchCopy(Boolean(settings?.kill_switch));
 
+  const modes = ['off', 'supervised', 'autonomous'];
+  const providers = capabilities?.providers ? Object.keys(capabilities.providers) : [];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        <Button variant="ghost" size="sm" onClick={load} loading={loading}>
-          <RefreshCw className="w-4 h-4 mr-2" />
-          Refresh
-        </Button>
-      </div>
-
       {settings?.global_kill_switch && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-900 dark:text-amber-100 flex gap-2">
-          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+        <div className="flex gap-2 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-sm text-ink">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           {kill.globalBanner}
         </div>
       )}
       {settings?.kill_switch && !settings?.global_kill_switch && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-900 dark:text-amber-100 flex gap-2">
-          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+        <div className="flex gap-2 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-sm text-ink">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           {kill.banner}
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3 text-sm text-ink" role="alert">
           {error}
         </div>
       )}
 
-      <Card>
-        <div className="p-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-gray-400 mt-0.5" />
-            <div>
-              <div className="font-medium text-gray-900 dark:text-white">{kill.title}</div>
-              <div className="text-sm text-gray-500 mt-1">
-                {kill.body}
-              </div>
-            </div>
+      <section className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden
+            className={cn(
+              'mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+              settings?.kill_switch ? 'bg-red-500/10 text-red-600' : 'bg-emerald-500/10 text-emerald-600'
+            )}
+          >
+            <Shield className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="type-eyebrow flex items-center gap-2">
+              <span aria-hidden className={cn('dot', settings?.kill_switch ? 'bg-red-500' : 'bg-emerald-500')} />
+              {settings?.kill_switch ? 'Directory actions stopped' : 'Directory actions allowed'}
+            </p>
+            <h2 className="mt-1.5 text-[15px] font-semibold text-ink">{kill.title}</h2>
+            <p className="mt-1 text-sm text-muted">{kill.body}</p>
           </div>
-          <Button variant={settings?.kill_switch ? 'primary' : 'outline'} size="sm" onClick={toggleKill}>
-            {kill.button}
+        </div>
+        <Button variant={settings?.kill_switch ? 'primary' : 'danger'} size="sm" onClick={toggleKill}>
+          {kill.button}
+        </Button>
+      </section>
+
+      <section className="panel overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <div>
+            <h2 className="text-[15px] font-semibold text-ink">Actions the AI can take</h2>
+            <p className="mt-0.5 text-[13px] text-muted">Each action starts supervised. Turn one up only when its record earns it.</p>
+          </div>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={load} loading={loading}>
+            <RefreshCw className="h-4 w-4" />
+            Refresh
           </Button>
         </div>
-      </Card>
 
-      {loading ? (
-        <div className="text-sm text-gray-500">Loading policies…</div>
-      ) : (
-        <div className="space-y-3">
-          {policies.map((policy) => {
-            const perf = perfFor(policy.action_type);
-            return (
-              <Card key={policy.id}>
-                <div className="p-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div className="font-medium text-gray-900 dark:text-white">
-                        {actionLabel(policy.action_type)}
-                      </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400 mt-2 space-y-1">
-                        <p>Off: {MODE_SENTENCES.off}</p>
-                        <p>Supervised: {MODE_SENTENCES.supervised}</p>
-                        <p>Autonomous: {MODE_SENTENCES.autonomous}</p>
-                      </div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        Limits: {policy.max_per_hour}/hr · {policy.max_per_day}/day
-                        {policy.business_hours_only ? ' · business hours only' : ''}
-                      </div>
-                    </div>
-                    <Badge variant={policy.mode === 'autonomous' ? 'success' : policy.mode === 'off' ? 'secondary' : 'warning'}>
-                      {MODE_LABELS[policy.mode] || policy.mode}
-                    </Badge>
+        <dl className="grid gap-px border-b border-line bg-line sm:grid-cols-3">
+          {modes.map((mode) => (
+            <div key={mode} className="bg-paper/60 px-5 py-3">
+              <dt className="type-eyebrow flex items-center gap-2">
+                <span aria-hidden className={cn('dot', MODE_DOT[mode])} />
+                {MODE_LABELS[mode]}
+              </dt>
+              <dd className="mt-1 text-[13px] leading-relaxed text-muted">{MODE_SENTENCES[mode]}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {loading && policies.length === 0 ? (
+          <div className="space-y-3 p-5">
+            {[0, 1, 2].map((k) => (
+              <div key={k} className="h-12 animate-pulse rounded-lg bg-ink/[0.05]" />
+            ))}
+          </div>
+        ) : policies.length === 0 ? (
+          <p className="px-5 py-10 text-center text-sm text-muted">No actions are set up for this workspace yet.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {policies.map((policy) => {
+              const perf = perfFor(policy.action_type);
+              const saving = savingId === policy.id;
+              return (
+                <li key={policy.id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                      <span aria-hidden className={cn('dot', MODE_DOT[policy.mode] || 'bg-gray-400')} />
+                      {actionLabel(policy.action_type)}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-muted">
+                      {policy.max_per_hour}/hr · {policy.max_per_day}/day
+                      {policy.business_hours_only ? ' · business hours only' : ''}
+                      {perf ? ` · ${perf.sample_size} runs` : ''}
+                      {perf?.success_rate != null ? ` · ${(perf.success_rate * 100).toFixed(1)}% success` : ''}
+                    </p>
+                    {perf && (
+                      <p className="mt-1 text-[13px] text-muted">
+                        {perf.eligible_for_autonomous
+                          ? 'Eligible for autonomous. You still have to turn it on.'
+                          : `Autonomous unlocks after ${perf.min_sample_size} runs at ${(perf.eligibility_success_rate * 100).toFixed(0)}% success.`}
+                      </p>
+                    )}
+                    {policy.demotion_reason && (
+                      <p className="mt-1 text-[13px] text-amber-700 dark:text-amber-300">{policy.demotion_reason}</p>
+                    )}
                   </div>
 
-                  {perf && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {perf.sample_size} supervised/autonomous runs in window
-                      {perf.success_rate != null ? ` · ${(perf.success_rate * 100).toFixed(1)}% success` : ''}
-                      {perf.eligible_for_autonomous
-                        ? ' · eligible for autonomous. You still have to turn it on.'
-                        : ` · need at least ${perf.min_sample_size} runs at ${(perf.eligibility_success_rate * 100).toFixed(0)}% success`}
-                    </p>
-                  )}
-
-                  {policy.demotion_reason && (
-                    <p className="text-xs text-amber-700 dark:text-amber-300">{policy.demotion_reason}</p>
-                  )}
-
-                  <div className="flex flex-wrap gap-2">
-                    {['off', 'supervised', 'autonomous'].map((mode) => (
-                      <Button
-                        key={mode}
-                        size="sm"
-                        variant={policy.mode === mode ? 'primary' : 'outline'}
-                        loading={savingId === policy.id}
-                        disabled={mode === 'autonomous' && perf && !perf.eligible_for_autonomous && policy.mode !== 'autonomous'}
-                        onClick={() => requestMode(policy, mode)}
-                      >
-                        {MODE_LABELS[mode]}
-                      </Button>
-                    ))}
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <div role="radiogroup" aria-label={`Mode for ${actionLabel(policy.action_type)}`} className="inline-flex rounded-lg border border-line bg-paper p-0.5">
+                      {modes.map((mode) => {
+                        const active = policy.mode === mode;
+                        const locked = mode === 'autonomous' && perf && !perf.eligible_for_autonomous && policy.mode !== 'autonomous';
+                        return (
+                          <button
+                            key={mode}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            disabled={saving || locked}
+                            title={locked ? 'Not eligible yet' : undefined}
+                            onClick={() => requestMode(policy, mode)}
+                            className={cn(
+                              'h-7 rounded-md px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed',
+                              active ? 'bg-surface text-ink shadow-panel ring-1 ring-line' : 'text-muted hover:text-ink',
+                              locked && 'opacity-40'
+                            )}
+                          >
+                            {MODE_LABELS[mode]}
+                          </button>
+                        );
+                      })}
+                    </div>
                     {policy.mode === 'autonomous' && (
-                      <Button size="sm" variant="ghost" onClick={() => demote(policy)} loading={savingId === policy.id}>
-                        Demote to supervised
+                      <Button size="sm" variant="ghost" onClick={() => demote(policy)} loading={saving}>
+                        Demote
                       </Button>
                     )}
                   </div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       {confirmPolicy && (
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-5" role="dialog" aria-labelledby="autonomous-confirm-title">
-          <h2 id="autonomous-confirm-title" className="text-base font-medium text-gray-900 dark:text-white">
+        <div className="panel p-5 ring-2 ring-cobalt/30" role="dialog" aria-labelledby="autonomous-confirm-title">
+          <h2 id="autonomous-confirm-title" className="text-[15px] font-semibold text-ink">
             Turn on autonomous for {actionLabel(confirmPolicy.action_type)}?
           </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-            {autonomousConfirmCopy(confirmPolicy.action_type)}
-          </p>
-          <div className="flex flex-wrap gap-2 mt-4">
-            <Button variant="outline" size="sm" onClick={() => setConfirmPolicy(null)} disabled={savingId === confirmPolicy.id}>
+          <p className="mt-2 text-sm text-muted">{autonomousConfirmCopy(confirmPolicy.action_type)}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setConfirmPolicy(null)} disabled={savingId === confirmPolicy.id}>
               Cancel
             </Button>
             <Button variant="primary" size="sm" onClick={() => setMode(confirmPolicy, 'autonomous')} loading={savingId === confirmPolicy.id}>
@@ -248,37 +282,41 @@ const AutonomyPolicies = ({ activeTeamId }) => {
         </div>
       )}
 
-      {capabilities?.providers && (
-        <Card>
-          <div className="p-6">
-            <h2 className="text-sm font-medium text-gray-900 dark:text-white mb-3">Provider capabilities</h2>
-            <p className="text-xs text-gray-500 mb-3">Unsupported actions are blocked in code and UI — never simulated.</p>
-            <div className="overflow-x-auto text-xs">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="text-left text-gray-500">
-                    <th className="py-1 pr-4">Action</th>
-                    {Object.keys(capabilities.providers).map((p) => (
-                      <th key={p} className="py-1 pr-4">{p}</th>
+      {providers.length > 0 && (
+        <section className="panel overflow-hidden">
+          <div className="border-b border-line px-5 py-4">
+            <h2 className="text-[15px] font-semibold text-ink">What each directory supports</h2>
+            <p className="mt-0.5 text-[13px] text-muted">Unsupported actions are blocked in code and in the app, never simulated.</p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead className="bg-paper/60">
+                <tr>
+                  <th className="type-eyebrow px-5 py-2.5 text-left font-normal">Action</th>
+                  {providers.map((p) => (
+                    <th key={p} className="type-eyebrow px-4 py-2.5 text-center font-normal">{p.replace(/_/g, ' ')}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {(capabilities.action_types || []).map((a) => (
+                  <tr key={a.value}>
+                    <td className="px-5 py-2.5 text-ink">{a.label}</td>
+                    {providers.map((p) => (
+                      <td key={p} className="px-4 py-2.5 text-center">
+                        {capabilities.providers[p][a.value] ? (
+                          <Check className="mx-auto h-4 w-4 text-emerald-600" aria-label="Supported" />
+                        ) : (
+                          <Minus className="mx-auto h-4 w-4 text-muted/60" aria-label="Not supported" />
+                        )}
+                      </td>
                     ))}
                   </tr>
-                </thead>
-                <tbody>
-                  {(capabilities.action_types || []).map((a) => (
-                    <tr key={a.value} className="border-t border-gray-100 dark:border-gray-800">
-                      <td className="py-1 pr-4 text-gray-800 dark:text-gray-200">{a.label}</td>
-                      {Object.keys(capabilities.providers).map((p) => (
-                        <td key={p} className="py-1 pr-4">
-                          {capabilities.providers[p][a.value] ? 'yes' : 'no'}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </Card>
+        </section>
       )}
     </div>
   );

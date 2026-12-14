@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Play, Trash2, ToggleLeft, ToggleRight, Pencil, Copy } from 'lucide-react';
+import { Plus, Play, Trash2, Pencil, Copy, Zap } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { cn } from '../utils/cn';
 import Card from '../components/ui/Card';
 import WorkspaceRequiredBanner from '../components/WorkspaceRequiredBanner';
 import Button from '../components/ui/Button';
@@ -131,84 +133,109 @@ function RuleCard({
   onDryRun,
   onDelete,
 }) {
+  const trigger = metadata?.triggers?.find((t) => t.value === rule.trigger)?.label || rule.trigger;
+  const cond = rule.conditions?.[0];
   return (
-    <Card className={`p-4 ${editingRuleId === rule.id ? 'ring-2 ring-primary-500/40' : ''}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-medium text-gray-900 dark:text-white">{rule.name}</p>
-            {rule.is_global && (
-              <Badge variant="secondary" className="text-[10px]" title="ResolveMeQ platform starter — copy to your workspace to edit">
-                Platform starter
-              </Badge>
-            )}
-            {!rule.is_active && <Badge variant="warning" className="text-[10px]">Paused</Badge>}
-          </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {metadata?.triggers?.find((t) => t.value === rule.trigger)?.label || rule.trigger}
-            {rule.trigger === 'schedule.cron' && rule.cron_expression && (
-              <> (<span className="font-mono">{rule.cron_expression}</span>)</>
-            )}
-            {rule.conditions?.length > 0 && (
-              <> · if {rule.conditions[0].field} {rule.conditions[0].op || 'equals'} {String(rule.conditions[0].value)}</>
-            )}
-            {' · '}
-            {actionSummary(rule, metadata)}
-          </p>
-          {rule.description && (
-            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{rule.description}</p>
+    <li
+      className={cn(
+        'flex flex-col gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center',
+        editingRuleId === rule.id ? 'bg-cobalt/[0.05]' : 'hover:bg-ink/[0.02]'
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            aria-hidden
+            className={cn('dot', rule.is_global ? 'bg-gray-400' : rule.is_active ? 'bg-emerald-500' : 'bg-amber-500')}
+          />
+          <p className="text-sm font-medium text-ink">{rule.name}</p>
+          {rule.is_global && (
+            <Badge variant="secondary" title="ResolveMeQ platform starter. Copy it to your workspace to edit.">
+              Starter
+            </Badge>
           )}
+          {!rule.is_active && <Badge variant="warning">Paused</Badge>}
         </div>
-        <div className="flex flex-wrap items-center gap-1 shrink-0">
-          {rule.is_global && canManage && (
-            <Button variant="outline" size="sm" onClick={() => onDuplicate(rule)} title="Create an editable copy in your workspace">
-              <Copy className="w-3.5 h-3.5 mr-1" />
-              Copy to workspace
-            </Button>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted">
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted/80">When</span>
+          <span className="text-ink">{trigger}</span>
+          {rule.trigger === 'schedule.cron' && rule.cron_expression && (
+            <span className="font-mono text-[12px]">({rule.cron_expression})</span>
           )}
-          {rule.can_edit && (
+          {cond && (
             <>
-              <button
-                type="button"
-                onClick={() => onEdit(rule)}
-                className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-                title="Edit rule"
-              >
-                <Pencil className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggle(rule)}
-                className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-                title={rule.is_active ? 'Pause rule' : 'Activate rule'}
-              >
-                {rule.is_active ? <ToggleRight className="w-5 h-5 text-primary-600" /> : <ToggleLeft className="w-5 h-5" />}
-              </button>
+              <span className="ml-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted/80">If</span>
+              <span className="text-ink">
+                {cond.field} {cond.op || 'equals'} {String(cond.value)}
+              </span>
             </>
           )}
-          {canDryRunRule(rule, canManage) && (
+          <span className="ml-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted/80">Then</span>
+          <span className="text-ink">{actionSummary(rule, metadata)}</span>
+        </p>
+        {rule.description && <p className="mt-1 text-[13px] text-muted/80">{rule.description}</p>}
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-1">
+        {rule.is_global && canManage && (
+          <Button variant="secondary" size="sm" className="gap-1.5" onClick={() => onDuplicate(rule)} title="Create an editable copy in your workspace">
+            <Copy className="h-3.5 w-3.5" />
+            Copy to workspace
+          </Button>
+        )}
+        {canDryRunRule(rule, canManage) && (
+          <button
+            type="button"
+            onClick={() => onDryRun(rule)}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-ink/[0.05] hover:text-ink"
+            title="Dry run"
+            aria-label="Dry run"
+          >
+            <Play className="h-4 w-4" />
+          </button>
+        )}
+        {rule.can_edit && (
+          <>
             <button
               type="button"
-              onClick={() => onDryRun(rule)}
-              className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-              title="Dry run"
+              onClick={() => onEdit(rule)}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-ink/[0.05] hover:text-ink"
+              title="Edit rule"
+              aria-label="Edit rule"
             >
-              <Play className="w-4 h-4" />
+              <Pencil className="h-4 w-4" />
             </button>
-          )}
-          {rule.can_edit && (
             <button
               type="button"
               onClick={() => onDelete(rule)}
-              className="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-red-500/10 hover:text-red-600"
               title="Delete"
+              aria-label="Delete rule"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="h-4 w-4" />
             </button>
-          )}
-        </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(rule.is_active)}
+              aria-label={rule.is_active ? 'Pause rule' : 'Turn rule on'}
+              title={rule.is_active ? 'Pause rule' : 'Turn rule on'}
+              onClick={() => onToggle(rule)}
+              className={cn(
+                'relative ml-1 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors',
+                rule.is_active ? 'bg-cobalt' : 'bg-ink/15'
+              )}
+            >
+              <span
+                className={cn(
+                  'inline-block h-4 w-4 rounded-full bg-white shadow transition-transform',
+                  rule.is_active ? 'translate-x-[18px]' : 'translate-x-0.5'
+                )}
+              />
+            </button>
+          </>
+        )}
       </div>
-    </Card>
+    </li>
   );
 }
 
@@ -355,20 +382,20 @@ const AutomationRules = ({ activeTeamId }) => {
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Template category</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Template category</label>
               <input
                 value={form.template_trigger_category}
                 onChange={(e) => setForm((f) => ({ ...f, template_trigger_category: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
                 placeholder="onboarding"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Or template ID</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Or template ID</label>
               <input
                 value={form.template_id}
                 onChange={(e) => setForm((f) => ({ ...f, template_id: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
                 placeholder="UUID (overrides category)"
               />
             </div>
@@ -378,20 +405,20 @@ const AutomationRules = ({ activeTeamId }) => {
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Slack channel ID (optional)</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Slack channel ID (optional)</label>
               <input
                 value={form.notify_channel_id}
                 onChange={(e) => setForm((f) => ({ ...f, notify_channel_id: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
                 placeholder="Uses ops channel if empty"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Message (optional)</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Message (optional)</label>
               <input
                 value={form.notify_message}
                 onChange={(e) => setForm((f) => ({ ...f, notify_message: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
                 placeholder="Defaults to ticket summary"
               />
             </div>
@@ -400,11 +427,11 @@ const AutomationRules = ({ activeTeamId }) => {
       case 'notify_teams':
         return (
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Message (optional)</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-ink">Message (optional)</label>
             <input
               value={form.notify_message}
               onChange={(e) => setForm((f) => ({ ...f, notify_message: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+              className="input-enterprise text-sm"
               placeholder="Defaults to ticket summary"
             />
           </div>
@@ -412,11 +439,11 @@ const AutomationRules = ({ activeTeamId }) => {
       case 'assign_ticket':
         return (
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Assign to user ID</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-ink">Assign to user ID</label>
             <input
               value={form.assign_user_id}
               onChange={(e) => setForm((f) => ({ ...f, assign_user_id: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+              className="input-enterprise text-sm"
               required
             />
           </div>
@@ -425,21 +452,21 @@ const AutomationRules = ({ activeTeamId }) => {
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Ticket field</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Ticket field</label>
               <input
                 value={form.set_field_name}
                 onChange={(e) => setForm((f) => ({ ...f, set_field_name: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
                 placeholder="status"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Value</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Value</label>
               <input
                 value={form.set_field_value}
                 onChange={(e) => setForm((f) => ({ ...f, set_field_value: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
               />
             </div>
           </div>
@@ -447,11 +474,11 @@ const AutomationRules = ({ activeTeamId }) => {
       case 'call_webhook':
         return (
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Webhook URL</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-ink">Webhook URL</label>
             <input
               value={form.webhook_url}
               onChange={(e) => setForm((f) => ({ ...f, webhook_url: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+              className="input-enterprise text-sm"
               placeholder="https://..."
               required
             />
@@ -472,20 +499,25 @@ const AutomationRules = ({ activeTeamId }) => {
     || (form.condition_value && !valueChoices.some((c) => c.value === form.condition_value));
 
   return (
-    <div className="max-w-4xl">
-      <div className="flex flex-wrap items-start justify-end gap-4 mb-6">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          {rules.length > 0
+            ? `${workspaceRules.filter((r) => r.is_active).length} of ${workspaceRules.length} workspace rules on`
+            : 'Rules run in priority order whenever their trigger fires.'}
+        </p>
         {canManage && (
-          <Button variant="primary" size="sm" onClick={() => (showForm && !editingRuleId ? closeForm() : openCreateForm())}>
-            <Plus className="w-4 h-4 mr-1.5" />
+          <Button variant="primary" size="sm" className="gap-1.5" onClick={() => (showForm && !editingRuleId ? closeForm() : openCreateForm())}>
+            <Plus className="h-4 w-4" />
             New rule
           </Button>
         )}
       </div>
 
       {error && (
-        <Card className="p-3 mb-4 text-sm text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50">
+        <div className="rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3 text-sm text-ink" role="alert">
           {error}
-        </Card>
+        </div>
       )}
 
       {!activeTeamId && !loading && (
@@ -493,55 +525,50 @@ const AutomationRules = ({ activeTeamId }) => {
       )}
 
       {activeTeamId && !canManage && !loading && (
-        <Card className="p-3 mb-4 text-sm text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-900/40 bg-amber-50/60 dark:bg-amber-950/20">
-          View-only: ask your workspace owner to grant <span className="font-medium">Playbooks &amp; automation rules</span> under Teams → Assign roles.
-        </Card>
-      )}
-
-      {activeTeamId && canManage && globalRules.length > 0 && !loading && (
-        <Card className="p-3 mb-4 text-sm text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 bg-gray-50/80 dark:bg-gray-900/40">
-          <strong className="text-gray-900 dark:text-white">Your workspace rules</strong> are fully editable.
-          {' '}<strong className="text-gray-900 dark:text-white">Platform starters</strong> below are read-only examples — use <span className="font-medium">Copy to workspace</span> to customize.
-        </Card>
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-sm text-ink">
+          View-only. Ask your workspace owner to grant <span className="font-medium">Playbooks &amp; automation rules</span> under Workspace → Teams &amp; clients → Assign roles.
+        </div>
       )}
 
       {testResult && (
-        <Card className="p-3 mb-4 text-sm text-gray-700 dark:text-gray-300 border-primary-200 dark:border-primary-800">
-          <strong className="text-primary-600 dark:text-primary-400">Test result:</strong> {testResult}
-        </Card>
+        <div className="rounded-xl border border-cobalt/20 bg-cobalt/[0.05] px-4 py-3 text-sm text-ink" role="status">
+          <span className="type-eyebrow mr-2">Dry run</span>
+          {testResult}
+        </div>
       )}
 
       {showRuleForm && (
-        <Card className="p-4 mb-6">
-          <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">
+        <section className="panel p-5 ring-2 ring-cobalt/20">
+          <h2 className="text-[15px] font-semibold text-ink">
             {editingRuleId ? 'Edit rule' : 'New rule'}
           </h2>
-          <form onSubmit={handleSave} className="space-y-3">
+          <p className="mb-4 mt-0.5 text-[13px] text-muted">When something happens, and a field matches, do one thing.</p>
+          <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Name</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Name</label>
               <input
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
                 placeholder="Auto-start onboarding"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Description (optional)</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Description (optional)</label>
               <input
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">When (trigger)</label>
+                <label className="mb-1.5 block text-[13px] font-medium text-ink">When (trigger)</label>
                 <select
                   value={form.trigger}
                   onChange={(e) => setForm((f) => ({ ...f, trigger: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                  className="input-enterprise text-sm"
                 >
                   {(metadata?.triggers || []).map((t) => (
                     <option key={t.value} value={t.value}>{t.label}</option>
@@ -549,39 +576,39 @@ const AutomationRules = ({ activeTeamId }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Priority</label>
+                <label className="mb-1.5 block text-[13px] font-medium text-ink">Priority</label>
                 <input
                   type="number"
                   min={1}
                   value={form.priority}
                   onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                  className="input-enterprise text-sm"
                 />
               </div>
             </div>
             {form.trigger === 'schedule.cron' && (
               <div>
-                <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Cron schedule (UTC)</label>
+                <label className="mb-1.5 block text-[13px] font-medium text-ink">Cron schedule (UTC)</label>
                 <input
                   value={form.cron_expression}
                   onChange={(e) => setForm((f) => ({ ...f, cron_expression: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono"
+                  className="input-enterprise font-mono text-sm"
                   placeholder="0 9 * * 1"
                 />
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1.5">
+                <p className="text-[11px] text-muted mt-1.5">
                   5-field cron, UTC. Example: <span className="font-mono">0 9 * * 1</span> = every Monday at 09:00 UTC.
                 </p>
               </div>
             )}
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">If field matches (leave value empty = always)</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">If field matches (leave value empty = always)</label>
               <div className="flex flex-wrap gap-2">
                 {isCustomField ? (
                   <div className="flex items-center gap-1">
                     <input
                       value={form.condition_field === CUSTOM_OPTION ? '' : form.condition_field}
                       onChange={(e) => setForm((f) => ({ ...f, condition_field: e.target.value }))}
-                      className="w-28 px-2 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                      className="input-enterprise !w-28 text-sm"
                       placeholder="custom_field"
                     />
                     <button
@@ -591,7 +618,7 @@ const AutomationRules = ({ activeTeamId }) => {
                         condition_field: knownConditionFields[0]?.value || 'category',
                         condition_value: '',
                       }))}
-                      className="text-[11px] text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap"
+                      className="text-[11px] text-cobalt dark:text-cobalt-soft hover:underline whitespace-nowrap"
                     >
                       Pick from list
                     </button>
@@ -600,7 +627,7 @@ const AutomationRules = ({ activeTeamId }) => {
                   <select
                     value={form.condition_field}
                     onChange={(e) => setForm((f) => ({ ...f, condition_field: e.target.value, condition_value: '' }))}
-                    className="w-36 px-2 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                    className="input-enterprise !w-40 text-sm"
                   >
                     {knownConditionFields.map((f) => (
                       <option key={f.value} value={f.value}>{f.label}</option>
@@ -611,7 +638,7 @@ const AutomationRules = ({ activeTeamId }) => {
                 <select
                   value={form.condition_op}
                   onChange={(e) => setForm((f) => ({ ...f, condition_op: e.target.value }))}
-                  className="w-32 px-2 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                  className="input-enterprise !w-32 text-sm"
                 >
                   {(metadata?.condition_ops || [{ value: 'equals', label: 'Equals' }]).map((op) => (
                     <option key={op.value} value={op.value}>{op.label}</option>
@@ -622,14 +649,14 @@ const AutomationRules = ({ activeTeamId }) => {
                     <input
                       value={form.condition_value === CUSTOM_OPTION ? '' : form.condition_value}
                       onChange={(e) => setForm((f) => ({ ...f, condition_value: e.target.value }))}
-                      className="flex-1 px-2 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                      className="input-enterprise flex-1 text-sm"
                       placeholder="onboarding"
                     />
                     {valueChoices.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, condition_value: '' }))}
-                        className="text-[11px] text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap"
+                        className="text-[11px] text-cobalt dark:text-cobalt-soft hover:underline whitespace-nowrap"
                       >
                         Pick from list
                       </button>
@@ -639,7 +666,7 @@ const AutomationRules = ({ activeTeamId }) => {
                   <select
                     value={form.condition_value}
                     onChange={(e) => setForm((f) => ({ ...f, condition_value: e.target.value }))}
-                    className="flex-1 min-w-[8rem] px-2 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                    className="input-enterprise !w-auto min-w-[8rem] flex-1 text-sm"
                   >
                     <option value="">Any value (leave empty = always)</option>
                     {valueChoices.map((c) => (
@@ -651,11 +678,11 @@ const AutomationRules = ({ activeTeamId }) => {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Then (action)</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Then (action)</label>
               <select
                 value={form.action_type}
                 onChange={(e) => setForm((f) => ({ ...f, action_type: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm"
+                className="input-enterprise text-sm"
               >
                 {(metadata?.actions || []).map((a) => (
                   <option key={a.value} value={a.value}>{a.label}</option>
@@ -663,30 +690,38 @@ const AutomationRules = ({ activeTeamId }) => {
               </select>
             </div>
             {renderActionFields()}
-            <div className="flex gap-2 justify-end">
+            <div className="flex justify-end gap-2 border-t border-line pt-4">
               <Button type="button" variant="ghost" size="sm" onClick={closeForm}>Cancel</Button>
               <Button type="submit" variant="primary" size="sm" loading={saving}>
                 {editingRuleId ? 'Save changes' : 'Create rule'}
               </Button>
             </div>
           </form>
-        </Card>
+        </section>
       )}
 
       {loading ? (
-        <Card className="p-6 animate-pulse h-24" />
+        <div className="panel h-24 animate-pulse" />
       ) : rules.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-          No rules yet. Create one above to automate what happens when a ticket matches a condition.
-        </Card>
+        <div className="panel flex flex-col items-center px-6 py-14 text-center">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cobalt/10 text-cobalt dark:text-cobalt-soft">
+            <Zap className="h-5 w-5" />
+          </span>
+          <p className="mt-4 text-[15px] font-semibold text-ink">No rules yet</p>
+          <p className="mt-1 max-w-sm text-sm text-muted">
+            A rule does one thing when a request matches, such as starting a playbook or assigning it to someone.
+          </p>
+        </div>
       ) : (
         <div className="space-y-6">
           {workspaceRules.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">
-                Your workspace rules ({workspaceRules.length})
-              </h2>
-              <div className="space-y-3">
+            <section className="panel overflow-hidden">
+              <div className="border-b border-line px-5 py-3.5">
+                <h2 className="text-[15px] font-semibold text-ink">
+                  Workspace rules <span className="font-mono text-[12px] font-normal text-muted">{workspaceRules.length}</span>
+                </h2>
+              </div>
+              <ul className="divide-y divide-line">
                 {workspaceRules.map((rule) => (
                   <RuleCard
                     key={rule.id}
@@ -701,23 +736,23 @@ const AutomationRules = ({ activeTeamId }) => {
                     onDelete={handleDelete}
                   />
                 ))}
-              </div>
+              </ul>
             </section>
           )}
           {workspaceRules.length === 0 && canManage && globalRules.length > 0 && (
-            <Card className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">
-              No workspace rules yet. Copy a platform starter below or create your own with <span className="font-medium">New rule</span>.
-            </Card>
+            <div className="panel px-6 py-8 text-center text-sm text-muted">
+              No workspace rules yet. Copy a starter below, or create one with <span className="font-medium text-ink">New rule</span>.
+            </div>
           )}
           {globalRules.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">
-                Platform starters ({globalRules.length})
-              </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                Shipped by ResolveMeQ for every workspace. Read-only — duplicate to customize.
-              </p>
-              <div className="space-y-3">
+            <section className="panel overflow-hidden">
+              <div className="border-b border-line px-5 py-3.5">
+                <h2 className="text-[15px] font-semibold text-ink">
+                  Starters <span className="font-mono text-[12px] font-normal text-muted">{globalRules.length}</span>
+                </h2>
+                <p className="mt-0.5 text-[13px] text-muted">Ready-made rules from ResolveMeQ. Copy one to your workspace to change it.</p>
+              </div>
+              <ul className="divide-y divide-line">
                 {globalRules.map((rule) => (
                   <RuleCard
                     key={rule.id}
@@ -732,55 +767,67 @@ const AutomationRules = ({ activeTeamId }) => {
                     onDelete={handleDelete}
                   />
                 ))}
-              </div>
+              </ul>
             </section>
           )}
         </div>
       )}
 
       {logs.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Recent executions</h2>
-          <div className="space-y-2">
-            {logs.slice(0, 10).map((log) => (
-              <div key={log.id} className="text-xs text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-800 pb-2">
-                <Badge variant={log.status === 'success' ? 'success' : log.status === 'failed' ? 'error' : 'secondary'} className="text-[10px] mr-2">
-                  {log.status}
-                </Badge>
-                {log.rule_name || log.trigger}
-                {log.ticket_id ? ` · ticket #${log.ticket_id}` : ''}
-                {log.message ? ` — ${log.message}` : ''}
-              </div>
-            ))}
+        <section className="panel overflow-hidden">
+          <div className="border-b border-line px-5 py-3.5">
+            <h2 className="text-[15px] font-semibold text-ink">Recent runs</h2>
           </div>
-        </div>
+          <ul className="divide-y divide-line">
+            {logs.slice(0, 10).map((log) => (
+              <li key={log.id} className="flex items-start gap-3 px-5 py-2.5 text-[13px]">
+                <span
+                  aria-hidden
+                  className={cn(
+                    'dot mt-1.5',
+                    log.status === 'success' ? 'bg-emerald-500' : log.status === 'failed' ? 'bg-red-500' : 'bg-gray-400'
+                  )}
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="font-medium text-ink">{log.rule_name || log.trigger}</span>
+                  {log.ticket_id ? <span className="font-mono text-[11px] text-muted"> · #{log.ticket_id}</span> : null}
+                  {log.message ? <p className="truncate text-muted">{log.message}</p> : null}
+                </div>
+                <span className="shrink-0 font-mono text-[11px] uppercase text-muted">{log.status}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
+      {createPortal(
       <AnimatePresence>
         {deleteTarget && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px] dark:bg-black/60"
           >
-            <Card className="w-full max-w-sm p-6">
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Delete rule?</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+            <Card className="w-full max-w-sm p-6 shadow-float">
+              <h3 className="text-lg font-semibold tracking-tight text-ink">Delete this rule?</h3>
+              <p className="text-sm text-muted mt-2">
                 &ldquo;{deleteTarget.name}&rdquo; will be removed and will stop running immediately.
               </p>
               <div className="flex justify-end gap-2 mt-6">
                 <Button variant="ghost" size="sm" disabled={deleting} onClick={() => setDeleteTarget(null)}>
                   Cancel
                 </Button>
-                <Button variant="primary" size="sm" loading={deleting} onClick={confirmDelete} className="!bg-red-600 hover:!bg-red-700">
+                <Button variant="danger" size="sm" loading={deleting} onClick={confirmDelete}>
                   Delete
                 </Button>
               </div>
             </Card>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+      )}
     </div>
   );
 };
