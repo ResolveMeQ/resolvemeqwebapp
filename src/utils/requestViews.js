@@ -45,3 +45,20 @@ export function countsFromStatusMap(byStatus) {
   }
   return counts;
 }
+
+const STATUS_DOT = {
+  escalated: 'bg-red-500',
+  pending_clarification: 'bg-amber-500',
+  pending_verification: 'bg-amber-500',
+  new: 'bg-cobalt',
+  open: 'bg-cobalt',
+  assigned: 'bg-cobalt',
+  in_progress: 'bg-cobalt',
+  'in-progress': 'bg-cobalt',
+  resolved: 'bg-emerald-500',
+};
+
+/** Tailwind class for the small status dot shown beside a request. */
+export function statusDotClass(status) {
+  return STATUS_DOT[(status || '').toLowerCase()] || 'bg-gray-400';
+}

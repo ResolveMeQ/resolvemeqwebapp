@@ -9,22 +9,11 @@ import SetupChecklist from '../components/SetupChecklist';
 import { api, TokenService, userCanAccessEscalationQueue, getApiErrorMessage } from '../services/api';
 import { createWorkspaceGate, isAbortError } from '../utils/workspaceRequest';
 import { ledgerCounts, proofWindow } from '../utils/autonomyCopy';
-import { countByRequestView, countsFromStatusMap, matchesRequestView } from '../utils/requestViews';
+import { countByRequestView, countsFromStatusMap, matchesRequestView, statusDotClass } from '../utils/requestViews';
 import { eyebrowDate, firstName, greeting, ledgerShare, summaryLine } from '../utils/homeSummary';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../utils/navigation';
 import { cn } from '../utils/cn';
 
-const STATUS_DOT = {
-  escalated: 'bg-red-500',
-  pending_clarification: 'bg-amber-500',
-  pending_verification: 'bg-amber-500',
-  new: 'bg-cobalt',
-  open: 'bg-cobalt',
-  assigned: 'bg-cobalt',
-  in_progress: 'bg-cobalt',
-  'in-progress': 'bg-cobalt',
-  resolved: 'bg-emerald-500',
-};
 import { DashboardPageSkeleton } from '../components/ui/Skeleton';
 
 const Dashboard = ({ activeTeamId, activeTeamName }) => {
@@ -161,7 +150,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
         onClick={() => navigate('/tickets', { state: { openTicketId: ticket.ticket_id ?? ticket.id } })}
         className="group flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-ink/[0.025]"
       >
-        <span aria-hidden className={cn('dot', STATUS_DOT[(ticket.status || '').toLowerCase()] || 'bg-gray-400')} />
+        <span aria-hidden className={cn('dot', statusDotClass(ticket.status))} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-ink">
             {ticket.description || ticket.issue_type || 'No title'}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  statusDotClass,
   REQUEST_VIEWS,
   normalizeRequestView,
   matchesRequestView,
@@ -54,4 +55,11 @@ test('counts from the API status map cover every ticket', () => {
 test('missing status map falls back to null', () => {
   assert.equal(countsFromStatusMap(null), null);
   assert.equal(countsFromStatusMap(undefined), null);
+});
+
+test('statusDotClass maps statuses to dot colours with a neutral fallback', () => {
+  assert.equal(statusDotClass('escalated'), 'bg-red-500');
+  assert.equal(statusDotClass('PENDING_VERIFICATION'), 'bg-amber-500');
+  assert.equal(statusDotClass('resolved'), 'bg-emerald-500');
+  assert.equal(statusDotClass(undefined), 'bg-gray-400');
 });

@@ -132,6 +132,11 @@
     --line: 39 45 56;
   }
 
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: rgb(31 75 255);
+  }
+
   ::selection {
     background: #c9d4ff;
     color: #0c0f14;
