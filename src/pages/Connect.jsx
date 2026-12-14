@@ -125,6 +125,7 @@ const Connect = () => {
   const [psaSaving, setPsaSaving] = useState(false);
   const [psaDisconnecting, setPsaDisconnecting] = useState(false);
   const [psaForm, setPsaForm] = useState({
+    provider: 'connectwise',
     api_host: 'api-na.myconnectwise.net',
     company_id: '',
     public_key: '',
@@ -345,6 +346,7 @@ const Connect = () => {
       if (conn) {
         setPsaForm((prev) => ({
           ...prev,
+          provider: conn.provider || prev.provider,
           api_host: conn.api_host || prev.api_host,
           company_id: conn.company_id || prev.company_id,
           default_board_id: conn.default_board_id || prev.default_board_id,
@@ -841,21 +843,32 @@ const Connect = () => {
       showToast('Choose an active workspace first.', 'error');
       return;
     }
-    if (!psaForm.api_host.trim() || !psaForm.company_id.trim()) {
+    const provider = psaForm.provider || 'connectwise';
+    const isAutotask = provider === 'autotask';
+    if (!isAutotask && (!psaForm.api_host.trim() || !psaForm.company_id.trim())) {
       showToast('ConnectWise API host and company ID are required.', 'error');
+      return;
+    }
+    if (isAutotask && !psaForm.default_board_id.trim()) {
+      showToast('Autotask queue ID is required.', 'error');
       return;
     }
     if (
       !psaStatus?.connected &&
       (!psaForm.public_key.trim() || !psaForm.private_key.trim() || !psaForm.client_id.trim())
     ) {
-      showToast('Public key, private key, and client ID are required to connect.', 'error');
+      showToast(
+        isAutotask
+          ? 'Username, Secret, and ApiIntegrationCode are required to connect.'
+          : 'Public key, private key, and client ID are required to connect.',
+        'error'
+      );
       return;
     }
     try {
       setPsaSaving(true);
       const payload = {
-        provider: 'connectwise',
+        provider,
         api_host: psaForm.api_host.trim(),
         company_id: psaForm.company_id.trim(),
         default_board_id: psaForm.default_board_id.trim(),
@@ -894,7 +907,11 @@ const Connect = () => {
       }
 
       setPsaForm((p) => ({ ...p, public_key: '', private_key: '', client_id: '' }));
-      showToast(psaStatus?.connected ? 'PSA settings updated.' : 'ConnectWise connected.');
+      showToast(
+        psaStatus?.connected
+          ? 'PSA settings updated.'
+          : `${isAutotask ? 'Autotask' : 'ConnectWise'} connected.`
+      );
       await loadPsaStatus();
     } catch (e) {
       showToast(e?.message || 'Could not save PSA settings.', 'error');
@@ -906,8 +923,10 @@ const Connect = () => {
   const confirmDisconnectPsa = () => {
     const teamId = preferences?.active_team;
     if (!teamId) return;
+    const providerLabel =
+      psaStatus?.connection?.provider === 'autotask' ? 'Autotask' : 'ConnectWise';
     setConfirmModal({
-      title: 'Disconnect ConnectWise?',
+      title: `Disconnect ${providerLabel}?`,
       description: 'Tickets will stop syncing to your PSA until you reconnect.',
       variant: 'danger',
       confirmLabel: 'Disconnect',
@@ -915,7 +934,7 @@ const Connect = () => {
         try {
           setPsaDisconnecting(true);
           await api.integrations.psaDisconnect(teamId);
-          showToast('ConnectWise disconnected.');
+          showToast(`${providerLabel} disconnected.`);
           await loadPsaStatus();
         } catch (e) {
           showToast(e?.message || 'Could not disconnect PSA.', 'error');
@@ -1563,15 +1582,21 @@ const Connect = () => {
                 </div>
                 <div>
                   <h4 className="text-[15px] font-semibold text-ink">
-                    ConnectWise Manage (PSA)
+                    PSA ticket sync
                   </h4>
                   <p className="text-xs text-muted mt-0.5 max-w-md">
                     Two-way sync of tickets, notes, and status for MSP client workspaces.
-                    Autotask, HaloPSA, and NinjaOne are reserved but not implemented yet.
+                    ConnectWise Manage and Autotask are supported; HaloPSA and NinjaOne are not yet.
                   </p>
-                  {psaStatus?.connection?.api_host && (
+                  {psaStatus?.connection?.provider && (
                     <p className="text-xs text-muted mt-2 font-mono">
-                      {psaStatus.connection.company_id} @ {psaStatus.connection.api_host}
+                      {psaStatus.connection.provider}
+                      {psaStatus.connection.api_host
+                        ? ` @ ${psaStatus.connection.api_host}`
+                        : ''}
+                      {psaStatus.connection.company_id
+                        ? ` (${psaStatus.connection.company_id})`
+                        : ''}
                     </p>
                   )}
                 </div>
@@ -1585,24 +1610,57 @@ const Connect = () => {
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select
+                className={inputClass}
+                value={psaForm.provider}
+                disabled={Boolean(psaStatus?.connected)}
+                onChange={(e) => {
+                  const provider = e.target.value;
+                  setPsaForm((p) => ({
+                    ...p,
+                    provider,
+                    api_host:
+                      provider === 'autotask'
+                        ? ''
+                        : p.api_host || 'api-na.myconnectwise.net',
+                  }));
+                }}
+              >
+                <option value="connectwise">ConnectWise Manage</option>
+                <option value="autotask">Autotask</option>
+              </select>
               <input
                 type="text"
                 className={inputClass}
-                placeholder="API host (api-na.myconnectwise.net)"
+                placeholder={
+                  psaForm.provider === 'autotask'
+                    ? 'Zone host (optional — auto-discovered)'
+                    : 'API host (api-na.myconnectwise.net)'
+                }
                 value={psaForm.api_host}
                 onChange={(e) => setPsaForm((p) => ({ ...p, api_host: e.target.value }))}
               />
-              <input
-                type="text"
-                className={inputClass}
-                placeholder="Company ID"
-                value={psaForm.company_id}
-                onChange={(e) => setPsaForm((p) => ({ ...p, company_id: e.target.value }))}
-              />
+              {psaForm.provider !== 'autotask' && (
+                <input
+                  type="text"
+                  className={inputClass}
+                  placeholder="Company ID"
+                  value={psaForm.company_id}
+                  onChange={(e) => setPsaForm((p) => ({ ...p, company_id: e.target.value }))}
+                />
+              )}
               <input
                 type="password"
                 className={inputClass}
-                placeholder={psaStatus?.connected ? 'Public key (leave blank to keep)' : 'Public key'}
+                placeholder={
+                  psaStatus?.connected
+                    ? psaForm.provider === 'autotask'
+                      ? 'Username (leave blank to keep)'
+                      : 'Public key (leave blank to keep)'
+                    : psaForm.provider === 'autotask'
+                      ? 'API Username'
+                      : 'Public key'
+                }
                 value={psaForm.public_key}
                 onChange={(e) => setPsaForm((p) => ({ ...p, public_key: e.target.value }))}
                 autoComplete="off"
@@ -1610,7 +1668,15 @@ const Connect = () => {
               <input
                 type="password"
                 className={inputClass}
-                placeholder={psaStatus?.connected ? 'Private key (leave blank to keep)' : 'Private key'}
+                placeholder={
+                  psaStatus?.connected
+                    ? psaForm.provider === 'autotask'
+                      ? 'Secret (leave blank to keep)'
+                      : 'Private key (leave blank to keep)'
+                    : psaForm.provider === 'autotask'
+                      ? 'API Secret'
+                      : 'Private key'
+                }
                 value={psaForm.private_key}
                 onChange={(e) => setPsaForm((p) => ({ ...p, private_key: e.target.value }))}
                 autoComplete="off"
@@ -1618,7 +1684,15 @@ const Connect = () => {
               <input
                 type="password"
                 className={inputClass}
-                placeholder={psaStatus?.connected ? 'Client ID (leave blank to keep)' : 'Client ID'}
+                placeholder={
+                  psaStatus?.connected
+                    ? psaForm.provider === 'autotask'
+                      ? 'ApiIntegrationCode (leave blank to keep)'
+                      : 'Client ID (leave blank to keep)'
+                    : psaForm.provider === 'autotask'
+                      ? 'ApiIntegrationCode'
+                      : 'Client ID'
+                }
                 value={psaForm.client_id}
                 onChange={(e) => setPsaForm((p) => ({ ...p, client_id: e.target.value }))}
                 autoComplete="off"
@@ -1626,7 +1700,9 @@ const Connect = () => {
               <input
                 type="text"
                 className={inputClass}
-                placeholder="Default board ID"
+                placeholder={
+                  psaForm.provider === 'autotask' ? 'Default queue ID' : 'Default board ID'
+                }
                 value={psaForm.default_board_id}
                 onChange={(e) => setPsaForm((p) => ({ ...p, default_board_id: e.target.value }))}
               />
@@ -1640,14 +1716,22 @@ const Connect = () => {
               <input
                 type="text"
                 className={inputClass}
-                placeholder="CW status ID for open"
+                placeholder={
+                  psaForm.provider === 'autotask'
+                    ? 'Autotask status ID for open'
+                    : 'CW status ID for open'
+                }
                 value={psaForm.map_status_open}
                 onChange={(e) => setPsaForm((p) => ({ ...p, map_status_open: e.target.value }))}
               />
               <input
                 type="text"
                 className={inputClass}
-                placeholder="CW status ID for resolved"
+                placeholder={
+                  psaForm.provider === 'autotask'
+                    ? 'Autotask status ID for resolved'
+                    : 'CW status ID for resolved'
+                }
                 value={psaForm.map_status_resolved}
                 onChange={(e) => setPsaForm((p) => ({ ...p, map_status_resolved: e.target.value }))}
               />
