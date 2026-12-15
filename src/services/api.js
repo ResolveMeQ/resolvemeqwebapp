@@ -427,7 +427,7 @@ export const api = {
       return apiFetch(`/api/tickets/list/${queryString ? '?' + queryString : ''}`, options);
     },
 
-    /** GET — visible ticket count per status, same scope as list ({ by_status, total }). */
+    /** GET: visible ticket count per status, same scope as list ({ by_status, total }). */
     counts: async (params = {}, options = {}) => {
       const queryString = new URLSearchParams(
         Object.entries(params).filter(([, value]) => value != null && value !== '')
@@ -435,7 +435,7 @@ export const api = {
       return apiFetch(`/api/tickets/counts/${queryString ? '?' + queryString : ''}`, options);
     },
 
-    /** GET — category value/label pairs from Ticket model choices (authoritative). */
+    /** GET: category value/label pairs from Ticket model choices (authoritative). */
     getCategories: async () => apiFetch('/api/tickets/categories/'),
 
     /** Escalated tickets visible to the current user (created by or assigned to them) */
@@ -608,7 +608,7 @@ export const api = {
       return apiFetch(`/api/workflows/templates/${q}`);
     },
 
-    /** GET/POST /api/workflows/templates/manage/ — admin list + create */
+    /** GET/POST /api/workflows/templates/manage/: admin list + create */
     listTemplatesManage: async (teamId) => {
       const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
       return apiFetch(`/api/workflows/templates/manage/${q}`);
@@ -636,7 +636,7 @@ export const api = {
       return apiFetch('/api/workflows/assignee-roles/');
     },
 
-    /** GET /api/workflows/playbooks/employee-onboarding/ — sellable onboarding SKU bundle */
+    /** GET /api/workflows/playbooks/employee-onboarding/: sellable onboarding SKU bundle */
     onboardingPlaybook: async () => {
       return apiFetch('/api/workflows/playbooks/employee-onboarding/');
     },
@@ -736,25 +736,25 @@ export const api = {
       return apiFetch(`/api/tickets/resolution-analytics/${q}`, options);
     },
 
-    /** GET /api/tickets/outcome-metrics/ — deflection, escalated, workflow counts */
+    /** GET /api/tickets/outcome-metrics/: deflection, escalated, workflow counts */
     getOutcomeMetrics: async (teamId, options = {}) => {
       const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
       return apiFetch(`/api/tickets/outcome-metrics/${q}`, options);
     },
 
-    /** GET /api/tickets/advanced-analytics/ — deflection by category, calibration, bottlenecks */
+    /** GET /api/tickets/advanced-analytics/: deflection by category, calibration, bottlenecks */
     getAdvancedAnalytics: async (teamId, options = {}) => {
       const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
       return apiFetch(`/api/tickets/advanced-analytics/${q}`, options);
     },
 
-    /** GET /api/tickets/proof-report/ — ledger-backed proof metrics */
+    /** GET /api/tickets/proof-report/: ledger-backed proof metrics */
     getProofReport: async (params = {}, options = {}) => {
       const q = buildQueryString(params);
       return apiFetch(`/api/tickets/proof-report/${q ? `?${q}` : ''}`, options);
     },
 
-    /** GET /api/tickets/proof-report/export/ — CSV download */
+    /** GET /api/tickets/proof-report/export/: CSV download */
     exportProofReport: async (params = {}) => {
       const q = buildQueryString(params);
       const token = TokenService.getAccessToken();
@@ -1320,7 +1320,7 @@ export const api = {
       const q = teamId ? `?team_id=${encodeURIComponent(teamId)}` : '';
       return apiFetch(`/api/integrations/teams/status/${q}`);
     },
-    /** Generates a short-lived linking code (no OAuth redirect for Teams — see Settings UI). */
+    /** Generates a short-lived linking code (no OAuth redirect for Teams: see Settings UI). */
     teamsLinkStart: async (teamId) => {
       if (!teamId) {
         throw new Error('team_id is required to connect Microsoft Teams');
@@ -1616,7 +1616,7 @@ export const api = {
       const body = {
         rating: helpful ? 'helpful' : 'not_helpful',
       };
-      // Omit comment when unset — JSON null becomes Python None and broke NOT NULL feedback_comment before server fix.
+      // Omit comment when unset: JSON null becomes Python None and broke NOT NULL feedback_comment before server fix.
       if (comment != null && String(comment).length > 0) {
         body.comment = comment;
       }

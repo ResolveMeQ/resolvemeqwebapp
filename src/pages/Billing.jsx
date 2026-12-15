@@ -109,7 +109,7 @@ const Billing = ({ onRefreshUserData }) => {
 
   const hasDodoSubscription = Boolean(subscription?.gateway_subscription_id);
 
-  /** Must match Dodo subscription cadence — not the price toggle — or change-plan 404s. */
+  /** Must match Dodo subscription cadence (not the price toggle) or change-plan 404s. */
   const billingIntervalForChangePlan = () => {
     const fromApi = subscription?.billing_interval;
     if (fromApi === 'monthly' || fromApi === 'yearly') return fromApi;
@@ -244,7 +244,7 @@ const Billing = ({ onRefreshUserData }) => {
   const formatPrice = (price) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(price || 0);
 
-  const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—');
+  const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-');
 
   const nextBillingDate = subscription?.current_period_end ? formatDate(subscription.current_period_end) : null;
   const nextAmount = currentPlanDetail && (billingCycle === 'yearly' ? currentPlanDetail.price_yearly : currentPlanDetail.price_monthly);
@@ -278,7 +278,7 @@ const Billing = ({ onRefreshUserData }) => {
           <div className="text-sm text-amber-900 dark:text-amber-100">
             <p className="font-medium">You’re over your current plan limits.</p>
             <p className="mt-0.5 text-amber-800/90 dark:text-amber-100/80">
-              Nothing has been deleted — but some actions are blocked until you upgrade or reduce usage.
+              Nothing has been deleted, but some actions are blocked until you upgrade or reduce usage.
             </p>
             {Array.isArray(subscription?.over_limit_reasons) && subscription.over_limit_reasons.length > 0 && (
               <ul className="mt-2 space-y-1">
@@ -357,7 +357,7 @@ const Billing = ({ onRefreshUserData }) => {
               <div>
                 <h2 className="text-base font-semibold text-ink">Current plan: {currentPlanDetail?.name || 'None'}</h2>
                 <p className="text-sm text-muted">
-                  {currentPlanDetail ? formatPrice(billingCycle === 'monthly' ? currentPlanDetail.price_monthly : currentPlanDetail.price_yearly) : '—'} / {billingCycle === 'monthly' ? 'month' : 'year'}
+                  {currentPlanDetail ? formatPrice(billingCycle === 'monthly' ? currentPlanDetail.price_monthly : currentPlanDetail.price_yearly) : '-'} / {billingCycle === 'monthly' ? 'month' : 'year'}
                 </p>
               </div>
             </div>
@@ -518,7 +518,7 @@ const Billing = ({ onRefreshUserData }) => {
               <tbody>
                 {invoices.map((inv) => {
                   const isExpanded = expandedInvoiceId === inv.id;
-                  const periodStr = [inv.period_start, inv.period_end].filter(Boolean).map((d) => formatDate(d)).join(' – ') || '—';
+                  const periodStr = [inv.period_start, inv.period_end].filter(Boolean).map((d) => formatDate(d)).join(' – ') || '-';
                   return (
                     <React.Fragment key={inv.id}>
                       <tr className={cn('border-b border-line hover:bg-ink/[0.03] transition-colors', isExpanded && 'bg-paper')}>

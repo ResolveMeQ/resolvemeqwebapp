@@ -16,7 +16,7 @@ const PRIORITY_BADGE = {
 
 /** Relative time since an ISO timestamp, e.g. "2h ago". */
 function timeAgo(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const diffMs = Date.now() - new Date(iso).getTime();
   const mins = Math.round(diffMs / 60000);
   if (mins < 1) return 'just now';

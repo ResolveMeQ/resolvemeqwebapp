@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '../../utils/cn';
 
-/** Lightweight inline SVGs for empty / error / quota — no external assets. */
+/** Lightweight inline SVGs for empty / error / quota: no external assets. */
 
 const svgWrap = 'mx-auto w-full max-w-[200px] h-auto';
 

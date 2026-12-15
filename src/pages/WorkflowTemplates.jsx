@@ -103,7 +103,7 @@ const STARTER_PLAYBOOKS = [
   {
     id: 'onboarding',
     name: 'Employee onboarding',
-    description: 'Accounts, hardware, orientation — day-one ready.',
+    description: 'Accounts, hardware, orientation, day-one ready.',
     trigger_category: 'onboarding',
     accent: 'border-l-emerald-400 dark:border-l-emerald-600',
     steps: [
@@ -148,7 +148,7 @@ function categoryLabel(categories, value) {
   return hit?.label || value.replace(/_/g, ' ');
 }
 
-/** Vertical pipeline preview — used on cards and in the editor sidebar. */
+/** Vertical pipeline preview: used on cards and in the editor sidebar. */
 function PipelinePreview({ steps, compact = false, maxVisible = 5 }) {
   const visible = (steps || []).slice(0, maxVisible);
   const overflow = (steps?.length || 0) - visible.length;
@@ -836,7 +836,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
         showToast('Playbook updated.');
       } else {
         await api.workflows.createTemplate(payload);
-        showToast('Playbook created — ready to run.');
+        showToast('Playbook created and ready to run.');
       }
       setEditorOpen(false);
       load();
@@ -1239,7 +1239,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
                         onChange={(e) => setForm((p) => ({ ...p, trigger_category: e.target.value }))}
                         className={inputClass}
                       >
-                        <option value="">Manual only — start from Workflows page</option>
+                        <option value="">Manual only: start from Workflows page</option>
                         {categories.map((c) => (
                           <option key={c.value} value={c.value}>
                             Auto-start when ticket category is {c.label}
@@ -1358,7 +1358,7 @@ const WorkflowTemplates = ({ activeTeamId }) => {
         )}
       </AnimatePresence>
 
-      {/* Onboarding pack — FAB + slide-up panel (keeps library layout clean) */}
+      {/* Onboarding pack: FAB + slide-up panel (keeps library layout clean) */}
       {onboardingSku && !editorOpen && !showStarters && !deleteTarget && (
         <>
           <AnimatePresence>

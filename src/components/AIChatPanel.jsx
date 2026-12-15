@@ -53,13 +53,13 @@ function screenshotVisionBanner(ticket) {
   if (!ticket?.agent_processed) {
     return {
       tone: 'pending',
-      text: 'Screenshot attached — AI analysis in progress…',
+      text: 'Screenshot attached. AI analysis in progress…',
     };
   }
   if (status?.loaded) {
     return {
       tone: 'success',
-      text: 'Screenshot analyzed — the AI included your image in its assessment.',
+      text: 'Screenshot analyzed. The AI included your image in its assessment.',
     };
   }
   if (status?.attached && !status?.loaded) {
@@ -70,7 +70,7 @@ function screenshotVisionBanner(ticket) {
   }
   return {
     tone: 'info',
-    text: 'Screenshot on file — message the AI to ask what it sees, or re-attach to refresh.',
+    text: 'Screenshot on file. Message the AI to ask what it sees, or re-attach to refresh.',
   };
 }
 
@@ -227,7 +227,7 @@ const AIChatPanel = ({
         sessionStorage.setItem(dismissedPromptStorageKey(pid), '1');
       }
     } catch {
-      /* private mode / quota — still hide via memory set */
+      /* private mode / quota: still hide via memory set */
     }
     setMemoryDismissedPromptIds((prev) => new Set(prev).add(pid));
     setPromptNonce((n) => n + 1);
@@ -555,7 +555,7 @@ const AIChatPanel = ({
           {
             id: `sys-${Date.now()}`,
             type: 'system',
-            text: 'Sent to support — a teammate is on this ticket and will reply here.',
+            text: 'Sent to support. A teammate is on this ticket and will reply here.',
             createdAt: new Date().toISOString(),
           },
         ]);
@@ -687,8 +687,8 @@ const AIChatPanel = ({
       });
       onAppToast?.(
         confirmed
-          ? 'Thanks — glad that worked!'
-          : 'Thanks — we’ve noted it’s still an issue.',
+          ? 'Thanks, glad that worked!'
+          : 'Thanks, we’ve noted it’s still an issue.',
         confirmed ? 'success' : 'info'
       );
       onActionComplete?.();
@@ -994,7 +994,7 @@ const AIChatPanel = ({
             <div>
               <p className="text-sm font-medium text-gray-800 dark:text-gray-200">Analyzing your ticket</p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                The AI is reviewing your issue first — your chat will appear as soon as the analysis is ready.
+                The AI is reviewing your issue first. Your chat will appear as soon as the analysis is ready.
               </p>
             </div>
             <div className="animate-spin rounded-full h-7 w-7 border-2 border-primary-600 border-t-transparent" aria-hidden />
@@ -1013,7 +1013,7 @@ const AIChatPanel = ({
                         <div className="mb-3 flex flex-col items-center sm:items-start">
                           <IllustrationChatWelcome className="max-w-[160px] sm:max-w-[180px]" />
                           <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2 max-w-sm text-center sm:text-left">
-                            Start here — describe the issue or use quick replies below.
+                            Start here: describe the issue or use quick replies below.
                           </p>
                         </div>
                       )}
@@ -1107,7 +1107,7 @@ const AIChatPanel = ({
                         })()}
 
                         {/* Remediation script: exact copy-and-run commands, gated behind an explicit reveal click.
-                            The user always runs it themselves — ResolveMeQ never executes it. */}
+                            The user always runs it themselves; ResolveMeQ never executes it. */}
                         {(() => {
                           const rs = msg.metadata?.remediation_script;
                           if (!rs || !rs.script) return null;
@@ -1141,7 +1141,7 @@ const AIChatPanel = ({
                                 ) : (
                                   <>
                                     <p className="text-xs text-amber-900/90 dark:text-amber-200/90 mt-3 font-medium">
-                                      Review this before running — you're responsible for running it on your device.
+                                      Review this before running. You're responsible for running it on your device.
                                     </p>
                                     <pre className="mt-2 overflow-x-auto rounded-md bg-gray-900 text-gray-100 text-xs p-3 font-mono whitespace-pre-wrap break-words">
                                       <code>{rs.script}</code>
@@ -1157,7 +1157,7 @@ const AIChatPanel = ({
                                             2000
                                           );
                                         } catch {
-                                          // clipboard unavailable — script is already visible to select/copy manually
+                                          // clipboard unavailable: script is already visible to select/copy manually
                                         }
                                       }}
                                       className="mt-2 inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] text-xs font-medium rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -1179,7 +1179,7 @@ const AIChatPanel = ({
                           );
                         })()}
 
-                        {/* Actions: click to resolve, escalate, or request clarification — not steps */}
+                        {/* Actions: click to resolve, escalate, or request clarification (not steps) */}
                         {normalizeSuggestedActionsList(msg.metadata.suggested_actions).length > 0 && (
                           <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
                             <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-3">
@@ -1245,7 +1245,7 @@ const AIChatPanel = ({
                         )}
                       </div>
 
-                      {/* Feedback buttons — hidden after rating (or when showFeedbackPrompt is false) */}
+                      {/* Feedback buttons: hidden after rating (or when showFeedbackPrompt is false) */}
                       {msg.type === 'ai' &&
                         msg.wasHelpful == null &&
                         msg.showFeedbackPrompt !== false && (
@@ -1337,7 +1337,7 @@ const AIChatPanel = ({
                           Did that fix your issue?
                         </p>
                         <p className="text-xs text-primary-800/85 dark:text-primary-200/80 mt-1">
-                          Quick yes/no — you can add more detail in the feedback section on the ticket anytime.
+                          Quick yes/no. You can add more detail in the feedback section on the ticket anytime.
                         </p>
                         <div className="flex flex-wrap gap-2 mt-3">
                           <button
@@ -1470,7 +1470,7 @@ const AIChatPanel = ({
                     </p>
                     {typingElapsed >= 5 && (
                       <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                        Taking a moment — complex issues can take up to 30 seconds.
+                        Taking a moment. Complex issues can take up to 30 seconds.
                       </p>
                     )}
                   </div>

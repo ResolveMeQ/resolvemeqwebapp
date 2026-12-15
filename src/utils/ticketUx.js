@@ -25,22 +25,22 @@ export function getAgentReplyCopy(ticket, currentUser) {
     return {
       sectionTitle: reporterName ? `Reply to ${reporterName}` : 'Reply to teammate',
       helperText: reporterName
-        ? `Lands in the same chat thread ${shortName} has been using — not these internal notes.`
-        : 'Lands in the same chat thread your teammate has been using — not these internal notes.',
+        ? `Lands in the same chat thread ${shortName} has been using, not these internal notes.`
+        : 'Lands in the same chat thread your teammate has been using, not these internal notes.',
       placeholder: reporterName
         ? `Type your reply to ${shortName || reporterName}...`
         : 'Type your reply to your teammate...',
       successToast: reporterName ? `Reply sent to ${shortName || reporterName}.` : 'Reply sent to your teammate.',
-      internalNotesHint: 'Internal team notes — not shared with the requester.',
+      internalNotesHint: 'Internal team notes, not shared with the requester.',
     };
   }
 
   return {
     sectionTitle: 'Reply to customer',
-    helperText: "Lands in the same chat thread the customer's been using — not these internal notes.",
+    helperText: "Lands in the same chat thread the customer's been using, not these internal notes.",
     placeholder: 'Type your reply to the customer...',
     successToast: 'Reply sent to the customer.',
-    internalNotesHint: 'Internal team notes — not sent to the customer.',
+    internalNotesHint: 'Internal team notes, not sent to the customer.',
   };
 }
 
@@ -70,8 +70,8 @@ export function getTicketNextStep(ticket) {
     return {
       title: 'Waiting on a person',
       body: eta
-        ? `A support specialist will review this, typically ${eta}. You can add more details below while you wait — it helps us move faster.`
-        : 'A support specialist will review this. You can add more details below while you wait — it helps us move faster.',
+        ? `A support specialist will review this, typically ${eta}. You can add more details below while you wait. It helps us move faster.`
+        : 'A support specialist will review this. You can add more details below while you wait. It helps us move faster.',
       tone: 'warning',
     };
   }

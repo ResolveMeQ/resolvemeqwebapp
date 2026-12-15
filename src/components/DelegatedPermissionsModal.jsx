@@ -61,7 +61,7 @@ const DelegatedPermissionsModal = ({
               Assign workspace roles
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-              {memberLabel} — choose what this person can manage in the workspace.
+              {memberLabel}: choose what this person can manage in the workspace.
             </p>
           </div>
           <button

@@ -229,7 +229,7 @@ const Reports = ({ activeTeamId }) => {
                   AI closed and stayed closed
                 </p>
                 <p className="type-metric mt-4 text-[3.5rem] leading-none">
-                  {strictRate != null ? `${Number(strictRate).toFixed(1)}%` : '—'}
+                  {strictRate != null ? `${Number(strictRate).toFixed(1)}%` : '-'}
                 </p>
                 <p className="mt-3 text-sm text-muted">
                   <span className="font-medium text-ink">{report.ai_closed_stayed_closed ?? 0}</span> of{' '}
@@ -261,7 +261,7 @@ const Reports = ({ activeTeamId }) => {
                     <span className="flex-1 text-ink">{seg.label}</span>
                     <span className="w-12 text-right font-mono text-[12px] tabular-nums text-ink">{seg.count}</span>
                     <span className="w-14 text-right font-mono text-[11px] tabular-nums text-muted">
-                      {breakdown.total ? `${seg.percent.toFixed(1)}%` : '—'}
+                      {breakdown.total ? `${seg.percent.toFixed(1)}%` : '-'}
                     </span>
                   </li>
                 ))}

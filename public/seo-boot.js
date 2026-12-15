@@ -84,8 +84,8 @@
       var isCommunity = search.indexOf("view=community") >= 0;
       return {
         title: isCommunity
-          ? "Community Q&A — " + BASE + " Knowledge Base"
-          : "Knowledge Base — " + BASE,
+          ? "Community Q&A | " + BASE + " Knowledge Base"
+          : "Knowledge Base | " + BASE,
         desc: isCommunity
           ? "Community IT support Q&A on ResolveMeQ: questions, answers, and accepted solutions from real troubleshooting sessions."
           : "ResolveMeQ knowledge base articles for VPN, email, printers, MFA, onboarding, and common IT issues.",
@@ -97,7 +97,7 @@
     var articleH1 = articleTitleFromPath(path);
     if (articleH1) {
       return {
-        title: articleH1 + " — " + BASE + " Knowledge Base",
+        title: articleH1 + " | " + BASE + " Knowledge Base",
         desc: "IT support article: " + articleH1 + ". Part of the ResolveMeQ public knowledge base.",
         h1: articleH1,
         noindex: false,
@@ -109,7 +109,7 @@
     var communityH1 = communityTitleFromPath(path);
     if (communityH1) {
       return {
-        title: communityH1 + " — " + BASE + " Community Q&A",
+        title: communityH1 + " | " + BASE + " Community Q&A",
         desc: "Community IT support question: " + communityH1 + ". Answers and discussion on ResolveMeQ.",
         h1: communityH1,
         noindex: false,

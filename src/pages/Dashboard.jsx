@@ -127,7 +127,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
     if (s === 'pending_clarification') return <Badge variant="warning">Needs info</Badge>;
     if (s === 'pending_verification') return <Badge variant="warning">Awaiting confirmation</Badge>;
     if (s === 'pending') return <Badge variant="warning">Pending</Badge>;
-    const friendly = (status || '—')
+    const friendly = (status || '-')
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
     return <Badge variant="default">{friendly}</Badge>;
@@ -140,7 +140,7 @@ const Dashboard = ({ activeTeamId, activeTeamName }) => {
     { id: 'needs-you', label: 'Needs a person', value: viewCounts['needs-you'], dot: 'bg-red-500', caption: 'Escalated or waiting on info', href: '/tickets?view=needs-you' },
     { id: 'awaiting', label: 'Awaiting confirmation', value: viewCounts.awaiting, dot: 'bg-amber-500', caption: 'Fix applied, no reply yet', href: '/tickets?view=awaiting' },
     { id: 'in-progress', label: 'In progress', value: viewCounts['in-progress'], dot: 'bg-cobalt', caption: 'Open and being worked', href: '/tickets?view=in-progress' },
-    { id: 'confirmed', label: 'Confirmed, 30 days', value: counts ? counts.confirmed : '—', dot: 'bg-emerald-500', caption: 'Requester said it worked', href: '/proof' },
+    { id: 'confirmed', label: 'Confirmed, 30 days', value: counts ? counts.confirmed : '-', dot: 'bg-emerald-500', caption: 'Requester said it worked', href: '/proof' },
   ];
 
   const renderRow = (ticket) => (

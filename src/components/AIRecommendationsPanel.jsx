@@ -182,11 +182,11 @@ const AIRecommendationsPanel = () => {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-gray-900 dark:text-white">
                           {subRec.type === 'similar_tickets'
-                            ? `Similar issues were resolved before — open this ticket to see the AI's suggested fix based on past solutions.`
+                            ? `Similar issues were resolved before. Open this ticket to see the AI's suggested fix based on past solutions.`
                             : subRec.type === 'high_confidence_solution'
-                            ? `Ready to resolve — the AI is confident this fix will work. Open the ticket to apply it.`
+                            ? `Ready to resolve. The AI is confident this fix will work. Open the ticket to apply it.`
                             : subRec.type === 'suggested_solution'
-                            ? `Solution available — open the ticket to review the AI's suggested steps.`
+                            ? `Solution available. Open the ticket to review the AI's suggested steps.`
                             : subRec.message}
                         </p>
                         {subRec.confidence && (
