@@ -845,7 +845,12 @@ const Connect = () => {
     }
     const provider = psaForm.provider || 'connectwise';
     const isAutotask = provider === 'autotask';
-    if (!isAutotask && (!psaForm.api_host.trim() || !psaForm.company_id.trim())) {
+    const isNinjaOne = provider === 'ninjaone';
+    if (
+      !isAutotask &&
+      !isNinjaOne &&
+      (!psaForm.api_host.trim() || !psaForm.company_id.trim())
+    ) {
       showToast('ConnectWise API host and company ID are required.', 'error');
       return;
     }
@@ -853,17 +858,29 @@ const Connect = () => {
       showToast('Autotask queue ID is required.', 'error');
       return;
     }
-    if (
-      !psaStatus?.connected &&
-      (!psaForm.public_key.trim() || !psaForm.private_key.trim() || !psaForm.client_id.trim())
-    ) {
-      showToast(
-        isAutotask
-          ? 'Username, Secret, and ApiIntegrationCode are required to connect.'
-          : 'Public key, private key, and client ID are required to connect.',
-        'error'
-      );
+    if (isNinjaOne && !psaForm.default_board_id.trim()) {
+      showToast('NinjaOne ticket form ID is required.', 'error');
       return;
+    }
+    if (!psaStatus?.connected) {
+      if (isNinjaOne) {
+        if (!psaForm.client_id.trim() || !psaForm.private_key.trim()) {
+          showToast('OAuth client ID and client secret are required to connect.', 'error');
+          return;
+        }
+      } else if (
+        !psaForm.public_key.trim() ||
+        !psaForm.private_key.trim() ||
+        !psaForm.client_id.trim()
+      ) {
+        showToast(
+          isAutotask
+            ? 'Username, Secret, and ApiIntegrationCode are required to connect.'
+            : 'Public key, private key, and client ID are required to connect.',
+          'error'
+        );
+        return;
+      }
     }
     try {
       setPsaSaving(true);
@@ -907,10 +924,13 @@ const Connect = () => {
       }
 
       setPsaForm((p) => ({ ...p, public_key: '', private_key: '', client_id: '' }));
+      const connectedLabel = isNinjaOne
+        ? 'NinjaOne'
+        : isAutotask
+          ? 'Autotask'
+          : 'ConnectWise';
       showToast(
-        psaStatus?.connected
-          ? 'PSA settings updated.'
-          : `${isAutotask ? 'Autotask' : 'ConnectWise'} connected.`
+        psaStatus?.connected ? 'PSA settings updated.' : `${connectedLabel} connected.`
       );
       await loadPsaStatus();
     } catch (e) {
@@ -924,7 +944,11 @@ const Connect = () => {
     const teamId = preferences?.active_team;
     if (!teamId) return;
     const providerLabel =
-      psaStatus?.connection?.provider === 'autotask' ? 'Autotask' : 'ConnectWise';
+      psaStatus?.connection?.provider === 'ninjaone'
+        ? 'NinjaOne'
+        : psaStatus?.connection?.provider === 'autotask'
+          ? 'Autotask'
+          : 'ConnectWise';
     setConfirmModal({
       title: `Disconnect ${providerLabel}?`,
       description: 'Tickets will stop syncing to your PSA until you reconnect.',
@@ -1586,7 +1610,7 @@ const Connect = () => {
                   </h4>
                   <p className="text-xs text-muted mt-0.5 max-w-md">
                     Two-way sync of tickets, notes, and status for MSP client workspaces.
-                    ConnectWise Manage and Autotask are supported; HaloPSA and NinjaOne are not yet.
+                    ConnectWise Manage, Autotask, and NinjaOne are supported; HaloPSA is not yet.
                   </p>
                   {psaStatus?.connection?.provider && (
                     <p className="text-xs text-muted mt-2 font-mono">
@@ -1622,25 +1646,30 @@ const Connect = () => {
                     api_host:
                       provider === 'autotask'
                         ? ''
-                        : p.api_host || 'api-na.myconnectwise.net',
+                        : provider === 'ninjaone'
+                          ? p.api_host || 'app.ninjaone.com'
+                          : p.api_host || 'api-na.myconnectwise.net',
                   }));
                 }}
               >
                 <option value="connectwise">ConnectWise Manage</option>
                 <option value="autotask">Autotask</option>
+                <option value="ninjaone">NinjaOne</option>
               </select>
               <input
                 type="text"
                 className={inputClass}
                 placeholder={
                   psaForm.provider === 'autotask'
-                    ? 'Zone host (optional — auto-discovered)'
-                    : 'API host (api-na.myconnectwise.net)'
+                    ? 'Zone host (optional, auto-discovered)'
+                    : psaForm.provider === 'ninjaone'
+                      ? 'Region host (app.ninjaone.com)'
+                      : 'API host (api-na.myconnectwise.net)'
                 }
                 value={psaForm.api_host}
                 onChange={(e) => setPsaForm((p) => ({ ...p, api_host: e.target.value }))}
               />
-              {psaForm.provider !== 'autotask' && (
+              {psaForm.provider !== 'autotask' && psaForm.provider !== 'ninjaone' && (
                 <input
                   type="text"
                   className={inputClass}
@@ -1649,22 +1678,38 @@ const Connect = () => {
                   onChange={(e) => setPsaForm((p) => ({ ...p, company_id: e.target.value }))}
                 />
               )}
-              <input
-                type="password"
-                className={inputClass}
-                placeholder={
-                  psaStatus?.connected
-                    ? psaForm.provider === 'autotask'
-                      ? 'Username (leave blank to keep)'
-                      : 'Public key (leave blank to keep)'
-                    : psaForm.provider === 'autotask'
-                      ? 'API Username'
-                      : 'Public key'
-                }
-                value={psaForm.public_key}
-                onChange={(e) => setPsaForm((p) => ({ ...p, public_key: e.target.value }))}
-                autoComplete="off"
-              />
+              {psaForm.provider !== 'ninjaone' && (
+                <input
+                  type="password"
+                  className={inputClass}
+                  placeholder={
+                    psaStatus?.connected
+                      ? psaForm.provider === 'autotask'
+                        ? 'Username (leave blank to keep)'
+                        : 'Public key (leave blank to keep)'
+                      : psaForm.provider === 'autotask'
+                        ? 'API Username'
+                        : 'Public key'
+                  }
+                  value={psaForm.public_key}
+                  onChange={(e) => setPsaForm((p) => ({ ...p, public_key: e.target.value }))}
+                  autoComplete="off"
+                />
+              )}
+              {psaForm.provider === 'ninjaone' && (
+                <input
+                  type="text"
+                  className={inputClass}
+                  placeholder={
+                    psaStatus?.connected
+                      ? 'OAuth scopes (optional, leave blank to keep)'
+                      : 'OAuth scopes (optional)'
+                  }
+                  value={psaForm.public_key}
+                  onChange={(e) => setPsaForm((p) => ({ ...p, public_key: e.target.value }))}
+                  autoComplete="off"
+                />
+              )}
               <input
                 type="password"
                 className={inputClass}
@@ -1672,10 +1717,14 @@ const Connect = () => {
                   psaStatus?.connected
                     ? psaForm.provider === 'autotask'
                       ? 'Secret (leave blank to keep)'
-                      : 'Private key (leave blank to keep)'
+                      : psaForm.provider === 'ninjaone'
+                        ? 'Client secret (leave blank to keep)'
+                        : 'Private key (leave blank to keep)'
                     : psaForm.provider === 'autotask'
                       ? 'API Secret'
-                      : 'Private key'
+                      : psaForm.provider === 'ninjaone'
+                        ? 'OAuth client secret'
+                        : 'Private key'
                 }
                 value={psaForm.private_key}
                 onChange={(e) => setPsaForm((p) => ({ ...p, private_key: e.target.value }))}
@@ -1688,10 +1737,14 @@ const Connect = () => {
                   psaStatus?.connected
                     ? psaForm.provider === 'autotask'
                       ? 'ApiIntegrationCode (leave blank to keep)'
-                      : 'Client ID (leave blank to keep)'
+                      : psaForm.provider === 'ninjaone'
+                        ? 'OAuth client ID (leave blank to keep)'
+                        : 'Client ID (leave blank to keep)'
                     : psaForm.provider === 'autotask'
                       ? 'ApiIntegrationCode'
-                      : 'Client ID'
+                      : psaForm.provider === 'ninjaone'
+                        ? 'OAuth client ID'
+                        : 'Client ID'
                 }
                 value={psaForm.client_id}
                 onChange={(e) => setPsaForm((p) => ({ ...p, client_id: e.target.value }))}
@@ -1701,7 +1754,11 @@ const Connect = () => {
                 type="text"
                 className={inputClass}
                 placeholder={
-                  psaForm.provider === 'autotask' ? 'Default queue ID' : 'Default board ID'
+                  psaForm.provider === 'autotask'
+                    ? 'Default queue ID'
+                    : psaForm.provider === 'ninjaone'
+                      ? 'Ticket form ID'
+                      : 'Default board ID'
                 }
                 value={psaForm.default_board_id}
                 onChange={(e) => setPsaForm((p) => ({ ...p, default_board_id: e.target.value }))}
@@ -1709,7 +1766,11 @@ const Connect = () => {
               <input
                 type="text"
                 className={inputClass}
-                placeholder="PSA company ID for this workspace"
+                placeholder={
+                  psaForm.provider === 'ninjaone'
+                    ? 'NinjaOne organization ID for this workspace'
+                    : 'PSA company ID for this workspace'
+                }
                 value={psaForm.psa_company_id}
                 onChange={(e) => setPsaForm((p) => ({ ...p, psa_company_id: e.target.value }))}
               />
@@ -1719,7 +1780,9 @@ const Connect = () => {
                 placeholder={
                   psaForm.provider === 'autotask'
                     ? 'Autotask status ID for open'
-                    : 'CW status ID for open'
+                    : psaForm.provider === 'ninjaone'
+                      ? 'NinjaOne status ID for open'
+                      : 'CW status ID for open'
                 }
                 value={psaForm.map_status_open}
                 onChange={(e) => setPsaForm((p) => ({ ...p, map_status_open: e.target.value }))}
@@ -1730,7 +1793,9 @@ const Connect = () => {
                 placeholder={
                   psaForm.provider === 'autotask'
                     ? 'Autotask status ID for resolved'
-                    : 'CW status ID for resolved'
+                    : psaForm.provider === 'ninjaone'
+                      ? 'NinjaOne status ID for resolved'
+                      : 'CW status ID for resolved'
                 }
                 value={psaForm.map_status_resolved}
                 onChange={(e) => setPsaForm((p) => ({ ...p, map_status_resolved: e.target.value }))}
@@ -1763,7 +1828,13 @@ const Connect = () => {
                 disabled={psaDisconnecting || !preferences?.active_team || !canManageIntegrations}
                 onClick={handleSavePsa}
               >
-                {psaStatus?.connected ? 'Save PSA settings' : 'Connect ConnectWise'}
+                {psaStatus?.connected
+                  ? 'Save PSA settings'
+                  : psaForm.provider === 'ninjaone'
+                    ? 'Connect NinjaOne'
+                    : psaForm.provider === 'autotask'
+                      ? 'Connect Autotask'
+                      : 'Connect ConnectWise'}
               </Button>
               {psaStatus?.connected && (
                 <Button
