@@ -1435,7 +1435,7 @@ const Connect = () => {
                     'Add the ResolveMeQ bot to your Teams team, then message it: link CODE'}
                 </p>
                 <Button variant="outline" size="sm" type="button" onClick={() => loadTeamsStatus()}>
-                  I linked Teams — refresh status
+                  I linked Teams, refresh status
                 </Button>
               </div>
             )}
@@ -1983,7 +1983,7 @@ const Connect = () => {
                   </p>
                   {!canManagePartnerApi && preferences?.active_team && (
                     <p className="text-xs text-amber-700 dark:text-amber-300 mt-2">
-                      View only — ask your workspace owner for Partner API permission to create or revoke keys.
+                      View only. Ask your workspace owner for Partner API permission to create or revoke keys.
                     </p>
                   )}
                   <a
@@ -2171,7 +2171,7 @@ const Connect = () => {
                     <li key={d.id} className="font-mono">
                       {d.event_type} → {d.status}
                       {d.response_code ? ` (${d.response_code})` : ''}
-                      {d.error_message ? ` — ${d.error_message}` : ''}
+                      {d.error_message ? `: ${d.error_message}` : ''}
                     </li>
                   ))}
                 </ul>

@@ -1,4 +1,4 @@
-/** App domain SEO defaults — OG images served from marketing CDN. */
+/** App domain SEO defaults: OG images served from marketing CDN. */
 export const APP_URL = "https://app.resolvemeq.net";
 export const MARKETING_URL = "https://resolvemeq.net";
 
@@ -74,8 +74,8 @@ export function routeSeoDefaults(pathname, search = "") {
     const isCommunity = search.includes("view=community");
     return {
       title: isCommunity
-        ? `Community Q&A — ${SITE_NAME} Knowledge Base`
-        : `Knowledge Base — ${SITE_NAME}`,
+        ? `Community Q&A | ${SITE_NAME} Knowledge Base`
+        : `Knowledge Base | ${SITE_NAME}`,
       description: isCommunity
         ? "Community IT support Q&A on ResolveMeQ: questions, answers, and accepted solutions from real troubleshooting sessions."
         : "ResolveMeQ knowledge base articles for VPN, email, printers, MFA, onboarding, and common IT issues.",
@@ -89,7 +89,7 @@ export function routeSeoDefaults(pathname, search = "") {
     const slug = path.slice(articlePrefix.length);
     const title = titleCaseSlug(slug.split("~")[0]);
     return {
-      title: `${title} — ${SITE_NAME} Knowledge Base`,
+      title: `${title} | ${SITE_NAME} Knowledge Base`,
       description: `IT support article: ${title}. Part of the ResolveMeQ public knowledge base.`,
       path,
       noindex: false,
@@ -102,7 +102,7 @@ export function routeSeoDefaults(pathname, search = "") {
     const slug = path.slice(communityPrefix.length).replace(/-\d+$/, "");
     const title = titleCaseSlug(slug);
     return {
-      title: `${title} — ${SITE_NAME} Community Q&A`,
+      title: `${title} | ${SITE_NAME} Community Q&A`,
       description: `Community IT support question: ${title}. Answers and discussion on ResolveMeQ.`,
       path,
       noindex: false,

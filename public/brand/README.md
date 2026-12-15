@@ -4,7 +4,7 @@ Prefer **SVG** for product UI. Use **PNG** for email, social, app stores, and pa
 
 ## Social profile photos (LinkedIn / X / Facebook)
 
-Use these **square** tiles — gear centered with padding so circular crops look right:
+Use these **square** tiles, gear centered with padding so circular crops look right:
 
 | File | Background | Best for |
 |------|------------|----------|

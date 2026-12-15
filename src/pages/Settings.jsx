@@ -616,7 +616,7 @@ const Settings = ({ onThemeChange, theme }) => {
                   {auditEvents.map((event) => (
                     <tr key={event.id} className="border-b border-line">
                       <td className="py-2 px-3 text-xs text-muted whitespace-nowrap">
-                        {event.created_at ? new Date(event.created_at).toLocaleString() : '—'}
+                        {event.created_at ? new Date(event.created_at).toLocaleString() : '-'}
                       </td>
                       <td className="py-2 px-3 font-mono text-xs">{event.event_type}</td>
                       <td className="py-2 px-3 text-xs">{event.actor_email || 'system'}</td>

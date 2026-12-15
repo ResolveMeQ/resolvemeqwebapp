@@ -548,7 +548,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
     }
   };
 
-  /** Reply to the reporter — lands in their AI chat thread, not the internal notes above. */
+  /** Reply to the reporter: lands in their AI chat thread, not the internal notes above. */
   const handleSendAgentReply = async () => {
     if (!detailTicket || !agentReplyText.trim()) return;
     const id = detailTicket.ticket_id ?? detailTicket.id;
@@ -695,7 +695,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
   };
 
   const formatTicketTime = (timestamp) => {
-    if (!timestamp) return '—';
+    if (!timestamp) return '-';
     const date = new Date(timestamp);
     const now = new Date();
     const diff = now - date;
@@ -717,7 +717,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
     if (s === 'pending_verification') return <Badge variant="warning">Awaiting confirmation</Badge>;
     if (s === 'pending') return <Badge variant="warning">Pending</Badge>;
     // Format unknown statuses: snake_case → Title Case
-    const friendly = (status || '—').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const friendly = (status || '-').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     return <Badge variant="default">{friendly}</Badge>;
   };
 
@@ -1080,7 +1080,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
               Similar resolved (from others)
             </div>
             <p className="text-[11px] text-muted mt-1 mb-2">
-              Same search as the header bar — examples only; open Knowledge base for more.
+              Same search as the header bar. Examples only; open Knowledge base for more.
             </p>
             {communityLoading && communityHints.length === 0 ? (
               <ul className="space-y-2">
@@ -1212,7 +1212,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                             <span className="truncate">{title}</span>
                           </p>
                           <p className="mt-1 font-mono text-[11px] text-muted">
-                            #{id} · {ticket.category || '—'} · {formatTicketTime(ticket.created_at)}
+                            #{id} · {ticket.category || '-'} · {formatTicketTime(ticket.created_at)}
                           </p>
                         </div>
                         {getStatusBadge(ticket.status)}
@@ -1306,7 +1306,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                             <span className="truncate">{title}</span>
                           </button>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[13px] capitalize text-muted">{ticket.category || '—'}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[13px] capitalize text-muted">{ticket.category || '-'}</td>
                         <td className="whitespace-nowrap px-4 py-3">{getStatusBadge(ticket.status)}</td>
                         <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-muted">{formatTicketTime(ticket.created_at)}</td>
                         <td className="whitespace-nowrap px-4 py-3">
@@ -1420,7 +1420,7 @@ const Tickets = ({ activeTeamId, canRollback = false }) => {
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="type-eyebrow">
-                      Request #{detailTicket?.ticket_id ?? detailTicket?.id ?? '—'}
+                      Request #{detailTicket?.ticket_id ?? detailTicket?.id ?? '-'}
                       {detailTicket?.created_at ? ` · ${formatTicketTime(detailTicket.created_at)}` : ''}
                     </p>
                     <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-ink">

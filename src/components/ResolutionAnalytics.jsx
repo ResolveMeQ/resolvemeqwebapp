@@ -88,7 +88,7 @@ const ResolutionAnalytics = () => {
         {[
           { label: 'Fixes applied', value: analytics.total_resolutions ?? 0 },
           { label: 'Success rate', value: `${successRate.toFixed(1)}%` },
-          { label: 'Average satisfaction', value: avgSatisfaction ? `${avgSatisfaction.toFixed(1)}/5` : '—' },
+          { label: 'Average satisfaction', value: avgSatisfaction ? `${avgSatisfaction.toFixed(1)}/5` : '-' },
           { label: 'Reopened', value: analytics.reopened_tickets ?? 0 },
         ].map((m, i) => (
           <div

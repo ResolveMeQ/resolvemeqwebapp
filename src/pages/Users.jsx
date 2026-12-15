@@ -139,7 +139,7 @@ const Users = ({ activeTeamId }) => {
   };
 
   const formatDate = (d) =>
-    d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+    d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
 
   const openDetail = (user) => {
     setSelectedUser(user);
@@ -330,7 +330,7 @@ const Users = ({ activeTeamId }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-muted block">Email</span>
-                <span className="text-ink break-all">{selectedUser.email || '—'}</span>
+                <span className="text-ink break-all">{selectedUser.email || '-'}</span>
               </div>
               <div>
                 <span className="text-muted block">Role</span>
@@ -342,11 +342,11 @@ const Users = ({ activeTeamId }) => {
               </div>
               <div>
                 <span className="text-muted block">Department</span>
-                <span className="text-ink">{selectedUser.department || '—'}</span>
+                <span className="text-ink">{selectedUser.department || '-'}</span>
               </div>
               <div>
                 <span className="text-muted block">Location</span>
-                <span className="text-ink">{selectedUser.location || '—'}</span>
+                <span className="text-ink">{selectedUser.location || '-'}</span>
               </div>
               <div>
                 <span className="text-muted block">Workflow ops role</span>
@@ -494,10 +494,10 @@ const Users = ({ activeTeamId }) => {
                       <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-muted text-xs font-medium shrink-0">
                         {(user.name || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                       </div>
-                      <span className="font-medium text-ink">{user.name || '—'}</span>
+                      <span className="font-medium text-ink">{user.name || '-'}</span>
                     </button>
                   </td>
-                  <td className="py-3 px-4 text-sm text-muted">{user.email || '—'}</td>
+                  <td className="py-3 px-4 text-sm text-muted">{user.email || '-'}</td>
                   <td className="py-3 px-4">{getRoleBadge(user.role)}</td>
                   <td className="py-3 px-4">{getStatusBadge(user.status)}</td>
                   <td className="py-3 px-4 text-sm text-muted">{formatDate(user.joinDate)}</td>

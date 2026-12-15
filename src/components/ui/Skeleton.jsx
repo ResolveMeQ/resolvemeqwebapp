@@ -244,7 +244,7 @@ export function TicketDetailPanelSkeleton() {
   );
 }
 
-/** Article grid only — Knowledge Base keeps header + toolbar visible. */
+/** Article grid only: Knowledge Base keeps header + toolbar visible. */
 export function KnowledgeBaseArticlesSkeleton() {
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -56,7 +56,7 @@ const Header = ({
     (user?.username && String(user.username).trim()) ||
     (emailTrimmed ? emailTrimmed.split('@')[0] : '') ||
     'Account';
-  const accountMenuEmail = emailTrimmed || '—';
+  const accountMenuEmail = emailTrimmed || '-';
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
@@ -348,7 +348,7 @@ const Header = ({
               <Search size={18} />
             </button>
           )}
-          {/* Billing Status — compact on small screens */}
+          {/* Billing Status: compact on small screens */}
           {planName && (
             <>
               <div

@@ -212,7 +212,7 @@ function StepAssistantPanel({ workflowId, step, disabled, onAccepted }) {
             </Button>
           </div>
           {data.source === 'fallback' && (
-            <p className="text-[10px] text-amber-700 dark:text-amber-400">AI unavailable — showing linked playbook content.</p>
+            <p className="text-[10px] text-amber-700 dark:text-amber-400">AI unavailable. Showing linked playbook content.</p>
           )}
         </>
       )}
@@ -405,8 +405,8 @@ function StepDetailCard({ workflowId, step, busy, onClaim, onComplete, onAutoChe
 
 /**
  * Ordered step checklist for a Workflow.
- * variant="embedded" — hide header (parent card already shows title/SLA/progress).
- * variant="standalone" — full header for ticket detail and other contexts.
+ * variant="embedded": hide header (parent card already shows title/SLA/progress).
+ * variant="standalone": full header for ticket detail and other contexts.
  */
 const WorkflowChecklist = ({ workflow, onUpdate, variant = 'standalone' }) => {
   const [busyStepId, setBusyStepId] = useState(null);
@@ -528,7 +528,7 @@ const WorkflowChecklist = ({ workflow, onUpdate, variant = 'standalone' }) => {
             One-time temporary password
           </p>
           <p className="text-xs text-ink mb-1.5">
-            For "{revealedSecret.title}" — shown once, not stored. Share it with the user securely.
+            For "{revealedSecret.title}": shown once, not stored. Share it with the user securely.
           </p>
           <div className="flex items-center gap-2">
             <code className="text-sm font-mono bg-surface border border-amber-300 dark:border-amber-800 rounded px-2 py-1">

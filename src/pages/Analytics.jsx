@@ -129,7 +129,7 @@ const Analytics = ({ activeTeamId }) => {
     { label: 'Requests', value: totalTickets.toLocaleString(), note: `${analytics.open_tickets} open · ${analytics.closed_tickets} closed` },
     { label: 'Resolution rate', value: `${resolutionRate}%`, note: `${analytics.closed_tickets} resolved` },
     { label: 'Average time to resolve', value: formatResolutionTime(analytics.avg_resolution_time_seconds), note: 'Created to resolved' },
-    { label: 'Satisfaction', value: satisfactionScore != null ? `${satisfactionScore}/5` : '—', note: satisfactionScore != null ? 'From requester feedback' : 'No feedback yet' },
+    { label: 'Satisfaction', value: satisfactionScore != null ? `${satisfactionScore}/5` : '-', note: satisfactionScore != null ? 'From requester feedback' : 'No feedback yet' },
   ];
 
   const panelHead = (Icon, title, note) => (
@@ -238,7 +238,7 @@ const Analytics = ({ activeTeamId }) => {
                         <div className="flex items-baseline justify-between gap-2 text-sm">
                           <span className="capitalize text-ink">{row.category}</span>
                           <span className="font-mono text-[12px] tabular-nums text-ink">
-                            {row.deflection_rate_percent != null ? `${row.deflection_rate_percent}%` : '—'}
+                            {row.deflection_rate_percent != null ? `${row.deflection_rate_percent}%` : '-'}
                             <span className="ml-1 text-muted">· {row.agent_processed_count}</span>
                           </span>
                         </div>
@@ -262,7 +262,7 @@ const Analytics = ({ activeTeamId }) => {
                         <div className="flex items-baseline justify-between gap-2 text-sm">
                           <span className="font-mono text-[12px] text-ink">{row.confidence_bucket}</span>
                           <span className="font-mono text-[12px] tabular-nums text-ink">
-                            {row.resolved_without_escalation_rate_percent ?? '—'}%
+                            {row.resolved_without_escalation_rate_percent != null ? `${row.resolved_without_escalation_rate_percent}%` : '-'}
                             <span className="ml-1 text-muted">· {row.samples}</span>
                           </span>
                         </div>

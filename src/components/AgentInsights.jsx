@@ -117,7 +117,7 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
       return;
     }
     const ok = await copyTextToClipboard(text);
-    setCopyFeedback(ok ? 'Copied to clipboard.' : 'Could not copy — select the text and copy manually.');
+    setCopyFeedback(ok ? 'Copied to clipboard.' : 'Could not copy. Select the text and copy manually.');
     window.setTimeout(() => setCopyFeedback(''), 3000);
   };
 
@@ -280,12 +280,12 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
               onClick={handleCopyAssignment}
               className="w-full text-left p-3 bg-primary-50 dark:bg-primary-900/30 rounded-lg border border-primary-200 dark:border-primary-800 hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-colors cursor-pointer group"
             >
-              <div className="font-medium text-ink">Suggested team: {assignment.team || '—'}</div>
+              <div className="font-medium text-ink">Suggested team: {assignment.team || '-'}</div>
               <div
                 className="text-sm text-muted mt-1 line-clamp-3"
                 title={assignmentReason || undefined}
               >
-                {assignmentReason || '—'}
+                {assignmentReason || '-'}
               </div>
               <span className="text-xs text-cobalt dark:text-cobalt-soft mt-2 inline-block group-hover:opacity-100 opacity-80 transition-opacity">
                 Click to copy
@@ -319,7 +319,7 @@ const AgentInsights = ({ ticketId, onEscalate, onActionComplete, onOpenTicket })
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-ink truncate">#{ticket.ticket_id ?? ticket.id} - {ticket.issue_type || 'No title'}</div>
-                    <div className="text-sm text-muted">{ticket.category || '—'}</div>
+                    <div className="text-sm text-muted">{ticket.category || '-'}</div>
                   </div>
                   <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 ml-2" />
                 </div>

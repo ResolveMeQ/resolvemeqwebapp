@@ -5,7 +5,7 @@ import { Building2, ChevronDown, Users } from 'lucide-react';
 import { cn } from '../utils/cn';
 
 /**
- * Workspace (team) switcher — shown in header and sidebar.
+ * Workspace (team) switcher: shown in header and sidebar.
  */
 const WorkspaceSwitcher = ({
   activeTeamId,
