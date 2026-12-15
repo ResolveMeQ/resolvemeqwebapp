@@ -653,7 +653,7 @@ const Connect = () => {
     if (!teamId) return;
     setConfirmModal({
       title: 'Disconnect Okta?',
-      description: 'Workflow auto-checks that rely on Okta (e.g. onboarding account verification) will stop working until you reconnect.',
+      description: 'Directory checks and write actions for Okta will stop until you reconnect.',
       variant: 'danger',
       confirmLabel: 'Disconnect',
       onConfirm: async () => {
@@ -692,7 +692,7 @@ const Connect = () => {
     if (!teamId) return;
     setConfirmModal({
       title: 'Disconnect Google Workspace?',
-      description: 'Workflow auto-checks that rely on Google Workspace will stop working until you reconnect.',
+      description: 'Directory checks and write actions for Google Workspace will stop until you reconnect.',
       variant: 'danger',
       confirmLabel: 'Disconnect',
       onConfirm: async () => {
@@ -731,7 +731,7 @@ const Connect = () => {
     if (!teamId) return;
     setConfirmModal({
       title: 'Disconnect Microsoft 365?',
-      description: 'Workflow auto-checks that rely on Microsoft 365 will stop working until you reconnect.',
+      description: 'Directory checks and write actions for Microsoft 365 will stop until you reconnect.',
       variant: 'danger',
       confirmLabel: 'Disconnect',
       onConfirm: async () => {
@@ -1458,7 +1458,7 @@ const Connect = () => {
           <ConnectSectionHeader
             index="02"
             title="Tools the AI can act on"
-            body="Directory access for password resets, unlocks, and group changes. What may run without a person is set under Automation → Autonomy."
+            body="Directory reads for workflow checks, plus writes (password reset, unlock, onboard/offboard, groups; licenses on Google/M365). What may run without a person is set under Automation → Autonomy."
           />
         <Card>
           <div className="p-5 space-y-4 sm:p-6">
@@ -1470,7 +1470,8 @@ const Connect = () => {
                 <div>
                   <h4 className="text-[15px] font-semibold text-ink">Okta</h4>
                   <p className="text-xs text-muted mt-0.5 max-w-md">
-                    OAuth read access for workflow auto_check steps (user exists, group membership).
+                    Checks (user exists, group membership) and writes (password reset, unlock, MFA
+                    factor reset, onboard/offboard, group add/remove). License SKUs are not supported.
                     Requires an Okta OIDC app with redirect URI pointing to this API.
                   </p>
                   {oktaStatusLoading && (
@@ -1533,7 +1534,8 @@ const Connect = () => {
                 <div>
                   <h4 className="text-[15px] font-semibold text-ink">Google Workspace</h4>
                   <p className="text-xs text-muted mt-0.5">
-                    Directory + licensing read for auto_check steps.
+                    Checks plus writes: password reset, unsuspend, 2SV off, onboard/offboard,
+                    groups, and license assign/revoke.
                   </p>
                   {googleStatus?.admin_email && (
                     <p className="text-xs text-muted mt-1 font-mono">{googleStatus.admin_email}</p>
@@ -1564,7 +1566,8 @@ const Connect = () => {
                 <div>
                   <h4 className="text-[15px] font-semibold text-ink">Microsoft 365</h4>
                   <p className="text-xs text-muted mt-0.5">
-                    Graph read for user + license auto_check steps.
+                    Checks plus writes: password reset, re-enable, session revoke (not MFA method
+                    removal), onboard/offboard, groups, and license assign/revoke.
                   </p>
                   {microsoftStatus?.tenant_id && (
                     <p className="text-xs text-muted mt-1 font-mono">Tenant {microsoftStatus.tenant_id}</p>
