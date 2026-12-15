@@ -316,6 +316,22 @@ const AutonomyPolicies = ({ activeTeamId }) => {
               </tbody>
             </table>
           </div>
+          {capabilities?.notes && Object.keys(capabilities.notes).length > 0 && (
+            <div className="border-t border-line px-5 py-4 space-y-2">
+              <p className="type-eyebrow text-muted">Honesty notes</p>
+              {providers.map((p) =>
+                Object.entries(capabilities.notes[p] || {}).map(([action, note]) => (
+                  <p key={`${p}-${action}`} className="text-[13px] text-muted">
+                    <span className="font-medium text-ink">{p.replace(/_/g, ' ')}</span>
+                    {' · '}
+                    {actionLabel(action) || action}
+                    {': '}
+                    {note}
+                  </p>
+                ))
+              )}
+            </div>
+          )}
         </section>
       )}
     </div>
