@@ -1614,6 +1614,7 @@ const Connect = () => {
                   <p className="text-xs text-muted mt-0.5 max-w-md">
                     Two-way sync of tickets, notes, and status for MSP client workspaces.
                     ConnectWise Manage, Autotask, and NinjaOne are supported; HaloPSA is not yet.
+                    NinjaOne CONDITION webhooks also open ResolveMeQ tickets from RMM alerts.
                   </p>
                   {psaStatus?.connection?.provider && (
                     <p className="text-xs text-muted mt-2 font-mono">
