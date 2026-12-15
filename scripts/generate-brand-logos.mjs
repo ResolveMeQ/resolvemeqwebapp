@@ -141,7 +141,7 @@ for (const [key, file] of [
 write('logo-app-icon.svg', svg('0 0 64 64', gearMark(P.color)));
 
 /**
- * Social profile tiles — square, solid plate, gear centered with ~18% padding
+ * Social profile tiles: square, solid plate, gear centered with ~18% padding
  * so LinkedIn/X/Facebook circular crops still look balanced.
  */
 function socialProfile({ bg, gearTone, name }) {
@@ -184,4 +184,4 @@ ${gearMark(P.onDark)}
 
 fs.copyFileSync(path.join(OUT, 'logo-app-icon.svg'), path.join(__dirname, '../public/favicon.svg'));
 console.log('wrote ../favicon.svg');
-console.log('done — use logo-social-*.svg/png for LinkedIn/X profile photos');
+console.log('done: use logo-social-*.svg/png for LinkedIn/X profile photos');

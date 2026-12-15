@@ -672,7 +672,7 @@ const Teams = () => {
                       <td className="py-2 pr-3 tabular-nums">{c.usage?.tickets_created_period ?? 0}</td>
                       <td className="py-2 pr-3 tabular-nums">{c.usage?.tickets_open ?? 0}</td>
                       <td className="py-2 pr-3 tabular-nums">{c.usage?.workflows_started_period ?? 0}</td>
-                      <td className="py-2 pr-3 text-xs">{(c.usage?.integrations_connected || []).join(', ') || '—'}</td>
+                      <td className="py-2 pr-3 text-xs">{(c.usage?.integrations_connected || []).join(', ') || '-'}</td>
                       <td className="py-2">
                         <Button variant="outline" size="sm" type="button" onClick={() => handleSwitchToClient(c.id, c.name)}>
                           Switch
@@ -809,7 +809,7 @@ const Teams = () => {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-semibold text-ink truncate">{team.name}</h3>
-                  <p className="text-sm text-muted truncate">{team.department || '—'}</p>
+                  <p className="text-sm text-muted truncate">{team.department || '-'}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -853,7 +853,7 @@ const Teams = () => {
                     )}
                     {getStatusBadge(selectedTeam.status)}
                   </div>
-                  <p className="text-sm text-muted mt-0.5">{selectedTeam.department || '—'} {selectedTeam.location ? ` · ${selectedTeam.location}` : ''}</p>
+                  <p className="text-sm text-muted mt-0.5">{selectedTeam.department || '-'} {selectedTeam.location ? ` · ${selectedTeam.location}` : ''}</p>
                 </div>
                 {isDesktop && (
                   <button
@@ -1009,7 +1009,7 @@ const Teams = () => {
                                   >
                                     <div className="min-w-0">
                                       <p className="text-sm font-medium text-ink truncate">{row.email}</p>
-                                      <p className="text-xs text-muted">Invited {row.created_at ? new Date(row.created_at).toLocaleString() : '—'}</p>
+                                      <p className="text-xs text-muted">Invited {row.created_at ? new Date(row.created_at).toLocaleString() : '-'}</p>
                                     </div>
                                     <div className="flex gap-1.5 shrink-0">
                                       <Button
@@ -1126,7 +1126,7 @@ const Teams = () => {
                           {getStatusBadge(selectedTeam.status)}
                         </div>
                         <p className="text-sm text-muted mt-0.5">
-                          {selectedTeam.department || '—'}
+                          {selectedTeam.department || '-'}
                           {selectedTeam.location ? ` · ${selectedTeam.location}` : ''}
                         </p>
                       </div>
@@ -1297,7 +1297,7 @@ const Teams = () => {
                                               {row.email}
                                             </p>
                                             <p className="text-xs text-muted">
-                                              Invited {row.created_at ? new Date(row.created_at).toLocaleString() : '—'}
+                                              Invited {row.created_at ? new Date(row.created_at).toLocaleString() : '-'}
                                             </p>
                                           </div>
                                           <div className="flex gap-1.5 shrink-0">

@@ -868,7 +868,7 @@ const KnowledgeBase = ({ isAuthenticated = true, activeTeamId = null }) => {
           month: 'short',
           day: 'numeric',
         })
-      : '—';
+      : '-';
 
   const slugifyTitle = (value) =>
     String(value || '')

@@ -10,7 +10,7 @@ import { isGoogleAuthEnabled } from '../../utils/googleAuth';
 export default function GoogleSignInButton({ onSignedIn, onError, disabled }) {
   const containerRef = useRef(null);
   // GoogleLogin only accepts a fixed pixel width (no responsive/% units), so we
-  // measure the container and clamp it — otherwise it overflows narrow phone screens.
+  // measure the container and clamp it: otherwise it overflows narrow phone screens.
   // 0 until measured: Google draws the button once, so render only after we know the width.
   const [width, setWidth] = useState(0);
 

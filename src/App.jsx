@@ -124,7 +124,7 @@ function App() {
       setPlanName(name || null);
       if (prefs) {
         // Once the user has picked a theme on this device, that local choice is
-        // authoritative — don't let a stale/racy server read silently flip it back
+        // authoritative: don't let a stale/racy server read silently flip it back
         // (this used to refire on every loadUserData call, e.g. after Billing's
         // post-checkout refresh, and could revert an explicit local change).
         if (!hasLocalTheme()) {

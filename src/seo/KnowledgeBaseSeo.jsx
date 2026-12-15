@@ -35,7 +35,7 @@ export function KnowledgeBaseSeo({ selectedArticle, selectedQuestion, viewMode }
         stripMarkdown(selectedArticle.summary || selectedArticle.content || "").slice(0, 160) ||
         `IT support article: ${selectedArticle.title}. Part of the ResolveMeQ public knowledge base.`;
       return {
-        title: `${selectedArticle.title} — ResolveMeQ Knowledge Base`,
+        title: `${selectedArticle.title} | ResolveMeQ Knowledge Base`,
         description: summary,
         path,
         ogType: "article",
@@ -49,7 +49,7 @@ export function KnowledgeBaseSeo({ selectedArticle, selectedQuestion, viewMode }
         stripMarkdown(selectedQuestion.body || "").slice(0, 160) ||
         `Community IT support question: ${selectedQuestion.title}. Answers and discussion on ResolveMeQ.`;
       return {
-        title: `${selectedQuestion.title} — ResolveMeQ Community Q&A`,
+        title: `${selectedQuestion.title} | ResolveMeQ Community Q&A`,
         description: summary,
         path,
         ogType: "article",

@@ -282,7 +282,7 @@ const Sidebar = ({
         <SidebarContent />
       </motion.aside>
 
-      {/* Mobile Menu Button — align with Header row (header: pt safe-area + inner py-3) */}
+      {/* Mobile Menu Button: align with Header row (header: pt safe-area + inner py-3) */}
       <button
         onClick={() => setIsMobileOpen(true)}
         className="lg:hidden fixed z-50 h-10 w-10 min-w-[40px] min-h-[40px] p-0 flex items-center justify-center bg-surface rounded-lg shadow-panel border border-line touch-manipulation"

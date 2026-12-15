@@ -194,7 +194,7 @@ const GlobalSearchPanel = ({
                   </p>
                 </div>
                 <p className="text-[10px] text-gray-400 dark:text-gray-500 mb-1.5 leading-snug">
-                  How others fixed similar issues — click a row to search the knowledge base with that topic (other people&apos;s tickets stay private).
+                  How others fixed similar issues. Click a row to search the knowledge base with that topic (other people&apos;s tickets stay private).
                 </p>
                 <div className="space-y-1.5">
                   {(results?.communityResolvedTickets || []).slice(0, 5).map((h) => {

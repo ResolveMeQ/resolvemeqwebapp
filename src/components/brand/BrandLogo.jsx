@@ -13,8 +13,8 @@ import { cn } from '../../utils/cn';
  *
  * @param {'mark'|'lockup'|'stacked'|'wordmark'|'appIcon'} variant
  * @param {'color'|'onDark'|'monoBlack'|'monoWhite'} [tone]
- * @param {boolean} [onDark] — shorthand for tone="onDark"
- * @param {boolean} [adaptive] — lockup/mark with CSS wordmark that follows light/dark theme
+ * @param {boolean} [onDark]: shorthand for tone="onDark"
+ * @param {boolean} [adaptive]: lockup/mark with CSS wordmark that follows light/dark theme
  */
 export const BRAND_LOGO_ASSETS = {
   mark: {

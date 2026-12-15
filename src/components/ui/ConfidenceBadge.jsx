@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn';
 
 /**
  * ConfidenceBadge - AI confidence with plain-language subtitle
- * @param {'troubleshooting'|'informational'|'clarification'|'escalation'} mode — subtitle matches response_style from agent
+ * @param {'troubleshooting'|'informational'|'clarification'|'escalation'} mode: subtitle matches response_style from agent
  */
 const ConfidenceBadge = ({
   confidence,
@@ -26,25 +26,25 @@ const ConfidenceBadge = ({
 
   const plainByLevel = {
     high: 'Usually works for similar issues.',
-    medium: 'Reasonable try — double-check if your situation is unusual.',
-    low: 'Uncertain for this case — consider a human or more details.',
+    medium: 'Reasonable try. Double-check if your situation is unusual.',
+    low: 'Uncertain for this case. Consider a human or more details.',
   };
 
   const plainInformational = {
     high: 'Answer fits this kind of question.',
-    medium: 'Partly certain — ask if you need more detail.',
-    low: 'Limited certainty — verify important facts elsewhere.',
+    medium: 'Partly certain. Ask if you need more detail.',
+    low: 'Limited certainty. Verify important facts elsewhere.',
   };
 
   const plainClarification = {
     high: 'We have enough signal to ask the next good question.',
     medium: 'A few more details will narrow this down.',
-    low: 'A bit more context will help — what you see on screen or any error text is useful.',
+    low: 'A bit more context will help: what you see on screen or any error text is useful.',
   };
 
   const plainEscalation = {
     high: 'Human support is the right next step here.',
-    medium: 'A person may be needed — we can still try one quick check.',
+    medium: 'A person may be needed, but we can still try one quick check.',
     low: 'Escalation recommended; avoid risky self-service steps.',
   };
 
