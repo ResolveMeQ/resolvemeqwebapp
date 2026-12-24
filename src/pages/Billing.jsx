@@ -43,6 +43,15 @@ const Billing = ({ onRefreshUserData }) => {
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportSubject, setSupportSubject] = useState('');
   const [supportMessage, setSupportMessage] = useState('');
+  // Backend sets checkout_enabled=false when BILLING_GATEWAY=none: plans are sold by hand.
+  const checkoutOff = subscription?.checkout_enabled === false;
+  const openSupportForPlan = (plan) => {
+    const cadence = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+    setSupportSubject(`Subscribe to ${plan.name} (${cadence})`);
+    setSupportMessage(`Hi, I'd like to subscribe to the ${plan.name} plan, billed ${cadence}.`);
+    setSupportFormError('');
+    setSupportOpen(true);
+  };
   const [supportSubmitting, setSupportSubmitting] = useState(false);
   const [supportFormError, setSupportFormError] = useState('');
 
@@ -402,7 +411,9 @@ const Billing = ({ onRefreshUserData }) => {
                 </>
               )
             ) : (
-              'No upcoming billing date. Choose a plan below to subscribe.'
+              checkoutOff
+                ? 'No upcoming billing date. Pick a plan below and we will set it up for you.'
+                : 'No upcoming billing date. Choose a plan below to subscribe.'
             )}
           </p>
           {periodEndIsPast && subscription?.gateway_customer_id && (
@@ -441,6 +452,12 @@ const Billing = ({ onRefreshUserData }) => {
         </div>
       </Card>
 
+      {checkoutOff && (
+        <div className="rounded-xl border border-cobalt/20 bg-cobalt/[0.06] px-4 py-3 text-sm text-ink" role="status">
+          Online payment is paused for now. Pick a plan and send us a message: we will reply by email and switch your workspace over.
+        </div>
+      )}
+
       <div className="flex justify-center">
         <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-1 inline-flex">
           <button type="button" onClick={() => setBillingCycle('monthly')} className={cn('px-4 py-2 text-sm font-medium rounded-md transition-colors duration-150', billingCycle === 'monthly' ? 'bg-white dark:bg-gray-700 text-ink shadow-sm' : 'text-muted hover:text-gray-900 dark:hover:text-white')}>Monthly</button>
@@ -456,6 +473,7 @@ const Billing = ({ onRefreshUserData }) => {
           const isUpgrading = upgradingPlanId === plan.id;
           const currentPrice = currentPlanDetail ? (billingCycle === 'yearly' ? currentPlanDetail.price_yearly : currentPlanDetail.price_monthly) : 0;
           const isDowngrade = !isCurrent && price < currentPrice;
+          const contactOnly = !isCurrent && (checkoutOff || plan.fromApi === false);
           return (
             <Card
               key={plan.id}
@@ -480,11 +498,11 @@ const Billing = ({ onRefreshUserData }) => {
                 variant={isCurrent ? 'outline' : 'primary'}
                 size="md"
                 className="w-full"
-                disabled={isCurrent || isUpgrading || (plan.fromApi === false && !isCurrent)}
+                disabled={isCurrent || isUpgrading}
                 loading={isUpgrading}
-                onClick={() => handleChangePlan(plan.id)}
+                onClick={() => (contactOnly ? openSupportForPlan(plan) : handleChangePlan(plan.id))}
               >
-                {isCurrent ? 'Current plan' : plan.fromApi === false ? 'Contact support to subscribe' : isDowngrade ? 'Downgrade' : 'Upgrade'}
+                {isCurrent ? 'Current plan' : contactOnly ? 'Contact us to subscribe' : isDowngrade ? 'Downgrade' : 'Upgrade'}
               </Button>
             </Card>
           );
