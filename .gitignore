@@ -26,3 +26,6 @@ build
 *.njsproj
 *.sln
 *.sw?
+
+# Cloudflare Wrangler local state
+/.wrangler
