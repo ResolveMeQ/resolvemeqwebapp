@@ -17,11 +17,12 @@ export default {
     }
     try {
       const upstream = await fetch(UPSTREAM + url.pathname, {
-        method: request.method,
+        // The API answers GET only (HEAD is 405), so always GET and drop the body for HEAD.
+        method: "GET",
         headers: { Accept: request.headers.get("Accept") || "application/xml" },
         cf: { cacheTtl: 300, cacheEverything: true },
       });
-      const res = new Response(upstream.body, upstream);
+      const res = new Response(request.method === "HEAD" ? null : upstream.body, upstream);
       if (upstream.ok) res.headers.set("Cache-Control", "public, max-age=300");
       return res;
     } catch {
