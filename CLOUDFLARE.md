@@ -24,27 +24,19 @@ Cloudflare dashboard → **Workers & Pages → Create → Import a repository** 
 - Production branch: `master`
 - Build variables: `NODE_VERSION=22`
 
-The first deploy is served at `resolvemeq-app.<account>.workers.dev`. To sign in there
-while testing, temporarily add that address to:
-
-- Google Cloud Console → the OAuth client → **Authorized JavaScript origins**
-- `CORS_ALLOWED_ORIGINS` in the backend `.env` (then restart web)
-
-Remove both after cutover.
+To test on a `workers.dev` address first, set `"workers_dev": true` temporarily and add that
+address to the Google OAuth client's JavaScript origins and to `CORS_ALLOWED_ORIGINS`.
 
 From the command line instead: `npx wrangler login`, then `npm run deploy:cloudflare`.
 
-## 2. Cutover
+## 2. Domain
 
-1. In **DNS**, note the current `app` record (for rollback), then delete it.
-2. In the Worker → **Settings → Domains & Routes → Add → Custom domain**, add
-   `app.resolvemeq.net`. Cloudflare creates the DNS record and certificate.
-3. Check sign-in (email and Google), a request page, and `/sitemap.xml`.
+`wrangler.jsonc` attaches `app.resolvemeq.net` to this Worker; deploying creates the DNS
+record and certificate. The domain is unchanged, so CORS, Google origins and OAuth callbacks
+need no backend change. `workers_dev` is off.
 
-Nothing changes on the backend: the domain stays `app.resolvemeq.net`, so CORS, Google
-origins and Slack/OAuth callbacks are already correct.
-
-Rollback: remove the custom domain and recreate the DNS record noted in step 1.
+Rollback to Netlify: in the Workers dashboard remove the custom domain, then in DNS create
+`app` as CNAME `resolvemeqapp.netlify.app` (proxied).
 
 ## 3. After a week on Cloudflare
 
